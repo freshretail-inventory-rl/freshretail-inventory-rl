@@ -28,6 +28,22 @@ def scenario():
 
 @unittest.skipIf(torch is None, "install requirements-rl.txt to test PPO")
 class PPOTest(unittest.TestCase):
+    @unittest.skipUnless(torch is not None and torch.cuda.is_available(), "CUDA required")
+    def test_training_runner_updates_policy_on_cuda(self):
+        from scripts.train_inventory_ppo import run
+        path = scenario()
+        source = SimpleNamespace(
+            get=lambda key: path, sample=lambda rng: path, sample_key=lambda rng: path.key,
+        )
+        encoder = ObservationEncoder([3])
+        policy = ActorCritic(encoder.size, hidden_size=8).to("cuda")
+        before = policy.actor.weight.detach().clone()
+        run(source, encoder, policy, GAE(), PPO(policy, epochs=1),
+            updates=2, episodes_per_update=2, seed=42)
+        self.assertEqual(policy.actor.weight.device.type, "cuda")
+        self.assertFalse(torch.equal(before, policy.actor.weight))
+        self.assertTrue(all(torch.isfinite(p).all() for p in policy.parameters()))
+
     def test_folding_tail_keeps_raw_return_and_only_twelve_actions(self):
         for last_order in (0, 6):
             raw = InventoryEnv([scenario()])

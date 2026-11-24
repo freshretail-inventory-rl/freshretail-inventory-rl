@@ -26,8 +26,9 @@ from inventory_sim.scenarios import ScenarioSource
 
 def run(source, encoder, policy, estimator, optimizer, *, updates, episodes_per_update, seed):
     scenario_rng = np.random.default_rng(seed)
-    action_rng = torch.Generator().manual_seed(seed)
-    update_rng = torch.Generator().manual_seed(seed + 1)
+    device = next(policy.parameters()).device
+    action_rng = torch.Generator(device=device).manual_seed(seed)
+    update_rng = torch.Generator(device=device).manual_seed(seed + 1)
     envs = [DecisionEnv(InventoryEnv(source)) for _ in range(episodes_per_update)]
     try:
         for update in range(1, updates + 1):
@@ -66,6 +67,8 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--hidden-size", type=int, default=64)
     parser.add_argument("--learning-rate", type=float, default=3e-4)
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu",
+                        help="Use one visible GPU with --device cuda; CPU remains the default")
     args = parser.parse_args()
     if min(args.updates, args.episodes_per_update, args.hidden_size) < 1:
         parser.error("updates, episodes per update and hidden size must be positive")
@@ -75,12 +78,14 @@ def main() -> None:
         parser.error("validation limit must be nonnegative and seeds must be in [0, 2**32-2]")
     if args.output.exists() or args.output.is_symlink():
         parser.error(f"checkpoint already exists: {args.output}")
+    if args.device == "cuda" and not torch.cuda.is_available():
+        parser.error("--device cuda requested but CUDA is unavailable")
 
     torch.set_num_threads(1)
     torch.manual_seed(args.seed)
     source = ScenarioSource.from_parquet(args.replay, "train")
     encoder = ObservationEncoder(source.categories)
-    policy = ActorCritic(encoder.size, args.hidden_size)
+    policy = ActorCritic(encoder.size, args.hidden_size).to(args.device)
     initial = deepcopy(policy).eval()
     estimator = GAE()
     optimizer = PPO(policy, learning_rate=args.learning_rate)
@@ -114,6 +119,8 @@ def main() -> None:
         "replay_sha256": replay_hash,
         "seed": args.seed,
         "versions": {"torch": str(torch.__version__), "numpy": np.__version__},
+        "device": str(next(policy.parameters()).device),
+        "gpu_name": torch.cuda.get_device_name() if args.device == "cuda" else None,
         "hidden_size": args.hidden_size,
         "categories": encoder.categories,
         "optimizer": {
