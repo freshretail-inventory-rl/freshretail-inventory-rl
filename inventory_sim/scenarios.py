@@ -135,8 +135,15 @@ class ScenarioSource:
 
     @classmethod
     def from_parquet(cls, path: str | Path, stage: str) -> "ScenarioSource":
-        """Read only the replay fields needed for simulation."""
-        return cls(pd.read_parquet(path, columns=REPLAY_COLUMNS), stage)
+        """Read the stage's scored rows and eligible history for fallback statistics."""
+        if stage not in STAGES:
+            raise ValueError(f"Unknown replay stage {stage!r}; expected one of {tuple(STAGES)}")
+        _, split, _, last = STAGES[stage]
+        filters = [
+            ("day_idx", "<", last + EPISODE_DAYS - 1),
+            ("split", "in", sorted({"train", split})),
+        ]
+        return cls(pd.read_parquet(path, columns=REPLAY_COLUMNS, filters=filters), stage)
 
     @staticmethod
     def _validate_values(frame: pd.DataFrame) -> None:
@@ -195,9 +202,17 @@ class ScenarioSource:
             daily_sales=float(daily_sales),
         )
 
-    def sample(self, rng: np.random.Generator) -> Scenario:
+    @property
+    def categories(self) -> tuple[int, ...]:
+        """Category vocabulary for the eligible pairs in this stage."""
+        return tuple(map(int, np.unique(self._categories[self._eligible_pairs])))
+
+    def sample_key(self, rng: np.random.Generator) -> ScenarioKey:
         pair = int(rng.choice(self._eligible_pairs))
         starts = np.flatnonzero(self._eligible[pair])
         col = int(rng.choice(starts))
         store, product = self._pairs[pair]
-        return self.get((int(store), int(product), self.starts[col]))
+        return int(store), int(product), self.starts[col]
+
+    def sample(self, rng: np.random.Generator) -> Scenario:
+        return self.get(self.sample_key(rng))
