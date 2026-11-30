@@ -51,4 +51,6 @@ for ax,a in zip(axs.flat,['trajectory_grpo','double_dqn','a2c','ppo_gae']):
 fig.suptitle('Late-stage validation: separate y-axis scales',fontsize=16,fontweight='bold')
 fig.supxlabel('Thin lines: individual seeds. Thick lines: mean; bands: seed SD. All points are observed, with no curve fitting.\nPPO-GAE points are independent budget trials. PPO-MC omitted here because it lacks intermediate validation.',fontsize=9)
 fig.savefig(out/'validation-late-stage.png',dpi=180);plt.close(fig)
+svg = out / "validation-overview.svg"
+svg.write_text("\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n")
 print("Rendered validation-overview.png, validation-overview.svg, validation-late-stage.png")
