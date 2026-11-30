@@ -1,0 +1,401 @@
+{
+  "case_hash": "298ca2f057a5365cbb9c1f06d1aa27e29900723e56bcd9c280f8861cca79e6d0",
+  "per_seed": [
+    {
+      "seed": 42,
+      "replayed_mean_cost": 464.802734375,
+      "reported_mean_cost": 464.865234375,
+      "last_order_entirely_unnecessary_hindsight_cases": 130,
+      "last_order_excess_hindsight_cases": 253,
+      "mean_avoidable_last_order_cost": 4.1875,
+      "examples": [
+        {
+          "scenario": [
+            2,
+            213,
+            57
+          ],
+          "day": 12,
+          "inventory": 7,
+          "next_arrival": 4,
+          "actual_demands_days12_14": [
+            3,
+            6,
+            0
+          ],
+          "chosen_order": 4,
+          "order_zero_preserves_sales": true,
+          "avoidable_final_holding_cost": 4
+        },
+        {
+          "scenario": [
+            2,
+            644,
+            57
+          ],
+          "day": 12,
+          "inventory": 54,
+          "next_arrival": 9,
+          "actual_demands_days12_14": [
+            10,
+            11,
+            16
+          ],
+          "chosen_order": 4,
+          "order_zero_preserves_sales": true,
+          "avoidable_final_holding_cost": 4
+        },
+        {
+          "scenario": [
+            3,
+            596,
+            57
+          ],
+          "day": 12,
+          "inventory": 82,
+          "next_arrival": 4,
+          "actual_demands_days12_14": [
+            11,
+            16,
+            18
+          ],
+          "chosen_order": 4,
+          "order_zero_preserves_sales": true,
+          "avoidable_final_holding_cost": 4
+        }
+      ],
+      "public_guard": {
+        "rule": "On decision day12 only: set order=0 if current inventory + next arrival >= 3 * max sales over last7 days",
+        "cases": 47,
+        "mean_cost_delta": -0.609375,
+        "mean_lost_units_delta": 0.005859375
+      }
+    },
+    {
+      "seed": 43,
+      "replayed_mean_cost": 441.794921875,
+      "reported_mean_cost": 441.853515625,
+      "last_order_entirely_unnecessary_hindsight_cases": 295,
+      "last_order_excess_hindsight_cases": 425,
+      "mean_avoidable_last_order_cost": 6.451171875,
+      "examples": [
+        {
+          "scenario": [
+            2,
+            213,
+            57
+          ],
+          "day": 12,
+          "inventory": 17,
+          "next_arrival": 5,
+          "actual_demands_days12_14": [
+            3,
+            6,
+            0
+          ],
+          "chosen_order": 5,
+          "order_zero_preserves_sales": true,
+          "avoidable_final_holding_cost": 5
+        },
+        {
+          "scenario": [
+            2,
+            634,
+            57
+          ],
+          "day": 12,
+          "inventory": 18,
+          "next_arrival": 5,
+          "actual_demands_days12_14": [
+            4,
+            5,
+            8
+          ],
+          "chosen_order": 5,
+          "order_zero_preserves_sales": true,
+          "avoidable_final_holding_cost": 5
+        },
+        {
+          "scenario": [
+            2,
+            644,
+            57
+          ],
+          "day": 12,
+          "inventory": 61,
+          "next_arrival": 8,
+          "actual_demands_days12_14": [
+            10,
+            11,
+            16
+          ],
+          "chosen_order": 8,
+          "order_zero_preserves_sales": true,
+          "avoidable_final_holding_cost": 8
+        }
+      ],
+      "public_guard": {
+        "rule": "On decision day12 only: set order=0 if current inventory + next arrival >= 3 * max sales over last7 days",
+        "cases": 120,
+        "mean_cost_delta": -1.0546875,
+        "mean_lost_units_delta": 0.041015625
+      }
+    },
+    {
+      "seed": 44,
+      "replayed_mean_cost": 419.212890625,
+      "reported_mean_cost": 419.431640625,
+      "last_order_entirely_unnecessary_hindsight_cases": 313,
+      "last_order_excess_hindsight_cases": 435,
+      "mean_avoidable_last_order_cost": 6.5,
+      "examples": [
+        {
+          "scenario": [
+            2,
+            213,
+            57
+          ],
+          "day": 12,
+          "inventory": 7,
+          "next_arrival": 4,
+          "actual_demands_days12_14": [
+            3,
+            6,
+            0
+          ],
+          "chosen_order": 4,
+          "order_zero_preserves_sales": true,
+          "avoidable_final_holding_cost": 4
+        },
+        {
+          "scenario": [
+            2,
+            578,
+            57
+          ],
+          "day": 12,
+          "inventory": 28,
+          "next_arrival": 4,
+          "actual_demands_days12_14": [
+            1,
+            8,
+            16
+          ],
+          "chosen_order": 10,
+          "order_zero_preserves_sales": true,
+          "avoidable_final_holding_cost": 10
+        },
+        {
+          "scenario": [
+            2,
+            634,
+            57
+          ],
+          "day": 12,
+          "inventory": 15,
+          "next_arrival": 4,
+          "actual_demands_days12_14": [
+            4,
+            5,
+            8
+          ],
+          "chosen_order": 4,
+          "order_zero_preserves_sales": true,
+          "avoidable_final_holding_cost": 4
+        }
+      ],
+      "public_guard": {
+        "rule": "On decision day12 only: set order=0 if current inventory + next arrival >= 3 * max sales over last7 days",
+        "cases": 130,
+        "mean_cost_delta": -1.232421875,
+        "mean_lost_units_delta": 0.0234375
+      }
+    },
+    {
+      "seed": 45,
+      "replayed_mean_cost": 448.68359375,
+      "reported_mean_cost": 448.130859375,
+      "last_order_entirely_unnecessary_hindsight_cases": 252,
+      "last_order_excess_hindsight_cases": 370,
+      "mean_avoidable_last_order_cost": 5.3671875,
+      "examples": [
+        {
+          "scenario": [
+            2,
+            213,
+            57
+          ],
+          "day": 12,
+          "inventory": 27,
+          "next_arrival": 6,
+          "actual_demands_days12_14": [
+            3,
+            6,
+            0
+          ],
+          "chosen_order": 6,
+          "order_zero_preserves_sales": true,
+          "avoidable_final_holding_cost": 6
+        },
+        {
+          "scenario": [
+            2,
+            634,
+            57
+          ],
+          "day": 12,
+          "inventory": 28,
+          "next_arrival": 6,
+          "actual_demands_days12_14": [
+            4,
+            5,
+            8
+          ],
+          "chosen_order": 6,
+          "order_zero_preserves_sales": true,
+          "avoidable_final_holding_cost": 6
+        },
+        {
+          "scenario": [
+            2,
+            644,
+            57
+          ],
+          "day": 12,
+          "inventory": 54,
+          "next_arrival": 6,
+          "actual_demands_days12_14": [
+            10,
+            11,
+            16
+          ],
+          "chosen_order": 6,
+          "order_zero_preserves_sales": true,
+          "avoidable_final_holding_cost": 6
+        }
+      ],
+      "public_guard": {
+        "rule": "On decision day12 only: set order=0 if current inventory + next arrival >= 3 * max sales over last7 days",
+        "cases": 109,
+        "mean_cost_delta": -1.24609375,
+        "mean_lost_units_delta": 0.0078125
+      }
+    },
+    {
+      "seed": 46,
+      "replayed_mean_cost": 455.810546875,
+      "reported_mean_cost": 455.865234375,
+      "last_order_entirely_unnecessary_hindsight_cases": 366,
+      "last_order_excess_hindsight_cases": 447,
+      "mean_avoidable_last_order_cost": 8.673828125,
+      "examples": [
+        {
+          "scenario": [
+            2,
+            213,
+            57
+          ],
+          "day": 12,
+          "inventory": 47,
+          "next_arrival": 8,
+          "actual_demands_days12_14": [
+            3,
+            6,
+            0
+          ],
+          "chosen_order": 8,
+          "order_zero_preserves_sales": true,
+          "avoidable_final_holding_cost": 8
+        },
+        {
+          "scenario": [
+            2,
+            634,
+            57
+          ],
+          "day": 12,
+          "inventory": 48,
+          "next_arrival": 8,
+          "actual_demands_days12_14": [
+            4,
+            5,
+            8
+          ],
+          "chosen_order": 8,
+          "order_zero_preserves_sales": true,
+          "avoidable_final_holding_cost": 8
+        },
+        {
+          "scenario": [
+            2,
+            644,
+            57
+          ],
+          "day": 12,
+          "inventory": 73,
+          "next_arrival": 8,
+          "actual_demands_days12_14": [
+            10,
+            11,
+            16
+          ],
+          "chosen_order": 8,
+          "order_zero_preserves_sales": true,
+          "avoidable_final_holding_cost": 8
+        }
+      ],
+      "public_guard": {
+        "rule": "On decision day12 only: set order=0 if current inventory + next arrival >= 3 * max sales over last7 days",
+        "cases": 247,
+        "mean_cost_delta": -3.76171875,
+        "mean_lost_units_delta": 0.029296875
+      }
+    }
+  ],
+  "scope": "Exploratory local PPO replay of validation cases. Not a deployed policy or exact remote reproduction.",
+  "training_versions": {
+    "torch": "2.8.0+cu128",
+    "numpy": "2.5.3"
+  },
+  "local_replay_torch": "2.15.0",
+  "max_remote_local_cost_difference": 0.552734375,
+  "notes": [
+    "The unnecessary-order counts use future demand and are hindsight diagnostics.",
+    "The public-observation guard was designed after inspecting this validation set and increases mean lost demand.",
+    "Original checkpoints and replay are not committed. Re-running requires their handoff."
+  ],
+  "supply_bound": {
+    "method": "Order 40 on each of days1..12, then order0 on days13..14. Maximizes served units only under fixed exogenous demand, no inventory capacity, no spoilage; not cost optimal.",
+    "replay_sha256": "0037350b8dc1f1fdf52d9e768933f0d9a97bcd1dbfa11afc8aa549f102b1d2fb",
+    "groups": [
+      {
+        "group": "all",
+        "cases": 512,
+        "mean_unavoidable_lost": 17.80859375,
+        "mean_first_two_days_lost": 5.10546875,
+        "maximum_fill_rate": 0.89719246814748
+      },
+      {
+        "group": "low_lt5",
+        "cases": 69,
+        "mean_unavoidable_lost": 0.782608695652174,
+        "mean_first_two_days_lost": 0.782608695652174,
+        "maximum_fill_rate": 0.9869596715769138
+      },
+      {
+        "group": "medium_5to15",
+        "cases": 344,
+        "mean_unavoidable_lost": 3.23546511627907,
+        "mean_first_two_days_lost": 3.23546511627907,
+        "maximum_fill_rate": 0.9720267417311752
+      },
+      {
+        "group": "high_ge15",
+        "cases": 99,
+        "mean_unavoidable_lost": 80.31313131313131,
+        "mean_first_two_days_lost": 14.616161616161616,
+        "maximum_fill_rate": 0.8223676861553585
+      }
+    ]
+  }
+}

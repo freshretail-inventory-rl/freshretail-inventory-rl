@@ -1,94 +1,144 @@
-# 재고 RL 시뮬레이터 v0 결정사항
+<div align="center">
 
-## 환경과 발주
+# FreshRetail Inventory RL
 
-| 항목 | 결정 |
-|---|---|
-| 환경 | Gymnasium 기반 일 단위 단일 SKU lost-sales 시뮬레이터 |
-| 재고 전이 | 미충족 수요는 당일 판매 손실로 처리한다. 남은 재고는 다음 날로 이월하며, 보관 용량 상한과 유통기한 폐기는 v0에서 제외 |
-| 시나리오 | 매장 하나 × SKU 하나 × 연속 14일. FreshRetailNet-50K의 경험적 베이즈 복원 수요를 정규화 ×10 단위에서 정수화해 재생 |
-| 정책 | 여러 매장과 SKU에서 공유 정책 하나를 학습하고 발주량은 매장–SKU별로 결정 |
-| 일별 순서 | 아침 입고 → 관측 → 발주 → 판매 및 미충족 수요 처리 → 마감 재고와 비용 계산 |
-| 발주 | `0~40`의 정수 41개. 오늘 발주분은 이틀 뒤 아침에 입고 |
-| 종료 | 12일째 마지막 발주. 13~14일째는 입고·판매·비용 계산. 14일째 비용 집계 후 추가 정산 없이 종료 |
-| 비용과 보상 | 기말 재고 1단위당 1, 미충족 수요 1단위당 9, 발주비 0. 일별 보상은 비용의 음수이고, 14일 비용을 합산 |
-| 계층 | 시뮬레이터는 상태 전이·관측·비용 계산을 담당. 시나리오 분할과 정책 학습은 외부 계층에서 관리 |
-| 재현성 | 동일한 시나리오 ID와 시드로 초기 상태와 수요 경로를 재현 |
+**실제 판매·품절 데이터로 배우는 재고 발주 정책**
 
-## 정책 관측
+FreshRetailNet-50K · Gymnasium · PyTorch · 강화학습개론 팀 프로젝트
 
-- 아침 입고 후 현재 재고와 내일 입고 예정량
-- 직전 7일의 모의 판매량·기말 재고·품절 여부
-- 상품 대분류와 오늘을 포함한 에피소드 잔여 일수
-- 오늘부터 모레까지의 요일·휴일·할인·행사. 할인과 행사는 발주 시점까지 공지됐다고 가정
-- 복원 수요 경로는 환경 내부에서 사용
+[빠른 시작](#quickstart) · [실험 결과](#results) · [수행한 작업](docs/progress.md) · [환경 사양](docs/environment.md) · [W&B](https://forge.coreweave.com/wandb/shtmdgur-sogang-university/freshretail-inventory-rl)
 
-## 공통 워밍업
+</div>
 
-1. 워밍업 직전 최대 28일 중 `stock_hour6_22_cnt = 0`인 날의 평균 관측 판매량을 하루치 기준값으로 계산한다. 해당 매장–SKU의 유효일이 3일 미만이면 같은 기간의 학습 매장에서 동일 SKU → 같은 상품 대분류 → 전체 상품 순으로 평균을 가져온다.
-2. 워밍업 첫날의 입고 후 재고와 내일 입고 예정량은 각각 하루치 기준값을 정수로 반올림한 값으로 둔다. 내일 입고 예정량에는 40 상한을 적용한다.
-3. 7일 동안 목표 재고를 하루치 기준값의 3배를 정수로 반올림한 값으로 고정한다. 입고 후 재고와 내일 입고 예정량을 합쳐 목표에 부족한 만큼 `0~40` 범위에서 발주한다.
-4. 워밍업 비용은 점수 집계에서 제외한다. 마지막 이틀의 주문을 예정대로 이월하고, 첫날 상태와 직전 7일 이력을 같은 시나리오를 평가하는 모든 정책에 복제한다.
+---
 
-## 학습·검증·평가
+## 무엇을 해결하나요?
 
-날짜는 1부터 센다.
+**“품절을 줄이면서 재고도 적게 유지하려면, 매일 얼마나 주문해야 할까?”**
 
-| 단계 | 매장 | 날짜 |
-|---|---|---|
-| 1차 학습 | 기존 train 627개 | 1~49일. 본 에피소드 시작일 15~36일 |
-| 검증 | 같은 627개 | 50~56일 워밍업, 57~70일 평가 |
-| 최종 재학습 | 같은 627개 | 설정과 학습량을 고정한 뒤 1~70일로 처음부터 재학습. 본 에피소드 시작일 15~57일 |
-| 최종 평가 | 같은 627개 | 71~77일 워밍업, 78~91일 평가 |
-| 새 매장 평가 | 기존 eval 135개 | 71~77일 워밍업, 78~91일 평가. 같은 매장 결과와 별도 집계 |
+딩동(Dingdong)이 공개한 [FreshRetailNet-50K](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K)의 판매·품절 기록에서 수요를 복원하고, 동일한 수요 경로에 여러 발주 정책을 적용해 비교한다. 한 정책을 여러 매장·상품에 공유하며, 기존 매장의 미래 기간 일반화를 먼저 평가한다.
 
-- 학습 시나리오는 적격 매장–SKU를 균등 추출한 뒤 그 조합의 시작일을 균등 추출한다. 본 에피소드 전에 최소 7일의 사전 관측과 7일의 워밍업을 확보한다.
-- 학습창끼리의 중첩을 허용한다. 검증과 최종 평가는 표의 고정 구간을 사용한다. 92~97일은 첫 평가에 사용하지 않는다.
-- 전처리 적합에는 각 단계의 학습 매장과 날짜 경계(49일 또는 70일)를 적용한다. 시나리오 초기화에는 워밍업 시작 전 기록만 쓴다.
-- 비교 정책에는 동일한 시작 상태·수요 경로·관측 범위·발주 범위·종료 조건을 적용한다.
-- 고정 발주로 환경을 확인한 뒤 남은 기간을 반영하는 base-stock 또는 capped base-stock을 비교한다. 14일 누적 비용, 평균 기말 재고, 수요 충족률을 보고하고 매장별 결과도 집계한다.
-
-## Kev-4B 연결과 스모크
-
-`inventory_sim.kev_policy.KevPolicy`는 로컬 System One 서버를 호출한다. 공개 관측만
-상태로 보내고, 발주량 `0..40`의 41개 선택지 중 확률이 가장 높은 행동을 사용한다.
-마지막 이틀은 모델을 호출하지 않고 0을 반환한다. 잘못된 응답, 누락된 선택지,
-비정상 확률, 상태 잘림은 실패로 처리하며 다른 정책으로 대체하지 않는다.
-
-Kev는 별도 환경에 설치한다. 검증한 공식 코드 커밋은
-`65b1e763943ace53fd3a4aae00d8d08dbd849772`, 체크포인트는
-`jaredpalmer/kev-4b@6cfce5c2fa4b4bd64026336ab649c5ca78857d52`이다.
-스모크 시작 시 서버의 체크포인트와 기반 모델이 이 설정과 일치하는지 검사한다.
-실제 테스트의 snapshot ID와 패키지 버전은
-`data/kev_smoke/provenance.json`에 기록한다. 가중치·원본 데이터·실행 결과는 Git에서 제외한다.
-
-```bash
-# 이 저장소와 같은 부모 디렉터리에 공식 런타임 설치
-git clone https://github.com/jaredpalmer/kev.git ../kev-runtime
-git -C ../kev-runtime checkout 65b1e763943ace53fd3a4aae00d8d08dbd849772
-uv sync --directory ../kev-runtime --extra serve --no-dev
-uv pip install --python ../kev-runtime/.venv/bin/python -r requirements.txt
-
-# 터미널 1: GPU 0, 루프백 전용 서버. 첫 실행은 가중치를 다운로드한다.
-CUDA_VISIBLE_DEVICES=0 HF_HOME="$PWD/../kev-runtime/.hf-cache" \
-  KEV_CUDA_GRAPHS=0 KEV_FUSED=0 \
-  ../kev-runtime/.venv/bin/python -m kev.serve \
-  --run jaredpalmer/kev-4b@6cfce5c2fa4b4bd64026336ab649c5ca78857d52 \
-  --device cuda --host 127.0.0.1 --port 18009
-
-# 터미널 2: 합성 수요 3개, 정책별 동일 초기 상태·수요 경로
-../kev-runtime/.venv/bin/python -m scripts.smoke_kev \
-  --output data/kev_smoke/synthetic-new.json
-
-# 49일 경계로 적합한 리플레이가 있을 때만 실제 검증 표본 사용
-../kev-runtime/.venv/bin/python -m scripts.smoke_kev \
-  --replay data/processed/inventory_replay_49.parquet --limit 3 --seed 42 \
-  --output data/kev_smoke/validation-new.json
+```mermaid
+flowchart LR
+    A[실제 판매 · 품절 기록] --> B[학습 기간 내 수요 복원]
+    B --> C[14일 재고 시뮬레이터]
+    C --> D[CBS · 강화학습 정책]
+    D --> E[비용 · 충족률 · 재고 비교]
 ```
 
-스모크는 CBS와 짝지어 비용을 계산하고, Kev의 에피소드를 한 번 더 실행해
-발주 재현성을 확인한다. 전체 14일 비용, 12회 모델 호출, 마지막 이틀의 0 발주,
-41개 확률의 유효성을 검사하고 상태·선택 확률·발주·일별 비용·호출 시간을 저장한다.
-할인 값은 할인 후 가격 / 정가의 비율(1.0=할인 없음, 0.9=10% 할인)로 설명한다.
-중간 실패 시 `*.failed.json`에 오류·실패 단계·그때까지의 결정을 보존한다.
-합성 수요나 작은 검증 표본의 비용을 전체 정책 성능으로 해석하지 않는다.
+> **현재 결과는 시뮬레이션의 검증 성능이다.** 복원 수요는 추정치이며, 입고 지연·비용·발주 상한은 우리가 정한 환경 조건이다. 실제 기업의 운영 이익이나 현장 성능으로 해석하지 않는다. 최종 평가 결과는 아직 보고하지 않았다.
+
+## 어디까지 했나요?
+
+| 단계 | 수행한 내용 | 확인할 곳 |
+|---|---|---|
+| 데이터 | 매장 분할, 경험적 베이즈 수요 복원, 49/70일 경계 리플레이 생성 | [데이터 준비](docs/data.md) |
+| 환경 | 입고 지연·워밍업·판매 손실·종료 비용을 포함한 Gymnasium 환경 | [환경과 평가 계약](docs/environment.md) |
+| 기준선 | 고정 발주, capped base-stock(CBS) | [기준선 코드](inventory_sim/baselines.py) |
+| 학습 | PPO-GAE, GPU 실행, 시드·학습량 스위프, W&B 지표·산출물 업로드 도구 | [실행 안내](docs/training.md) |
+| 모델 연결 | Kev-4B의 공개 관측 입력·41개 선택지·실패 처리 스모크 | [Kev 안내](docs/kev.md) |
+| 결과 분석 | 5개 학습 알고리즘 비교, 학습 곡선, 보상·종료 행동·공급 제약 점검 | [실험과 해석](docs/experiments.md) |
+
+**코드와 결과의 범위:** 이 저장소에는 PPO-GAE 학습 코드가 있다. PPO-MC·Trajectory GRPO·Double DQN·A2C의 원격 실험 결과는 아래에 기록했지만, 해당 학습 구현과 체크포인트는 아직 이 저장소에 포함되지 않았다. 결과 확인과 학습 재현을 구분한다.
+
+<a id="results"></a>
+
+## 실험 결과
+
+**57~70일 검증 512개 시나리오**, 학습 seed `42~46`, 시나리오 선택 seed `43`. 학습 알고리즘당 2,200 collections, 844,800번의 발주 결정이다. CBS는 학습하지 않는 고정 기준선이다.
+
+| 정책 | 평균 14일 비용 ↓ | seed 표준편차 | 기본 CBS 대비 비용 절감 ↑ | 수요 충족률 ↑ |
+|---|---:|---:|---:|---:|
+| **Trajectory GRPO** | **365.97** | 5.97 | **40.63%** | **83.90%** |
+| PPO-GAE | 446.03 | 17.18 | 27.65% | 80.91% |
+| Double DQN | 464.96 | 3.30 | 24.58% | 81.95% |
+| PPO-MC | 506.67 | 45.58 | 17.81% | 74.58% |
+| 기본 CBS | 616.46 | — | — | 62.33% |
+| A2C | 766.22 | 99.18 | −24.29% | 55.90% |
+
+![알고리즘별 검증 비용과 학습량](docs/assets/validation-overview.png)
+
+- 선과 음영은 **5개 학습 seed의 평균 ± 표본 표준편차**다. 신뢰구간이 아니다.
+- PPO-GAE 점선은 **학습량별 독립 실행**이다. GRPO·DQN·A2C는 한 실행 중 여러 시점에서 검증했다.
+- PPO-MC는 **최종 검증값만** 있어 점으로 표시했다. 2,200 이후 값은 PPO-GAE에만 있다.
+- 공식 비교는 `CBS(multiplier=3, order_cap=40)` 기준이다. 모든 CBS 변형보다 우월하다는 뜻은 아니다.
+- 결과 그룹은 `inventory-algorithms-2200-20261126-a3`. 2026-11-30 W&B API 재확인 시 26개 run 모두 `finished`였으며, 저장한 요약에도 `execution_status=completed`가 기록돼 있다.
+
+[조건·알고리즘 설정·한계](docs/experiments.md) · [run별 지표와 URL](docs/results/validation-20261126.json) · [학습 곡선 수치](docs/results/learning-curves.json)
+
+<a id="quickstart"></a>
+
+## 빠른 시작
+
+Python **3.12** 환경에서 CPU 테스트를 확인했다. 원격 PPO 실험은 PyTorch `2.8.0+cu128` 환경에서 수행했다. 설치 버전·장치가 달라지면 수치가 완전히 같다고 보장하지 않는다.
+
+```bash
+git clone https://github.com/shtmdgur/freshretail-inventory-rl.git
+cd freshretail-inventory-rl
+
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-rl.txt
+
+# 원본 데이터나 GPU 없이 실행 가능한 합성 사례 테스트
+python -m unittest discover -s tests -v
+```
+
+실제 데이터 실험은 [데이터 준비](docs/data.md)에 따라 원본 파일·매장 분할·리플레이를 먼저 준비한다. 준비한 뒤 아래 명령으로 검증 기준선과 짧은 PPO 실행을 확인한다.
+
+```bash
+# 같은 512개 검증 사례에서 고정 발주와 기본 CBS 비교
+python -m scripts.eval_inventory_sim \
+  data/processed/inventory_replay_49.parquet \
+  --stage validation --limit 512 --seed 43
+
+# CPU의 짧은 학습 예시. 위 결과 표를 재현하는 학습량은 아니다.
+python -m scripts.train_inventory_ppo \
+  data/processed/inventory_replay_49.parquet \
+  --updates 30 --episodes-per-update 32 \
+  --seed 42 --validation-seed 43 --validation-limit 512 \
+  --output runs/ppo-smoke-seed42.pt
+```
+
+출력 체크포인트 경로는 새 경로여야 한다. GPU·5개 seed 스위프·W&B 연동은 [학습과 평가](docs/training.md)를 참고한다. 원본 데이터·학습 가중치·실행 로그는 Git에 포함하지 않는다.
+
+## 환경을 한눈에 보기
+
+| 항목 | 설정 |
+|---|---|
+| 의사결정 | 매장 하나 × 상품 하나 × 하루 |
+| 에피소드 | 공통 워밍업 7일 후 평가 14일 |
+| 행동 | 정수 발주 `0~40`, 오늘 주문은 이틀 뒤 입고 |
+| 관측 | 재고·입고 예정량·최근 7일 판매/재고/품절·상품 대분류·잔여 일수·달력/행사 |
+| 보상 | `−(기말 재고 + 9 × 미충족 수요)` |
+| 종료 | 12일째 마지막 발주, 13~14일은 판매·비용만 집계 |
+| 제외한 요소 | 유통기한 폐기, 보관 용량 상한, 발주·구매 비용, 상품 간 대체수요 |
+
+복원 수요는 환경 내부에서만 사용한다. 학습 보상은 공통으로 100으로 나누지만 보고 비용은 원래 시뮬레이터 단위다. [전체 사양과 날짜 분할 →](docs/environment.md)
+
+## 팀원이 먼저 읽을 문서
+
+| 알고 싶은 것 | 문서 |
+|---|---|
+| 지금까지 무엇을 했고 무엇이 남았는가? | [작업 이력과 다음 단계](docs/progress.md) |
+| 데이터 출처·복원·재현에 필요한 파일은? | [데이터 준비와 provenance](docs/data.md) |
+| 상태·행동·보상·학습/평가 기간은? | [환경과 평가 계약](docs/environment.md) |
+| PPO·GPU 스위프·W&B를 어떻게 실행하는가? | [학습과 평가](docs/training.md) |
+| 알고리즘 결과와 행동 분석을 어떻게 해석하는가? | [실험 결과와 한계](docs/experiments.md) |
+| Kev는 무엇을 확인했는가? | [Kev 연결과 스모크](docs/kev.md) |
+
+```text
+inventory_sim/          # 상태 전이, 시나리오, 기준선, PPO 모듈, Kev 클라이언트
+scripts/                # 데이터 준비, 평가, 학습, GPU 스위프, W&B 도구
+tests/                  # 환경·분할·보상·학습·연동 테스트
+docs/                   # 환경 계약, 실행법, 결과 해석, 작업 이력
+  assets/               # GitHub에서 바로 볼 수 있는 그래프
+  results/              # 선별한 실험 지표와 재생성 가능한 그래프 자료
+data/ · runs/           # 로컬/서버의 원본·리플레이·가중치·로그 (Git 제외)
+```
+
+## 레퍼런스
+
+- **데이터:** [FreshRetailNet-50K 논문](https://arxiv.org/abs/2505.16319) · [공식 데이터셋](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K) · [공식 수요 복원·예측 코드](https://github.com/Dingdong-Inc/frn-50k-baseline). 데이터 라이선스는 CC BY 4.0이며 이 저장소 코드의 라이선스와는 별개다.
+- **알고리즘:** [PPO 논문](https://arxiv.org/abs/1707.06347) · [CleanRL PPO](https://github.com/vwxyzjn/cleanrl/blob/master/cleanrl/ppo.py).
+- **README 구성 참고:** [CleanRL](https://github.com/vwxyzjn/cleanrl)의 실험 근거·학습 곡선 연결과 [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3)의 설치·예제·구현 범위 구성을 참고했다. 문서 구성 참고이며 SB3로 학습했다는 뜻은 아니다.

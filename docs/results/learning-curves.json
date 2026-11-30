@@ -1,0 +1,1465 @@
+{
+  "schema_version": 1,
+  "history_fetched_at_kst": "2026-11-27",
+  "final_metrics_verified_at_kst": "2026-11-30",
+  "decisions_per_collection": 384,
+  "validation_cases": 512,
+  "validation_seed": 43,
+  "curves": {
+    "ppo_gae": [
+      {
+        "collections": 200,
+        "mean_cost": 819.844140625,
+        "seed_sd": 224.22891522971474,
+        "seeds": 5
+      },
+      {
+        "collections": 400,
+        "mean_cost": 617.591796875,
+        "seed_sd": 43.82191812284223,
+        "seeds": 5
+      },
+      {
+        "collections": 600,
+        "mean_cost": 583.281640625,
+        "seed_sd": 75.82090715681203,
+        "seeds": 5
+      },
+      {
+        "collections": 800,
+        "mean_cost": 581.80625,
+        "seed_sd": 84.40787772480851,
+        "seeds": 5
+      },
+      {
+        "collections": 1000,
+        "mean_cost": 485.6703125,
+        "seed_sd": 47.46614441039633,
+        "seeds": 5
+      },
+      {
+        "collections": 1200,
+        "mean_cost": 469.79765625,
+        "seed_sd": 30.16222328283589,
+        "seeds": 5
+      },
+      {
+        "collections": 1400,
+        "mean_cost": 484.8453125,
+        "seed_sd": 8.492176427193506,
+        "seeds": 5
+      },
+      {
+        "collections": 1600,
+        "mean_cost": 484.52265625,
+        "seed_sd": 43.39633493022166,
+        "seeds": 5
+      },
+      {
+        "collections": 1800,
+        "mean_cost": 456.066015625,
+        "seed_sd": 11.820454529931979,
+        "seeds": 5
+      },
+      {
+        "collections": 2000,
+        "mean_cost": 469.42890625,
+        "seed_sd": 44.888509148280896,
+        "seeds": 5
+      },
+      {
+        "collections": 2200,
+        "mean_cost": 446.029296875,
+        "seed_sd": 17.181583454314058,
+        "seeds": 5
+      },
+      {
+        "collections": 2400,
+        "mean_cost": 466.834375,
+        "seed_sd": 10.670664362008381,
+        "seeds": 5
+      },
+      {
+        "collections": 2600,
+        "mean_cost": 447.876953125,
+        "seed_sd": 14.046064614415803,
+        "seeds": 5
+      },
+      {
+        "collections": 2800,
+        "mean_cost": 453.69296875,
+        "seed_sd": 21.181206745858827,
+        "seeds": 5
+      },
+      {
+        "collections": 3000,
+        "mean_cost": 452.224609375,
+        "seed_sd": 15.00254711141819,
+        "seeds": 5
+      }
+    ],
+    "cbs": [
+      {
+        "collections": 0,
+        "mean_cost": 616.458984375,
+        "seed_sd": 0,
+        "seeds": 1
+      },
+      {
+        "collections": 2200,
+        "mean_cost": 616.458984375,
+        "seed_sd": 0,
+        "seeds": 1
+      }
+    ],
+    "ppo_mc": [
+      {
+        "collections": 2200,
+        "mean_cost": 506.6703125,
+        "seed_sd": 45.579195360360146,
+        "seeds": 5
+      }
+    ],
+    "double_dqn": [
+      {
+        "collections": 0,
+        "mean_cost": 1548.452734375,
+        "seed_sd": 192.81819082805148,
+        "seeds": 5
+      },
+      {
+        "collections": 200,
+        "mean_cost": 1437.939453125,
+        "seed_sd": 209.67058929610891,
+        "seeds": 5
+      },
+      {
+        "collections": 400,
+        "mean_cost": 703.816015625,
+        "seed_sd": 72.42355922678786,
+        "seeds": 5
+      },
+      {
+        "collections": 600,
+        "mean_cost": 848.34375,
+        "seed_sd": 87.09126411232775,
+        "seeds": 5
+      },
+      {
+        "collections": 800,
+        "mean_cost": 552.1234375,
+        "seed_sd": 111.04444439150707,
+        "seeds": 5
+      },
+      {
+        "collections": 1000,
+        "mean_cost": 463.221875,
+        "seed_sd": 36.84044861113432,
+        "seeds": 5
+      },
+      {
+        "collections": 1200,
+        "mean_cost": 482.057421875,
+        "seed_sd": 55.92492436560341,
+        "seeds": 5
+      },
+      {
+        "collections": 1400,
+        "mean_cost": 497.05859375,
+        "seed_sd": 34.01477243163696,
+        "seeds": 5
+      },
+      {
+        "collections": 1600,
+        "mean_cost": 435.441796875,
+        "seed_sd": 20.937724936116826,
+        "seeds": 5
+      },
+      {
+        "collections": 1800,
+        "mean_cost": 475.014453125,
+        "seed_sd": 41.131269669249114,
+        "seeds": 5
+      },
+      {
+        "collections": 2000,
+        "mean_cost": 455.595703125,
+        "seed_sd": 16.983926298641908,
+        "seeds": 5
+      },
+      {
+        "collections": 2200,
+        "mean_cost": 464.958984375,
+        "seed_sd": 3.3029009812538694,
+        "seeds": 5
+      }
+    ],
+    "trajectory_grpo": [
+      {
+        "collections": 0,
+        "mean_cost": 1548.398046875,
+        "seed_sd": 192.91311979039156,
+        "seeds": 5
+      },
+      {
+        "collections": 200,
+        "mean_cost": 439.3546875,
+        "seed_sd": 30.501802628824876,
+        "seeds": 5
+      },
+      {
+        "collections": 400,
+        "mean_cost": 401.975,
+        "seed_sd": 6.445001975237512,
+        "seeds": 5
+      },
+      {
+        "collections": 600,
+        "mean_cost": 378.561328125,
+        "seed_sd": 10.634431005841035,
+        "seeds": 5
+      },
+      {
+        "collections": 800,
+        "mean_cost": 376.396875,
+        "seed_sd": 14.562659358515639,
+        "seeds": 5
+      },
+      {
+        "collections": 1000,
+        "mean_cost": 371.877734375,
+        "seed_sd": 8.791967575443863,
+        "seeds": 5
+      },
+      {
+        "collections": 1200,
+        "mean_cost": 371.550390625,
+        "seed_sd": 7.701544906401085,
+        "seeds": 5
+      },
+      {
+        "collections": 1400,
+        "mean_cost": 372.71875,
+        "seed_sd": 3.5013852784002295,
+        "seeds": 5
+      },
+      {
+        "collections": 1600,
+        "mean_cost": 370.590234375,
+        "seed_sd": 5.094063478898823,
+        "seeds": 5
+      },
+      {
+        "collections": 1800,
+        "mean_cost": 366.3765625,
+        "seed_sd": 7.485249624733973,
+        "seeds": 5
+      },
+      {
+        "collections": 2000,
+        "mean_cost": 371.76171875,
+        "seed_sd": 10.19783974379199,
+        "seeds": 5
+      },
+      {
+        "collections": 2200,
+        "mean_cost": 365.96875,
+        "seed_sd": 5.966852016162969,
+        "seeds": 5
+      }
+    ],
+    "a2c": [
+      {
+        "collections": 0,
+        "mean_cost": 1548.398046875,
+        "seed_sd": 192.91311979039156,
+        "seeds": 5
+      },
+      {
+        "collections": 200,
+        "mean_cost": 881.579296875,
+        "seed_sd": 179.85139634728,
+        "seeds": 5
+      },
+      {
+        "collections": 400,
+        "mean_cost": 968.992578125,
+        "seed_sd": 116.1302631396807,
+        "seeds": 5
+      },
+      {
+        "collections": 600,
+        "mean_cost": 1050.344921875,
+        "seed_sd": 194.1489678260388,
+        "seeds": 5
+      },
+      {
+        "collections": 800,
+        "mean_cost": 1033.809765625,
+        "seed_sd": 196.90658430595698,
+        "seeds": 5
+      },
+      {
+        "collections": 1000,
+        "mean_cost": 976.15859375,
+        "seed_sd": 152.4508217821652,
+        "seeds": 5
+      },
+      {
+        "collections": 1200,
+        "mean_cost": 1023.28984375,
+        "seed_sd": 123.49812309753987,
+        "seeds": 5
+      },
+      {
+        "collections": 1400,
+        "mean_cost": 900.467578125,
+        "seed_sd": 111.75407779089346,
+        "seeds": 5
+      },
+      {
+        "collections": 1600,
+        "mean_cost": 839.3234375,
+        "seed_sd": 123.67352234910173,
+        "seeds": 5
+      },
+      {
+        "collections": 1800,
+        "mean_cost": 758.430859375,
+        "seed_sd": 82.31960680846392,
+        "seeds": 5
+      },
+      {
+        "collections": 2000,
+        "mean_cost": 787.950390625,
+        "seed_sd": 93.45947575295385,
+        "seeds": 5
+      },
+      {
+        "collections": 2200,
+        "mean_cost": 766.224609375,
+        "seed_sd": 99.18114397708072,
+        "seeds": 5
+      }
+    ]
+  },
+  "per_seed": {
+    "ppo_gae": {
+      "45": [
+        {
+          "collections": 200,
+          "mean_cost": 776.193359375
+        },
+        {
+          "collections": 400,
+          "mean_cost": 673.1171875
+        },
+        {
+          "collections": 600,
+          "mean_cost": 652.302734375
+        },
+        {
+          "collections": 800,
+          "mean_cost": 575.84375
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 471.87109375
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 473.548828125
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 488.171875
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 506.6484375
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 473.1953125
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 468.8125
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 448.130859375
+        },
+        {
+          "collections": 2400,
+          "mean_cost": 458.728515625
+        },
+        {
+          "collections": 2800,
+          "mean_cost": 443.263671875
+        },
+        {
+          "collections": 2600,
+          "mean_cost": 427.708984375
+        },
+        {
+          "collections": 3000,
+          "mean_cost": 451.84375
+        }
+      ],
+      "42": [
+        {
+          "collections": 200,
+          "mean_cost": 658.126953125
+        },
+        {
+          "collections": 400,
+          "mean_cost": 597.919921875
+        },
+        {
+          "collections": 600,
+          "mean_cost": 525.9921875
+        },
+        {
+          "collections": 800,
+          "mean_cost": 603.005859375
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 430.046875
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 441.328125
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 493.765625
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 452.416015625
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 459.7109375
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 435.55859375
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 464.865234375
+        },
+        {
+          "collections": 2600,
+          "mean_cost": 447.466796875
+        },
+        {
+          "collections": 2400,
+          "mean_cost": 468.83203125
+        },
+        {
+          "collections": 3000,
+          "mean_cost": 438.865234375
+        },
+        {
+          "collections": 2800,
+          "mean_cost": 453.21484375
+        }
+      ],
+      "44": [
+        {
+          "collections": 200,
+          "mean_cost": 983.48046875
+        },
+        {
+          "collections": 400,
+          "mean_cost": 565.00390625
+        },
+        {
+          "collections": 600,
+          "mean_cost": 669.142578125
+        },
+        {
+          "collections": 800,
+          "mean_cost": 693.349609375
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 486.220703125
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 446.30859375
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 484.43359375
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 448.474609375
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 445.73046875
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 432.474609375
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 419.431640625
+        },
+        {
+          "collections": 2400,
+          "mean_cost": 483.921875
+        },
+        {
+          "collections": 2600,
+          "mean_cost": 452.337890625
+        },
+        {
+          "collections": 3000,
+          "mean_cost": 468.46484375
+        },
+        {
+          "collections": 2800,
+          "mean_cost": 485.896484375
+        }
+      ],
+      "43": [
+        {
+          "collections": 200,
+          "mean_cost": 1110.34765625
+        },
+        {
+          "collections": 400,
+          "mean_cost": 651.51171875
+        },
+        {
+          "collections": 600,
+          "mean_cost": 572.001953125
+        },
+        {
+          "collections": 800,
+          "mean_cost": 579.796875
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 561.068359375
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 517.361328125
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 486.916015625
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 550.279296875
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 457.587890625
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 543.845703125
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 441.853515625
+        },
+        {
+          "collections": 2400,
+          "mean_cost": 457.251953125
+        },
+        {
+          "collections": 2600,
+          "mean_cost": 466.716796875
+        },
+        {
+          "collections": 3000,
+          "mean_cost": 466.0546875
+        },
+        {
+          "collections": 2800,
+          "mean_cost": 457.56640625
+        }
+      ],
+      "46": [
+        {
+          "collections": 200,
+          "mean_cost": 571.072265625
+        },
+        {
+          "collections": 400,
+          "mean_cost": 600.40625
+        },
+        {
+          "collections": 600,
+          "mean_cost": 496.96875
+        },
+        {
+          "collections": 800,
+          "mean_cost": 457.03515625
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 479.14453125
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 470.44140625
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 470.939453125
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 464.794921875
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 444.10546875
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 466.453125
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 455.865234375
+        },
+        {
+          "collections": 2400,
+          "mean_cost": 465.4375
+        },
+        {
+          "collections": 2800,
+          "mean_cost": 428.5234375
+        },
+        {
+          "collections": 2600,
+          "mean_cost": 445.154296875
+        },
+        {
+          "collections": 3000,
+          "mean_cost": 435.89453125
+        }
+      ]
+    },
+    "cbs": {
+      "0": [
+        {
+          "collections": 0,
+          "mean_cost": 616.458984375
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 616.458984375
+        }
+      ]
+    },
+    "ppo_mc": {
+      "42": [
+        {
+          "collections": 2200,
+          "mean_cost": 562.75
+        }
+      ],
+      "43": [
+        {
+          "collections": 2200,
+          "mean_cost": 462.880859375
+        }
+      ],
+      "44": [
+        {
+          "collections": 2200,
+          "mean_cost": 465.408203125
+        }
+      ],
+      "45": [
+        {
+          "collections": 2200,
+          "mean_cost": 497.4375
+        }
+      ],
+      "46": [
+        {
+          "collections": 2200,
+          "mean_cost": 544.875
+        }
+      ]
+    },
+    "double_dqn": {
+      "42": [
+        {
+          "collections": 0,
+          "mean_cost": 1608.3984375
+        },
+        {
+          "collections": 200,
+          "mean_cost": 1590.328125
+        },
+        {
+          "collections": 400,
+          "mean_cost": 596.19140625
+        },
+        {
+          "collections": 600,
+          "mean_cost": 825.783203125
+        },
+        {
+          "collections": 800,
+          "mean_cost": 530.439453125
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 479.58203125
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 491.68359375
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 458.55078125
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 451.609375
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 456.123046875
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 444.6796875
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 461.853515625
+        }
+      ],
+      "43": [
+        {
+          "collections": 0,
+          "mean_cost": 1684.02734375
+        },
+        {
+          "collections": 200,
+          "mean_cost": 1648.2734375
+        },
+        {
+          "collections": 400,
+          "mean_cost": 754.02734375
+        },
+        {
+          "collections": 600,
+          "mean_cost": 842.56640625
+        },
+        {
+          "collections": 800,
+          "mean_cost": 567.96875
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 425.6640625
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 415.5390625
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 497.025390625
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 418.31640625
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 434.767578125
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 481.728515625
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 469.154296875
+        }
+      ],
+      "44": [
+        {
+          "collections": 0,
+          "mean_cost": 1280.734375
+        },
+        {
+          "collections": 200,
+          "mean_cost": 1411.84375
+        },
+        {
+          "collections": 400,
+          "mean_cost": 723.474609375
+        },
+        {
+          "collections": 600,
+          "mean_cost": 880.388671875
+        },
+        {
+          "collections": 800,
+          "mean_cost": 420.005859375
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 455.98046875
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 557.599609375
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 488.955078125
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 454.83984375
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 449.724609375
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 437.419921875
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 464.6796875
+        }
+      ],
+      "45": [
+        {
+          "collections": 0,
+          "mean_cost": 1746.51171875
+        },
+        {
+          "collections": 200,
+          "mean_cost": 1429.3828125
+        },
+        {
+          "collections": 400,
+          "mean_cost": 668.947265625
+        },
+        {
+          "collections": 600,
+          "mean_cost": 726.56640625
+        },
+        {
+          "collections": 800,
+          "mean_cost": 725.099609375
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 518.0234375
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 440.232421875
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 551.9375
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 408.158203125
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 534.357421875
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 454.16015625
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 461.7265625
+        }
+      ],
+      "46": [
+        {
+          "collections": 0,
+          "mean_cost": 1422.591796875
+        },
+        {
+          "collections": 200,
+          "mean_cost": 1109.869140625
+        },
+        {
+          "collections": 400,
+          "mean_cost": 776.439453125
+        },
+        {
+          "collections": 600,
+          "mean_cost": 966.4140625
+        },
+        {
+          "collections": 800,
+          "mean_cost": 517.103515625
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 436.859375
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 505.232421875
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 488.82421875
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 444.28515625
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 500.099609375
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 459.990234375
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 467.380859375
+        }
+      ]
+    },
+    "trajectory_grpo": {
+      "42": [
+        {
+          "collections": 0,
+          "mean_cost": 1608.3984375
+        },
+        {
+          "collections": 200,
+          "mean_cost": 454.73046875
+        },
+        {
+          "collections": 400,
+          "mean_cost": 406.7109375
+        },
+        {
+          "collections": 600,
+          "mean_cost": 394.845703125
+        },
+        {
+          "collections": 800,
+          "mean_cost": 397.88671875
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 383.529296875
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 370.8046875
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 375.419921875
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 372.5859375
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 372.130859375
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 389.76953125
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 373.81640625
+        }
+      ],
+      "43": [
+        {
+          "collections": 0,
+          "mean_cost": 1684.02734375
+        },
+        {
+          "collections": 200,
+          "mean_cost": 400.98046875
+        },
+        {
+          "collections": 400,
+          "mean_cost": 398.845703125
+        },
+        {
+          "collections": 600,
+          "mean_cost": 366.4296875
+        },
+        {
+          "collections": 800,
+          "mean_cost": 368.123046875
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 361.931640625
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 369.046875
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 373.21484375
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 362.8984375
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 364.515625
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 365.552734375
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 357.2109375
+        }
+      ],
+      "44": [
+        {
+          "collections": 0,
+          "mean_cost": 1280.4609375
+        },
+        {
+          "collections": 200,
+          "mean_cost": 412.212890625
+        },
+        {
+          "collections": 400,
+          "mean_cost": 402.853515625
+        },
+        {
+          "collections": 600,
+          "mean_cost": 373.212890625
+        },
+        {
+          "collections": 800,
+          "mean_cost": 366.06640625
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 364.759765625
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 364.453125
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 367.125
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 376.86328125
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 366.599609375
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 369.5078125
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 365.884765625
+        }
+      ],
+      "45": [
+        {
+          "collections": 0,
+          "mean_cost": 1746.51171875
+        },
+        {
+          "collections": 200,
+          "mean_cost": 467.486328125
+        },
+        {
+          "collections": 400,
+          "mean_cost": 408.796875
+        },
+        {
+          "collections": 600,
+          "mean_cost": 381.470703125
+        },
+        {
+          "collections": 800,
+          "mean_cost": 385.130859375
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 376.728515625
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 368.76953125
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 372.001953125
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 369.548828125
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 373.779296875
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 365.8671875
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 367.8125
+        }
+      ],
+      "46": [
+        {
+          "collections": 0,
+          "mean_cost": 1422.591796875
+        },
+        {
+          "collections": 200,
+          "mean_cost": 461.36328125
+        },
+        {
+          "collections": 400,
+          "mean_cost": 392.66796875
+        },
+        {
+          "collections": 600,
+          "mean_cost": 376.84765625
+        },
+        {
+          "collections": 800,
+          "mean_cost": 364.77734375
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 372.439453125
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 384.677734375
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 375.83203125
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 371.0546875
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 354.857421875
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 368.111328125
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 365.119140625
+        }
+      ]
+    },
+    "a2c": {
+      "42": [
+        {
+          "collections": 0,
+          "mean_cost": 1608.3984375
+        },
+        {
+          "collections": 200,
+          "mean_cost": 884.93359375
+        },
+        {
+          "collections": 400,
+          "mean_cost": 884.97265625
+        },
+        {
+          "collections": 600,
+          "mean_cost": 797.72265625
+        },
+        {
+          "collections": 800,
+          "mean_cost": 789.873046875
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 790.103515625
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 997.140625
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 776.287109375
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 766.416015625
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 766.154296875
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 764.90234375
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 766.45703125
+        }
+      ],
+      "43": [
+        {
+          "collections": 0,
+          "mean_cost": 1684.02734375
+        },
+        {
+          "collections": 200,
+          "mean_cost": 681.65625
+        },
+        {
+          "collections": 400,
+          "mean_cost": 913.318359375
+        },
+        {
+          "collections": 600,
+          "mean_cost": 885.693359375
+        },
+        {
+          "collections": 800,
+          "mean_cost": 884.97265625
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 871.9296875
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 852.01171875
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 831.3046875
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 787.89453125
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 898.619140625
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 944.998046875
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 935.681640625
+        }
+      ],
+      "44": [
+        {
+          "collections": 0,
+          "mean_cost": 1280.4609375
+        },
+        {
+          "collections": 200,
+          "mean_cost": 884.97265625
+        },
+        {
+          "collections": 400,
+          "mean_cost": 980.392578125
+        },
+        {
+          "collections": 600,
+          "mean_cost": 1178.67578125
+        },
+        {
+          "collections": 800,
+          "mean_cost": 1268.876953125
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 1182.9453125
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 1142.619140625
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 883.9765625
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 799.73828125
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 700.919921875
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 716.31640625
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 728.935546875
+        }
+      ],
+      "45": [
+        {
+          "collections": 0,
+          "mean_cost": 1746.51171875
+        },
+        {
+          "collections": 200,
+          "mean_cost": 1166.23046875
+        },
+        {
+          "collections": 400,
+          "mean_cost": 1166.23046875
+        },
+        {
+          "collections": 600,
+          "mean_cost": 1166.23046875
+        },
+        {
+          "collections": 800,
+          "mean_cost": 1166.23046875
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 1042.7890625
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 1145.09765625
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 1066.4765625
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 1059.51953125
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 713.173828125
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 720.248046875
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 715.458984375
+        }
+      ],
+      "46": [
+        {
+          "collections": 0,
+          "mean_cost": 1422.591796875
+        },
+        {
+          "collections": 200,
+          "mean_cost": 790.103515625
+        },
+        {
+          "collections": 400,
+          "mean_cost": 900.048828125
+        },
+        {
+          "collections": 600,
+          "mean_cost": 1223.40234375
+        },
+        {
+          "collections": 800,
+          "mean_cost": 1059.095703125
+        },
+        {
+          "collections": 1000,
+          "mean_cost": 993.025390625
+        },
+        {
+          "collections": 1200,
+          "mean_cost": 979.580078125
+        },
+        {
+          "collections": 1400,
+          "mean_cost": 944.29296875
+        },
+        {
+          "collections": 1600,
+          "mean_cost": 783.048828125
+        },
+        {
+          "collections": 1800,
+          "mean_cost": 713.287109375
+        },
+        {
+          "collections": 2000,
+          "mean_cost": 793.287109375
+        },
+        {
+          "collections": 2200,
+          "mean_cost": 684.58984375
+        }
+      ]
+    }
+  },
+  "notes": [
+    "PPO-GAE curve consists of independent budget trials.",
+    "PPO-MC has only final validation; do not interpolate a learning curve.",
+    "PPO-GAE beyond 2200 collections is from ppo-gpu-sweep-3000-20261124."
+  ]
+}

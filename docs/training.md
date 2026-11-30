@@ -1,5 +1,7 @@
 # 재고 RL 학습과 평가
 
+이 문서는 **이 저장소에 포함된 PPO-GAE 실행 경로**를 설명한다. 원격의 다른 알고리즘 결과와 코드 제공 범위는 [실험 결과](experiments.md)에, 리플레이 준비·해시는 [데이터 안내](data.md)에 정리했다.
+
 ## PPO-GAE 실행
 
 프로젝트 루트에서 `requirements-rl.txt`를 설치하고 49일 리플레이로 실행한다.
@@ -46,6 +48,29 @@ W&B 사후 지표 동기화는 학습과 별도 환경에서 `scripts.sync_ppo_w
 원래 저장된 로그 간격을 유지하며, 기록하지 않은 중간 업데이트의 값을 만들어 넣지 않는다.
 추적 프로세스의 시스템 통계는 비활성화해 실제 학습의 GPU 사용률로 오인되지 않게 한다.
 원문 로그·소스 매니페스트·체크포인트는 로컬에 보관한다.
+
+선택 의존성과 로그인은 사용자가 직접 준비한다. 아래 도구는 W&B에 기록하는 명령이므로 CPU 테스트나 로컬 평가에 필수는 아니다.
+
+```bash
+python -m pip install wandb
+wandb login
+```
+
+완료된 캠페인 루트에 아래 `wandb-target.json`을 준비한다. API key를 이 파일이나 Git에 넣지 않는다.
+
+```json
+{
+  "entity": "shtmdgur-sogang-university",
+  "project": "freshretail-inventory-rl",
+  "base_url": "https://api.wandb.ai"
+}
+```
+
+```bash
+python -m scripts.sync_ppo_wandb runs/ppo-gpu-sweep
+```
+
+`--watch`는 새로 완료된 실험을 계속 동기화한다. `scripts.upload_ppo_artifacts`는 지표 동기화와 달리 체크포인트·로그·보고서를 업로드하므로 필요한 파일과 대상 프로젝트를 확인한 경우에만 별도로 실행한다.
 
 검증은 57~70일의 같은 시작 상태와 수요 경로에서 학습 전 MLP, 학습 후 MLP, capped base-stock을 비교한다. MLP 평가는 최대 확률 발주를 선택한다. 학습 중에는 확률 분포에서 발주를 샘플링한다. 보고 비용은 시뮬레이터의 원래 단위다.
 
