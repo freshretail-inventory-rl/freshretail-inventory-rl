@@ -6,7 +6,7 @@
 
 FreshRetailNet-50K · Gymnasium · PyTorch · 강화학습개론 팀 프로젝트
 
-[빠른 시작](#quickstart) · [실험 결과](#results) · [수행한 작업](docs/progress.md) · [환경 사양](docs/environment.md) · [W&B](https://forge.coreweave.com/wandb/shtmdgur-sogang-university/freshretail-inventory-rl)
+[빠른 시작](#quickstart) · [실험 결과](#results) · [진행 현황·향후 과제](docs/progress.md) · [환경 사양](docs/environment.md) · [W&B](https://forge.coreweave.com/wandb/shtmdgur-sogang-university/freshretail-inventory-rl)
 
 </div>
 
@@ -28,9 +28,9 @@ flowchart LR
 
 > **현재 결과는 시뮬레이션의 검증 성능이다.** 복원 수요는 추정치이며, 입고 지연·비용·발주 상한은 우리가 정한 환경 조건이다. 실제 기업의 운영 이익이나 현장 성능으로 해석하지 않는다. 최종 평가 결과는 아직 보고하지 않았다.
 
-## 어디까지 했나요?
+## 진행 현황
 
-| 단계 | 수행한 내용 | 확인할 곳 |
+| 단계 | 수행한 내용 | 관련 자료 |
 |---|---|---|
 | 데이터 | 매장 분할, 경험적 베이즈 수요 복원, 49/70일 경계 리플레이 생성 | [데이터 준비](docs/data.md) |
 | 환경 | 입고 지연·워밍업·판매 손실·종료 비용을 포함한 Gymnasium 환경 | [환경과 평가 계약](docs/environment.md) |
@@ -116,16 +116,22 @@ python -m scripts.train_inventory_ppo \
 
 복원 수요는 환경 내부에서만 사용한다. 학습 보상은 공통으로 100으로 나누지만 보고 비용은 원래 시뮬레이터 단위다. [전체 사양과 날짜 분할 →](docs/environment.md)
 
-## 팀원이 먼저 읽을 문서
+## 향후 과제
 
-| 알고 싶은 것 | 문서 |
+필수 과제는 실험 소스·체크포인트·정확한 데이터의 재현성 확보, 최종 설정·학습량 확정, 1~70일 재학습과 78~91일의 기존·새 매장 평가, 최종 보고서·발표 정리다.
+
+행동 궤적 비교, A2C 학습량 연장, PPO-MC 중간 검증 보완, 발주 상한·비용비 민감도, 유통기한·폐기 모델은 선택적 고도화 후보이며 아직 실행하거나 구현하지 않았다. [수행한 작업과 향후 과제 →](docs/progress.md)
+
+## 문서 구성
+
+| 주제 | 문서 |
 |---|---|
-| 지금까지 무엇을 했고 무엇이 남았는가? | [작업 이력과 다음 단계](docs/progress.md) |
-| 데이터 출처·복원·재현에 필요한 파일은? | [데이터 준비와 provenance](docs/data.md) |
-| 상태·행동·보상·학습/평가 기간은? | [환경과 평가 계약](docs/environment.md) |
-| PPO·GPU 스위프·W&B를 어떻게 실행하는가? | [학습과 평가](docs/training.md) |
-| 알고리즘 결과와 행동 분석을 어떻게 해석하는가? | [실험 결과와 한계](docs/experiments.md) |
-| Kev는 무엇을 확인했는가? | [Kev 연결과 스모크](docs/kev.md) |
+| 수행한 작업·분석 결과·필수/선택 과제 | [작업 이력과 향후 과제](docs/progress.md) |
+| 데이터 출처·수요 복원·파일과 해시 | [데이터 준비와 provenance](docs/data.md) |
+| 상태·행동·보상·학습/평가 기간 | [환경과 평가 계약](docs/environment.md) |
+| PPO·GPU 스위프·W&B 실행 | [학습과 평가](docs/training.md) |
+| 알고리즘 비교·행동 분석·결과의 한계 | [실험 결과와 해석](docs/experiments.md) |
+| Kev 입력·응답 검증·스모크 절차 | [Kev 연결과 스모크](docs/kev.md) |
 
 ```text
 inventory_sim/          # 상태 전이, 시나리오, 기준선, PPO 모듈, Kev 클라이언트
