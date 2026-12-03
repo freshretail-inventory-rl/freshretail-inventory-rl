@@ -47,3 +47,18 @@
 - 전처리 적합에는 각 단계의 학습 매장과 날짜 경계(49일 또는 70일)를 적용한다. 시나리오 초기화에는 워밍업 시작 전 기록만 쓴다.
 - 비교 정책에는 동일한 시작 상태·수요 경로·관측 범위·발주 범위·종료 조건을 적용한다.
 - 고정 발주로 환경을 확인한 뒤 남은 기간을 반영하는 base-stock 또는 capped base-stock을 비교한다. 14일 누적 비용, 평균 기말 재고, 수요 충족률을 보고하고 매장별 결과도 집계한다.
+
+
+## 고도화 프리셋 (`v0` → `v1` → `v2`)
+
+`inventory_sim.config.EnvConfig`를 통해 기존 결정론적 `v0` 계약을 그대로 보존하면서, 순차 의사결정(RL)이 필수적인 신선식품 MDP 프리셋을 선택할 수 있습니다.
+
+| 프리셋 | 유통기한 (`shelf_life`) | 출고 순서 (`lifo_share`) | 발주고정비 / 용량 | 수요 노이즈 (`demand_noise_std`) | 행동 공간 (`promo_flag`) |
+|---|---|---|---|---|---|
+| `v0` | 없음 | FIFO | `0` / 무제한 | `0.0` (결정론적) | `Discrete(41)` (`order`만 선택) |
+| `v1` | `3`일 연령 코호트 (`spoilage_cost=12.0`) | `0.75` (신선도 우선 LIFO 혼합) | `12.0` / `50` (`overflow_cost=12.0`) | `0.15` (가우시안 승수) | `Discrete(41)` (`order`만 선택) |
+| `v2` | `3`일 연령 코호트 (`spoilage_cost=12.0`) | 정가 `0.75` / 행사 `0.10` (FIFO 전환) | `12.0` / `50` (`overflow_cost=12.0`) | `0.15` + `promo_lift` 가우시안 (`1.40 ± 0.25`) | `Discrete(82)` (`order × promo_flag`, `promo_fixed=2.0`, `promo_unit=0.8`) |
+
+- `promo_flag=1` 활성화 시 카테고리별 수요 증폭(가우시안 노이즈 포함)과 임박 재고 우선 소진(`promo_lifo_share=0.10`)이 동시에 발생하며, 마지막 2일(`lead_time`)에도 발주량 `0` 제약 아래 `promo_flag ∈ {0, 1}` 선택이 허용됩니다.
+- 품절 페널티(`shortage_cost`)는 행사가 없을 때의 유기적 기본 수요(`organic_demand`) 대비 미충족량(`max(0, organic_demand - sold)`)으로 계산됩니다.
+- 카테고리별 `promo_flag` 수요 탄력성은 `inventory_sim.calibration.fit_category_promo_lifts`로 학습 매장·허용 날짜(`split == "train" & day_idx < fit_days`)에서만 누출 없이 추정합니다.

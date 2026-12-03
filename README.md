@@ -38,6 +38,7 @@ flowchart LR
 | 학습 | PPO-GAE, GPU 실행, 시드·학습량 스위프, W&B 지표·산출물 업로드 도구 | [실행 안내](docs/training.md) |
 | 모델 연결 | Kev-4B의 공개 관측 입력·41개 선택지·실패 처리 스모크 | [Kev 안내](docs/kev.md) |
 | 결과 분석 | 5개 학습 알고리즘 비교, 학습 곡선, 보상·종료 행동·공급 제약 점검 | [실험과 해석](docs/experiments.md) |
+| 환경 고도화 · 확장 | 유통기한·신선도 출고·`promo_flag` 가우시안 MDP(`v1`·`v2`), GBDT ML 기준선, 플러그앤플레이 RL 레지스트리 | [환경 사양](docs/environment.md) · [실행 안내](docs/training.md) |
 
 **코드와 결과의 범위:** 이 저장소에는 PPO-GAE 학습 코드가 있다. PPO-MC·Trajectory GRPO·Double DQN·A2C의 원격 실험 결과는 아래에 기록했지만, 해당 학습 구현과 체크포인트는 아직 이 저장소에 포함되지 않았다. 결과 확인과 학습 재현을 구분한다.
 

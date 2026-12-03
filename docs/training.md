@@ -97,3 +97,30 @@ CBS 배수 탐색은 별도 탐색 진단으로 보관하며, 공식 비교표·
 롤아웃 텐서의 첫 두 축은 에피소드와 발주 순서다. PPO-MC를 추가할 때는 타깃 계산을 바꾼다. Trajectory-GRPO를 붙일 때는 같은 시나리오 ID를 그룹마다 반복해 수집한 뒤, 각 그룹의 궤적 점수로 advantage를 계산한다. 같은 ID를 두 그룹에서 다시 뽑을 수 있으므로 그룹 경계는 수집 계획에서 보존한다. 별도 참조 정책에 대한 KL 항을 쓰는 변형은 업데이트 모듈에서 구현한다.
 
 `DecisionEnv`는 12일째의 발주를 실행한 뒤 13~14일을 발주 없이 진행하고 세 날의 보상을 합쳐 반환한다. 할인율 1에서 원래 14일의 총보상이 보존된다. 일별 비용을 진단할 때는 원래 환경을 쓴다. GAE는 12개의 발주 시점을 기준으로 계산하고, 종료 뒤 가치는 0으로 둔다. 학습에 사용하는 보상은 모든 시나리오에서 동일하게 100으로 나눈다. [PPO 논문](https://arxiv.org/abs/1707.06347) · [CleanRL PPO 구현](https://github.com/vwxyzjn/cleanrl/blob/master/cleanrl/ppo.py)
+
+
+## 플러그앤플레이 레지스트리와 `v0–v2` 벤치마크 실행
+
+- **베이스라인 / Supervised ML** (`inventory_sim/ml_baselines.py`): `BASELINE_REGISTRY` (`@register_baseline`), `GBDTNewsvendorPolicy`, `GBDTShelfAwarePolicy`
+- **RL 구성요소** (`inventory_sim/rl/registry.py`): `POLICY_REGISTRY` (`mlp`, `res_mlp`, `factored_mlp`), `ESTIMATOR_REGISTRY` (`gae`, `mc`, `grpo`, `rloo`), `UPDATER_REGISTRY` (`ppo`, `reinforce`), `build_experiment(...)`
+
+```sh
+# 1) 특정 프리셋·알고리즘·아키텍처 조합 학습
+.venv/bin/python -m scripts.train_inventory_ppo \
+  data/processed/inventory_replay_49.parquet \
+  --preset v2 --algo grpo --arch factored_mlp --group-size 4 \
+  --calibrate-promo-lifts --updates 250 --episodes-per-update 32 \
+  --learning-rate 1e-3 --output runs/v2-grpo-factored.pt
+
+# 2) 휴리스틱 + GBDT ML 베이스라인 평가
+.venv/bin/python -m scripts.eval_inventory_sim \
+  data/processed/inventory_replay_49.parquet --stage validation --preset v2 --include-ml --limit 256
+
+# 3) v0 / v1 / v2 전체 비교 벤치마크 (CBS, GBDT ML, PPO-GAE, PPO-MC, GRPO)
+.venv/bin/python -m scripts.benchmark_mdp \
+  data/processed/inventory_replay_49.parquet \
+  --presets v0 v1 v2 --algos ppo_gae ppo_mc grpo \
+  --arch factored_mlp --updates 250 --learning-rate 1e-3 \
+  --episodes-per-update 32 --validation-limit 256 \
+  --calibrate-promo-lifts --output runs/mdp_benchmark_v0_v1_v2.json
+```
