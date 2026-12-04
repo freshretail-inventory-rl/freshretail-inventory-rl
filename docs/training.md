@@ -1,6 +1,6 @@
 # 재고 RL 학습과 평가
 
-이 문서는 **이 저장소에 포함된 PPO-GAE 실행 경로**를 설명한다. 원격의 다른 알고리즘 결과와 코드 제공 범위는 [실험 결과](experiments.md)에, 리플레이 준비·해시는 [데이터 안내](data.md)에 정리했다.
+이 문서는 **이 저장소에서 제공하는 전체 학습·평가 파이프라인(휴리스틱 · Fair Tuned GBDT · MILP Oracle · 6종 RL 알고리즘)**을 설명한다. 원격 초기 `v0` 스윕 기록과 최신 회귀 결과는 [실험 결과](experiments.md)에, 리플레이 준비·해시는 [데이터 안내](data.md)에 정리했다.
 
 ## PPO-GAE 실행
 
@@ -99,28 +99,31 @@ CBS 배수 탐색은 별도 탐색 진단으로 보관하며, 공식 비교표·
 `DecisionEnv`는 12일째의 발주를 실행한 뒤 13~14일을 발주 없이 진행하고 세 날의 보상을 합쳐 반환한다. 할인율 1에서 원래 14일의 총보상이 보존된다. 일별 비용을 진단할 때는 원래 환경을 쓴다. GAE는 12개의 발주 시점을 기준으로 계산하고, 종료 뒤 가치는 0으로 둔다. 학습에 사용하는 보상은 모든 시나리오에서 동일하게 100으로 나눈다. [PPO 논문](https://arxiv.org/abs/1707.06347) · [CleanRL PPO 구현](https://github.com/vwxyzjn/cleanrl/blob/master/cleanrl/ppo.py)
 
 
-## 플러그앤플레이 레지스트리와 `v0–v2` 벤치마크 실행
+## 플러그앤플레이 레지스트리와 `v0–v2` 전체 파이프라인
 
-- **베이스라인 / Supervised ML** (`inventory_sim/ml_baselines.py`): `BASELINE_REGISTRY` (`@register_baseline`), `GBDTNewsvendorPolicy`, `GBDTShelfAwarePolicy`
-- **RL 구성요소** (`inventory_sim/rl/registry.py`): `POLICY_REGISTRY` (`mlp`, `res_mlp`, `factored_mlp`), `ESTIMATOR_REGISTRY` (`gae`, `mc`, `grpo`, `rloo`), `UPDATER_REGISTRY` (`ppo`, `reinforce`), `build_experiment(...)`
+- **베이스라인 / Supervised ML / Oracle** (`inventory_sim/ml_baselines.py`, `inventory_sim/oracle.py`): `BASELINE_REGISTRY` (`@register_baseline`), `GBDTNewsvendorPolicy` (나이브 `tau=0.90`), `GBDTTunedNewsvendorPolicy` (학습 구간 튜닝), `GBDTShelfAwarePolicy.fit_tuned` (내부 전이식 미사용 블랙박스 튜닝), `evaluate_hindsight_oracle` (`scipy.optimize.milp` 기반 사후 하한)
+- **RL 구성요소** (`inventory_sim/rl/registry.py`): `POLICY_REGISTRY` (`mlp`, `res_mlp`, `factored_mlp`, `joint_mlp`, `hurdle_mlp`, `q_net`, `hurdle_q_net`), `ESTIMATOR_REGISTRY` (`gae`, `mc`, `grpo`, `rloo`), `UPDATER_REGISTRY` (`ppo`, `reinforce`, `dqn`), `build_experiment(...)`
+- **지원 알고리즘** (`--algo`): `rloo_ppo`, `grpo`, `ppo_mc`, `ppo_gae`, `dqn` (Double DQN), `a2c` (Huber Critic 미니배치), `rloo`, `reinforce`
+- **최적화 아키텍처 (`--arch hurdle_mlp`)**: `(s, S)` 발주 여부 게이트 + 스케일 앵커 이산화 가우시안·잔차 정책(`HurdleGaussianActorCritic`), 오목 이차 Q-네트워크(`HurdleQNetwork`), `apply_cosine_schedule` 감쇠 지원
+- **단계별 텔레메트리**: `PPO.update`, `VanillaPG.update`, `DoubleDQNTrainer.train`은 매 업데이트마다 `entropy`, `approx_kl`, `clip_fraction`, `grad_norm`, `actor_grad_norm`, `critic_grad_norm`, `critic_loss`, `explained_variance`, `rollout_promo_rate`, `epsilon`, `mean_q_value`를 반환한다.
 
 ```sh
-# 1) 특정 프리셋·알고리즘·아키텍처 조합 학습
-.venv/bin/python -m scripts.train_inventory_ppo \
+# 1) 최적화 RL 조합 학습 (hurdle_mlp + RLOO-PPO + group_size 8)
+OMP_NUM_THREADS=1 PYTHONPATH=. .venv/bin/python -m scripts.train_inventory_ppo \
   data/processed/inventory_replay_49.parquet \
-  --preset v2 --algo grpo --arch factored_mlp --group-size 4 \
-  --calibrate-promo-lifts --updates 250 --episodes-per-update 32 \
-  --learning-rate 1e-3 --output runs/v2-grpo-factored.pt
+  --preset v2 --algo rloo_ppo --arch hurdle_mlp --hidden-size 128 --group-size 8 \
+  --calibrate-promo-lifts --updates 250 --episodes-per-update 64 \
+  --learning-rate 1.5e-3 --output runs/v2-rloo-hurdle.pt
 
-# 2) 휴리스틱 + GBDT ML 베이스라인 평가
-.venv/bin/python -m scripts.eval_inventory_sim \
-  data/processed/inventory_replay_49.parquet --stage validation --preset v2 --include-ml --limit 256
+# 2) 휴리스틱 + Fair Tuned GBDT + MILP Oracle 평가
+OMP_NUM_THREADS=1 PYTHONPATH=. .venv/bin/python -m scripts.eval_inventory_sim \
+  data/processed/inventory_replay_49.parquet --stage validation --preset v2 --calibrate-promo-lifts --include-ml --limit 512
 
-# 3) v0 / v1 / v2 전체 비교 벤치마크 (CBS, GBDT ML, PPO-GAE, PPO-MC, GRPO)
-.venv/bin/python -m scripts.benchmark_mdp \
-  data/processed/inventory_replay_49.parquet \
-  --presets v0 v1 v2 --algos ppo_gae ppo_mc grpo \
-  --arch factored_mlp --updates 250 --learning-rate 1e-3 \
-  --episodes-per-update 32 --validation-limit 256 \
-  --calibrate-promo-lifts --output runs/mdp_benchmark_v0_v1_v2.json
+# 3) 멀티코어 전체 최적화 캠페인 (.job_cache 재시작 복원 + 요인 분해 S0..S4 + 텔레메트리 그래프)
+PYTHONPATH=. .venv/bin/python scripts/run_local_campaign.py \
+  --replay-49 data/processed/inventory_replay_49.parquet \
+  --replay-70 data/processed/inventory_replay_70.parquet \
+  --include-ablation --output-dir runs/optimized_rl_campaign_20261204
+PYTHONPATH=. .venv/bin/python scripts/plot_campaign_diagnostics.py \
+  --campaign-dir runs/optimized_rl_campaign_20261204 --docs-assets-dir docs/assets
 ```

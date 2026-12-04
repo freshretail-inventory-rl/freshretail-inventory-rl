@@ -20,6 +20,7 @@ from inventory_sim.calibration import calibrate_env_config
 from inventory_sim.config import EnvConfig
 from inventory_sim.env import InventoryEnv
 from inventory_sim.rl.advantages import GAE
+from inventory_sim.rl.dqn import DoubleDQNTrainer, greedy_q_action
 from inventory_sim.rl.policy import ActorCritic, ObservationEncoder, greedy_action
 from inventory_sim.rl.ppo import PPO
 from inventory_sim.rl.registry import build_experiment
@@ -41,6 +42,22 @@ def run(
     sampler=None,
 ):
     cfg = config or EnvConfig()
+    if isinstance(optimizer, DoubleDQNTrainer):
+        def _log_dqn(update: int, stats: dict[str, float]) -> None:
+            if update == 1 or update % max(1, updates // 10) == 0 or update == updates:
+                print(json.dumps({"update": update, **stats}), file=sys.stderr, flush=True)
+
+        optimizer.train(
+            source,
+            encoder,
+            updates=updates,
+            episodes_per_update=episodes_per_update,
+            seed=seed,
+            config=cfg,
+            checkpoint_callback=_log_dqn,
+        )
+        return
+
     batch_sampler = sampler or UniformBatchSampler()
     group_size = getattr(batch_sampler, "group_size", 1)
 
@@ -124,10 +141,10 @@ def main() -> None:
     parser.add_argument("--preset", choices=("v0", "v1", "v2"), default="v0")
     parser.add_argument(
         "--algo",
-        choices=("ppo_gae", "ppo_mc", "grpo", "rloo", "rloo_ppo", "reinforce", "a2c"),
+        choices=("ppo_gae", "ppo_mc", "grpo", "rloo", "rloo_ppo", "reinforce", "a2c", "dqn"),
         default="ppo_gae",
     )
-    parser.add_argument("--arch", choices=("mlp", "res_mlp", "factored_mlp"), default="mlp")
+    parser.add_argument("--arch", choices=("mlp", "res_mlp", "factored_mlp", "joint_mlp", "hurdle_mlp", "q_net", "hurdle_q_net"), default="mlp")
     parser.add_argument("--group-size", type=int, default=4)
     parser.add_argument("--calibrate-promo-lifts", action="store_true")
     parser.add_argument("--updates", type=int, default=30)
@@ -215,9 +232,10 @@ def main() -> None:
         keys = [keys[index] for index in selected]
     policy.eval()
     env = InventoryEnv(validation, config=cfg, diagnostics=True)
+    eval_fn = greedy_q_action if hasattr(policy, "q_values") else greedy_action
     eval_policies = {
-        "initial_ppo": partial(greedy_action, initial, encoder),
-        "trained_ppo": partial(greedy_action, policy, encoder),
+        "initial_ppo": partial(eval_fn, initial, encoder),
+        "trained_ppo": partial(eval_fn, policy, encoder),
         "capped_base_stock": CappedBaseStock(order_cap=cfg.max_order),
     }
     if not cfg.is_v0_compat:

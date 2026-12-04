@@ -57,8 +57,10 @@
 |---|---|---|---|---|---|
 | `v0` | 없음 | FIFO | `0` / 무제한 | `0.0` (결정론적) | `Discrete(41)` (`order`만 선택) |
 | `v1` | `3`일 연령 코호트 (`spoilage_cost=12.0`) | `0.75` (신선도 우선 LIFO 혼합) | `12.0` / `50` (`overflow_cost=12.0`) | `0.15` (가우시안 승수) | `Discrete(41)` (`order`만 선택) |
-| `v2` | `3`일 연령 코호트 (`spoilage_cost=12.0`) | 정가 `0.75` / 행사 `0.10` (FIFO 전환) | `12.0` / `50` (`overflow_cost=12.0`) | `0.15` + `promo_lift` 가우시안 (`1.40 ± 0.25`) | `Discrete(82)` (`order × promo_flag`, `promo_fixed=2.0`, `promo_unit=0.8`) |
+| `v2` | `3`일 연령 코호트 (`spoilage_cost=12.0`) | 정가 `0.75` / 행사 `0.10` (FIFO 전환) | `12.0` / `50` (`overflow_cost=12.0`) | `0.15` + `promo_lift` 가우시안 (`1.40 ± 0.25`) | `Discrete(82)` (`order × promo_flag`, `promo_fixed=2.0`, `promo_unit=1.2`) |
 
 - `promo_flag=1` 활성화 시 카테고리별 수요 증폭(가우시안 노이즈 포함)과 임박 재고 우선 소진(`promo_lifo_share=0.10`)이 동시에 발생하며, 마지막 2일(`lead_time`)에도 발주량 `0` 제약 아래 `promo_flag ∈ {0, 1}` 선택이 허용됩니다.
-- 품절 페널티(`shortage_cost`)는 행사가 없을 때의 유기적 기본 수요(`organic_demand`) 대비 미충족량(`max(0, organic_demand - sold)`)으로 계산됩니다.
+- 원본 리플레이 달력이 이미 store-wide 행사일(`activity_flag=1` 또는 `discount < 0.92`)인 경우, `historical_promo_attenuation=0.35`를 적용해 중복 탄력성 과대 계상을 방지합니다.
+- `roll_day` 용량 상한(`capacity=50`) 초과 시 새로 입고된 코호트가 아닌 가장 오래된 코호트부터 우선 정리(oldest-first eviction)하며, 행사 단가(`promo_unit_cost=1.2`)는 구재고 판매분(`sold_older`)에 전액, 당일 신재고(`sold_fresh`)에는 `promo_fresh_cost_share=0.25` 비율만 부과합니다.
+- 품절 페널티(`shortage_cost`)는 행사로 품절이 발생한 날 당일 유기적 수요와 추가 수요 비율에 따라 비례 배분(`organic_sold = min(sold, round(sold × organic_demand / realized_demand))`)한 뒤 `lost_sales = max(0, organic_demand - organic_sold)`로 계산됩니다.
 - 카테고리별 `promo_flag` 수요 탄력성은 `inventory_sim.calibration.fit_category_promo_lifts`로 학습 매장·허용 날짜(`split == "train" & day_idx < fit_days`)에서만 누출 없이 추정합니다.

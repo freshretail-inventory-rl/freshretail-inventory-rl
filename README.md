@@ -2,7 +2,7 @@
 
 # FreshRetail Inventory RL
 
-**실제 판매·품절 데이터로 배우는 재고 발주 정책**
+**실제 판매·품절 데이터로 배우는 재고 발주 · `promo_flag` 판촉 제어 정책**
 
 FreshRetailNet-50K · Gymnasium · PyTorch · 강화학습개론 팀 프로젝트
 
@@ -14,64 +14,60 @@ FreshRetailNet-50K · Gymnasium · PyTorch · 강화학습개론 팀 프로젝�
 
 ## 무엇을 해결하나요?
 
-**“품절을 줄이면서 재고도 적게 유지하려면, 매일 얼마나 주문해야 할까?”**
+**“유통기한·LIFO 소비·고정 발주비·보관 상한·수요 불확실성이 동시에 존재하는 신선식품 매장에서, 매일 얼마나 발주하고 언제 임박 상품 판촉(`promo_flag`)을 켜야 14일 총비용을 최소화할 수 있을까?”**
 
-딩동(Dingdong)이 공개한 [FreshRetailNet-50K](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K)의 판매·품절 기록에서 수요를 복원하고, 동일한 수요 경로에 여러 발주 정책을 적용해 비교한다. 한 정책을 여러 매장·상품에 공유하며, 기존 매장의 미래 기간 일반화를 먼저 평가한다.
+딩동(Dingdong)이 공개한 [FreshRetailNet-50K](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K)의 판매·품절 기록에서 경험적 베이즈 수요를 복원하고, 동일한 시나리오와 공통 난수(CRN) 아래 휴리스틱, 공정 튜닝 지도학습 GBDT 베이스라인, 6종의 강화학습(RL) 알고리즘, 그리고 정확한 MILP 사후 하한(Hindsight Oracle)을 비교한다.
 
 ```mermaid
 flowchart LR
-    A[실제 판매 · 품절 기록] --> B[학습 기간 내 수요 복원]
-    B --> C[14일 재고 시뮬레이터]
-    C --> D[CBS · 강화학습 정책]
-    D --> E[비용 · 충족률 · 재고 비교]
+    A[실제 판매 · 품절 기록] --> B[학습 기간 내 수요 복원 & lift 보정]
+    B --> C[v0 / v1 / v2 재고 MDP 시뮬레이터]
+    C --> D[Oracle · CBS · GBDT ML · 6종 RL]
+    D --> E[Validation · Final Future · Unseen Stores]
 ```
 
-> **현재 결과는 시뮬레이션의 검증 성능이다.** 복원 수요는 추정치이며, 입고 지연·비용·발주 상한은 우리가 정한 환경 조건이다. 실제 기업의 운영 이익이나 현장 성능으로 해석하지 않는다. 최종 평가 결과는 아직 보고하지 않았다.
+---
 
 ## 진행 현황
 
 | 단계 | 수행한 내용 | 관련 자료 |
 |---|---|---|
 | 데이터 | 매장 분할, 경험적 베이즈 수요 복원, 49/70일 경계 리플레이 생성 | [데이터 준비](docs/data.md) |
-| 환경 | 입고 지연·워밍업·판매 손실·종료 비용을 포함한 Gymnasium 환경 | [환경과 평가 계약](docs/environment.md) |
-| 기준선 | 고정 발주, capped base-stock(CBS) | [기준선 코드](inventory_sim/baselines.py) |
-| 학습 | PPO-GAE, GPU 실행, 시드·학습량 스위프, W&B 지표·산출물 업로드 도구 | [실행 안내](docs/training.md) |
+| 환경 (`v0`→`v2`) | 결정론적 `v0` + 유통기한 코호트·LIFO 혼합출고·고정비·가우시안 노이즈(`v1`) + `promo_flag` 판촉 제어(`v2`) | [환경과 평가 계약](docs/environment.md) |
+| 기준선 & Oracle | 고정 발주, CBS, Perishable CBS, Fair Tuned GBDT ML, MILP Hindsight Oracle | [`baselines.py`](inventory_sim/baselines.py) · [`ml_baselines.py`](inventory_sim/ml_baselines.py) · [`oracle.py`](inventory_sim/oracle.py) |
+| 플러그앤플레이 RL | `RLOO-PPO`, `GRPO`, `PPO-MC`, `PPO-GAE`, `Double DQN`, `A2C` + 구조화된 `(s,S)` `hurdle_mlp`/`hurdle_q_net` & Cosine 스케줄 | [`inventory_sim/rl/`](inventory_sim/rl/registry.py) · [실행 안내](docs/training.md) |
 | 모델 연결 | Kev-4B의 공개 관측 입력·41개 선택지·실패 처리 스모크 | [Kev 안내](docs/kev.md) |
-| 결과 분석 | 5개 학습 알고리즘 비교, 학습 곡선, 보상·종료 행동·공급 제약 점검 | [실험과 해석](docs/experiments.md) |
-| 환경 고도화 · 확장 | 유통기한·신선도 출고·`promo_flag` 가우시안 MDP(`v1`·`v2`), GBDT ML 기준선, 플러그앤플레이 RL 레지스트리 | [환경 사양](docs/environment.md) · [실행 안내](docs/training.md) |
+| 최종 최적화 & 분석 | 5개 seed(`42..46`) 512개 시나리오 캠페인, 요인 분해(`S0`→`S4`), RL 최적화 전후 비교, 텔레메트리·일별 행동 그래프 | [실험과 해석](docs/experiments.md) · [진행 이력](docs/progress.md) |
 
-**코드와 결과의 범위:** 이 저장소에는 PPO-GAE 학습 코드가 있다. PPO-MC·Trajectory GRPO·Double DQN·A2C의 원격 실험 결과는 아래에 기록했지만, 해당 학습 구현과 체크포인트는 아직 이 저장소에 포함되지 않았다. 결과 확인과 학습 재현을 구분한다.
+**코드와 결과의 범위:** `RLOO-PPO`, `Trajectory GRPO`, `PPO-MC`, `PPO-GAE`, `Double DQN`, `A2C` 모두 이 저장소에 학습·추론 코드와 단위 테스트가 포함되어 있으며, 동일 코드로 검증(`validation`), 미래 기간(`final`), 신규 매장(`unseen`) 평가를 전부 실행했다.
 
 <a id="results"></a>
 
-## 실험 결과
+## 최종 실험 결과 요약 (`v0` / `v1` / `v2` · 5 Seeds × 512 Scenarios)
 
-**57~70일 검증 512개 시나리오**, 학습 seed `42~46`, 시나리오 선택 seed `43`. 학습 알고리즘당 2,200 collections, 844,800번의 발주 결정이다. CBS는 학습하지 않는 고정 기준선이다.
+**공통 조건:** `hurdle_mlp` / `hurdle_q_net` (`hidden_size=128`, 스케일·여유용량·잔여일 인코더, Cosine LR/Entropy 스케줄링), `750 collections × 64 episodes` (`group_size=8`), 평가 **512개 시나리오** (선택 seed `43`, CRN 짝지어 평가), 5개 학습 seed(`42..46`) 평균.
 
-| 정책 | 평균 14일 비용 ↓ | seed 표준편차 | 기본 CBS 대비 비용 절감 ↑ | 수요 충족률 ↑ |
-|---|---:|---:|---:|---:|
-| **Trajectory GRPO** | **365.97** | 5.97 | **40.63%** | **83.90%** |
-| PPO-GAE | 446.03 | 17.18 | 27.65% | 80.91% |
-| Double DQN | 464.96 | 3.30 | 24.58% | 81.95% |
-| PPO-MC | 506.67 | 45.58 | 17.81% | 74.58% |
-| 기본 CBS | 616.46 | — | — | 62.33% |
-| A2C | 766.22 | 99.18 | −24.29% | 55.90% |
+| 프리셋 · 평가 구간 | Hindsight Oracle (MILP) | Best RL (`RLOO-PPO` / `GRPO`) | Best Fair ML (`GBDT Shelf-Aware`) | 기본 CBS | Best RL vs CBS ↓ | Best RL vs Fair ML ↓ |
+|---|---:|---:|---:|---:|---:|---:|
+| **`v0` Validation (57–70)** | 174.55 | 371.84 (`GRPO`) | **366.36** | 616.44 | +39.7% | −1.5% *(승률 60.7%)* |
+| **`v0` Unseen Stores (78–91)** | 218.97 | **432.51** (`GRPO`) | 433.75 | 731.49 | **+40.9%** | **+0.3%** |
+| **`v1` Validation (57–70)** | 333.57 | **665.51** (`RLOO-PPO`) | 694.37 | 861.69 | **+22.8%** | **+4.2%** |
+| **`v1` Unseen Stores (78–91)** | 377.95 | **746.41** (`RLOO-PPO`) | 769.41 | 991.12 | **+24.7%** | **+3.0%** |
+| **`v2` Validation (57–70)** | 326.76 | **630.54** (`RLOO-PPO`) | 672.55 | 861.69 | **+26.8%** | **+6.2%** *(승률 75.6%)* |
+| **`v2` Final Future (78–91)** | 369.43 | **714.34** (`RLOO-PPO`) | 733.38 | 1006.48 | **+29.0%** | **+2.6%** |
+| **`v2` Unseen Stores (78–91)** | 371.22 | **715.90** (`RLOO-PPO`) | 744.23 | 991.12 | **+27.8%** | **+3.8%** *(승률 68.2%)* |
 
-![알고리즘별 검증 비용과 학습량](docs/assets/validation-overview.png)
+> **핵심 결론:** 환경·보상을 전혀 건드리지 않고 RL 정책 분포(`(s, S)` Hurdle-Gaussian + 잔차), 상태 스케일·여유 용량 앵커링, `group_size=8`, Cosine 스케줄링만 최적화한 결과 **`RLOO-PPO`가 `v2` 검증 `630.54`, 미래 `714.34`, 신규 매장 `715.90`으로 휴리스틱과 공정 튜닝된 GBDT를 모든 복잡 환경 전 구간에서 결정적으로 앞섰으며**, `PPO-MC(658.26)`·`PPO-GAE(659.46)`까지 4개 PPO 계열 알고리즘 전원이 GBDT(`672.55`)를 추월했다.
 
-- 선과 음영은 **5개 학습 seed의 평균 ± 표본 표준편차**다. 신뢰구간이 아니다.
-- PPO-GAE 점선은 **학습량별 독립 실행**이다. GRPO·DQN·A2C는 한 실행 중 여러 시점에서 검증했다.
-- PPO-MC는 **최종 검증값만** 있어 점으로 표시했다. 2,200 이후 값은 PPO-GAE에만 있다.
-- 공식 비교는 `CBS(multiplier=3, order_cap=40)` 기준이다. 모든 CBS 변형보다 우월하다는 뜻은 아니다.
-- 결과 그룹은 `inventory-algorithms-2200-20261126-a3`. 2026-11-30 W&B API 재확인 시 26개 run 모두 `finished`였으며, 저장한 요약에도 `execution_status=completed`가 기록돼 있다.
+![알고리즘별 단계별 검증 학습 곡선](docs/assets/fig1_step_learning_curves.png)
 
-[조건·알고리즘 설정·한계](docs/experiments.md) · [run별 지표와 URL](docs/results/validation-20261126.json) · [학습 곡선 수치](docs/results/learning-curves.json)
+[전체 수치·RL 최적화 전후 비교·요인 분해·텔레메트리·일별 행동 분석 →](docs/experiments.md)
 
 <a id="quickstart"></a>
 
 ## 빠른 시작
 
-Python **3.12** 환경에서 CPU 테스트를 확인했다. 원격 PPO 실험은 PyTorch `2.8.0+cu128` 환경에서 수행했다. 설치 버전·장치가 달라지면 수치가 완전히 같다고 보장하지 않는다.
+Python **3.12** 환경(`torch`, `scikit-learn`, `scipy`, `matplotlib`)에서 CPU 전체 회귀 테스트 및 로컬 멀티코어 학습·평가를 확인했다.
 
 ```bash
 git clone https://github.com/shtmdgur/freshretail-inventory-rl.git
@@ -81,71 +77,51 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-rl.txt
 
-# 원본 데이터나 GPU 없이 실행 가능한 합성 사례 테스트
-python -m unittest discover -s tests -v
+# 55개 단위·회귀 테스트 실행 (CUDA 전용 1개 제외 CPU 54개 통과)
+OMP_NUM_THREADS=1 PYTHONPATH=. python -m unittest discover -s tests -v
 ```
-
-실제 데이터 실험은 [데이터 준비](docs/data.md)에 따라 원본 파일·매장 분할·리플레이를 먼저 준비한다. 준비한 뒤 아래 명령으로 검증 기준선과 짧은 PPO 실행을 확인한다.
 
 ```bash
-# 같은 512개 검증 사례에서 고정 발주와 기본 CBS 비교
-python -m scripts.eval_inventory_sim \
+# 1) 휴리스틱 + Tuned GBDT ML + MILP Oracle 평가
+OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.eval_inventory_sim \
   data/processed/inventory_replay_49.parquet \
-  --stage validation --limit 512 --seed 43
+  --stage validation --preset v2 --calibrate-promo-lifts --include-ml --limit 512 --seed 43
 
-# CPU의 짧은 학습 예시. 위 결과 표를 재현하는 학습량은 아니다.
-python -m scripts.train_inventory_ppo \
+# 2) 최적화 RL 아키텍처(hurdle_mlp) 단일 학습
+OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.train_inventory_ppo \
   data/processed/inventory_replay_49.parquet \
-  --updates 30 --episodes-per-update 32 \
-  --seed 42 --validation-seed 43 --validation-limit 512 \
-  --output runs/ppo-smoke-seed42.pt
+  --preset v2 --algo rloo_ppo --arch hurdle_mlp --hidden-size 128 --group-size 8 \
+  --calibrate-promo-lifts --updates 250 --episodes-per-update 64 --learning-rate 1.5e-3 \
+  --output runs/v2-rloo-hurdle-seed42.pt
+
+# 3) 멀티코어 전체 최적화 캠페인 + 요인 분해 + 텔레메트리 그래프 생성
+PYTHONPATH=. python scripts/run_local_campaign.py \
+  --replay-49 data/processed/inventory_replay_49.parquet \
+  --replay-70 data/processed/inventory_replay_70.parquet \
+  --include-ablation --output-dir runs/optimized_rl_campaign
+PYTHONPATH=. python scripts/plot_campaign_diagnostics.py \
+  --campaign-dir runs/optimized_rl_campaign --docs-assets-dir docs/assets
 ```
 
-출력 체크포인트 경로는 새 경로여야 한다. GPU·5개 seed 스위프·W&B 연동은 [학습과 평가](docs/training.md)를 참고한다. 원본 데이터·학습 가중치·실행 로그는 Git에 포함하지 않는다.
+## 환경을 한눈에 보기 (`v0` / `v1` / `v2`)
 
-## 환경을 한눈에 보기
+| 항목 | `v0` (원형) | `v1` (신선식품 현실화) | `v2` (판촉 제어 확장) |
+|---|---|---|---|
+| 의사결정 | `order ∈ [0, 40]` | `order ∈ [0, 40]` | `(order ∈ [0, 40], promo_flag ∈ {0, 1})` (`Discrete(82)`) |
+| 유통기한 / 출고 | 없음 / FIFO | 3일 코호트 / LIFO 혼합(`0.75`) | 정가 `0.75` LIFO → `promo_flag=1` 시 `0.10` (FIFO 전환) |
+| 비용 구조 | 보유 `1`, 품절 `9` | + 폐기 `12`, 고정발주 `12`, 용량초과 `12` (`cap=50`) | + 행사 고정 `2`, 단위 `1.2 × (구재고 + 0.25×신규재고)` |
+| 수요 확률성 | 결정론적 리플레이 | 일별 가우시안 승수(`std=0.15`) | + 카테고리 `promo_lift` 가우시안(`1.40 ± 0.25`, 기존 행사일 35% 감쇠) |
+| 종료 2일 | 발주 `0` 고정 | 발주 `0` 고정 | 발주 `0` 고정, `promo_flag ∈ {0, 1}` 선택 가능 |
 
-| 항목 | 설정 |
-|---|---|
-| 의사결정 | 매장 하나 × 상품 하나 × 하루 |
-| 에피소드 | 공통 워밍업 7일 후 평가 14일 |
-| 행동 | 정수 발주 `0~40`, 오늘 주문은 이틀 뒤 입고 |
-| 관측 | 재고·입고 예정량·최근 7일 판매/재고/품절·상품 대분류·잔여 일수·달력/행사 |
-| 보상 | `−(기말 재고 + 9 × 미충족 수요)` |
-| 종료 | 12일째 마지막 발주, 13~14일은 판매·비용만 집계 |
-| 제외한 요소 | 유통기한 폐기, 보관 용량 상한, 발주·구매 비용, 상품 간 대체수요 |
-
-복원 수요는 환경 내부에서만 사용한다. 학습 보상은 공통으로 100으로 나누지만 보고 비용은 원래 시뮬레이터 단위다. [전체 사양과 날짜 분할 →](docs/environment.md)
-
-## 향후 과제
-
-필수 과제는 실험 소스·체크포인트·정확한 데이터의 재현성 확보, 최종 설정·학습량 확정, 1~70일 재학습과 78~91일의 기존·새 매장 평가, 최종 보고서·발표 정리다.
-
-행동 궤적 비교, A2C 학습량 연장, PPO-MC 중간 검증 보완, 발주 상한·비용비 민감도, 유통기한·폐기 모델은 선택적 고도화 후보이며 아직 실행하거나 구현하지 않았다. [수행한 작업과 향후 과제 →](docs/progress.md)
+[전체 환경·평가 계약 →](docs/environment.md)
 
 ## 문서 구성
 
 | 주제 | 문서 |
 |---|---|
-| 수행한 작업·분석 결과·필수/선택 과제 | [작업 이력과 향후 과제](docs/progress.md) |
+| 수행한 작업·이력·요약 | [작업 이력과 성과](docs/progress.md) |
 | 데이터 출처·수요 복원·파일과 해시 | [데이터 준비와 provenance](docs/data.md) |
-| 상태·행동·보상·학습/평가 기간 | [환경과 평가 계약](docs/environment.md) |
-| PPO·GPU 스위프·W&B 실행 | [학습과 평가](docs/training.md) |
-| 알고리즘 비교·행동 분석·결과의 한계 | [실험 결과와 해석](docs/experiments.md) |
+| 상태·행동·보상·`v0/v1/v2` 계약 | [환경과 평가 계약](docs/environment.md) |
+| 6종 RL·ML·Oracle 실행 안내 | [학습과 평가](docs/training.md) |
+| 최적화 결과·요인 분해·텔레메트리·행동 분석 | [실험 결과와 해석](docs/experiments.md) |
 | Kev 입력·응답 검증·스모크 절차 | [Kev 연결과 스모크](docs/kev.md) |
-
-```text
-inventory_sim/          # 상태 전이, 시나리오, 기준선, PPO 모듈, Kev 클라이언트
-scripts/                # 데이터 준비, 평가, 학습, GPU 스위프, W&B 도구
-tests/                  # 환경·분할·보상·학습·연동 테스트
-docs/                   # 환경 계약, 실행법, 결과 해석, 작업 이력
-  assets/               # GitHub에서 바로 볼 수 있는 그래프
-  results/              # 선별한 실험 지표와 재생성 가능한 그래프 자료
-data/ · runs/           # 로컬/서버의 원본·리플레이·가중치·로그 (Git 제외)
-```
-
-## 레퍼런스
-
-- **데이터:** [FreshRetailNet-50K 논문](https://arxiv.org/abs/2505.16319) · [공식 데이터셋](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K) · [공식 수요 복원·예측 코드](https://github.com/Dingdong-Inc/frn-50k-baseline). 데이터 라이선스는 CC BY 4.0이며 이 저장소 코드의 라이선스와는 별개다.
-- **알고리즘:** [PPO 논문](https://arxiv.org/abs/1707.06347) · [CleanRL PPO](https://github.com/vwxyzjn/cleanrl/blob/master/cleanrl/ppo.py).
-- **README 구성 참고:** [CleanRL](https://github.com/vwxyzjn/cleanrl)의 실험 근거·학습 곡선 연결과 [Stable-Baselines3](https://github.com/DLR-RM/stable-baselines3)의 설치·예제·구현 범위 구성을 참고했다. 문서 구성 참고이며 SB3로 학습했다는 뜻은 아니다.

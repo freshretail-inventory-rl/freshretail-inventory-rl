@@ -2,6 +2,17 @@
 
 from __future__ import annotations
 
+import os
+
+for _env_var in (
+    "OMP_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+):
+    os.environ.setdefault(_env_var, "1")
+
 import argparse
 from functools import partial
 import json
@@ -21,6 +32,7 @@ from inventory_sim.calibration import calibrate_env_config
 from inventory_sim.config import EnvConfig
 from inventory_sim.env import InventoryEnv
 from inventory_sim.ml_baselines import GBDTNewsvendorPolicy, GBDTShelfAwarePolicy
+from inventory_sim.rl.dqn import greedy_q_action
 from inventory_sim.rl.policy import ObservationEncoder, greedy_action
 from inventory_sim.rl.registry import build_experiment
 from inventory_sim.scenarios import ScenarioSource
@@ -54,7 +66,7 @@ def main() -> None:
     parser.add_argument("replay", type=Path, help="Path to inventory_replay_*.parquet")
     parser.add_argument("--presets", nargs="+", choices=("v0", "v1", "v2"), default=["v0", "v1", "v2"])
     parser.add_argument("--algos", nargs="+", default=["ppo_gae", "ppo_mc", "grpo"])
-    parser.add_argument("--arch", choices=("mlp", "res_mlp", "factored_mlp"), default="factored_mlp")
+    parser.add_argument("--arch", choices=("mlp", "res_mlp", "factored_mlp", "joint_mlp", "hurdle_mlp"), default="hurdle_mlp")
     parser.add_argument("--stage", choices=("validation", "final", "unseen"), default="validation")
     parser.add_argument("--updates", type=int, default=250)
     parser.add_argument("--episodes-per-update", type=int, default=32)
@@ -100,6 +112,12 @@ def main() -> None:
             max_samples=args.ml_max_samples,
             seed=args.seed,
         )
+        gbdt_tuned, gbdt_sa = GBDTShelfAwarePolicy.fit_tuned(
+            train_source,
+            cfg,
+            max_samples=args.ml_max_samples,
+            seed=args.seed,
+        )
         policies: dict = {
             "capped_base_stock": CappedBaseStock(order_cap=cfg.max_order),
             "perishable_cbs": PerishableCappedBaseStock(
@@ -110,7 +128,8 @@ def main() -> None:
                 max_order=cfg.max_order,
             ),
             "ml_gbdt_newsvendor": gbdt_nv,
-            "ml_gbdt_shelf_aware": GBDTShelfAwarePolicy.from_newsvendor(gbdt_nv),
+            "ml_gbdt_tuned": gbdt_tuned,
+            "ml_gbdt_shelf_aware": gbdt_sa,
         }
 
         encoder = ObservationEncoder(train_source.categories, config=cfg)
@@ -150,7 +169,8 @@ def main() -> None:
                 sampler=sampler,
             )
             policy.eval()
-            policies[f"rl_{algo}"] = partial(greedy_action, policy, encoder)
+            eval_fn = greedy_q_action if hasattr(policy, "q_values") else greedy_action
+            policies[f"rl_{algo}"] = partial(eval_fn, policy, encoder)
             train_timings[f"rl_{algo}"] = round(time.perf_counter() - t_algo, 2)
 
         eval_env = InventoryEnv(eval_source, config=cfg, diagnostics=True)

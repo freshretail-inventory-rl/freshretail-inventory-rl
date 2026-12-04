@@ -2,6 +2,17 @@
 
 from __future__ import annotations
 
+import os
+
+for _env_var in (
+    "OMP_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+):
+    os.environ.setdefault(_env_var, "1")
+
 import argparse
 import json
 from pathlib import Path
@@ -18,6 +29,7 @@ from inventory_sim.calibration import calibrate_env_config
 from inventory_sim.config import EnvConfig
 from inventory_sim.env import InventoryEnv
 from inventory_sim.ml_baselines import GBDTNewsvendorPolicy, GBDTShelfAwarePolicy
+from inventory_sim.oracle import evaluate_hindsight_oracle
 from inventory_sim.scenarios import ScenarioSource
 
 
@@ -73,12 +85,20 @@ def main() -> None:
             max_samples=args.ml_max_samples,
             seed=args.seed,
         )
+        gbdt_tuned, gbdt_sa = GBDTShelfAwarePolicy.fit_tuned(
+            train_source,
+            cfg,
+            max_samples=args.ml_max_samples,
+            seed=args.seed,
+        )
         policies["ml_gbdt_newsvendor"] = gbdt_nv
-        policies["ml_gbdt_shelf_aware"] = GBDTShelfAwarePolicy.from_newsvendor(gbdt_nv)
+        policies["ml_gbdt_tuned"] = gbdt_tuned
+        policies["ml_gbdt_shelf_aware"] = gbdt_sa
 
     env = InventoryEnv(source, config=cfg, diagnostics=True)
     try:
         report = evaluate(env, keys, policies, eval_seed=args.seed)
+        report["hindsight_oracle"] = evaluate_hindsight_oracle(env, keys, eval_seed=args.seed)
     finally:
         env.close()
     print(
