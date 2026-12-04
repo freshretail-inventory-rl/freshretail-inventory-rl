@@ -216,16 +216,31 @@ class InventoryEnv(gym.Env):
         organic_demand = self._demand_model.sample_demand(
             self._day, base_demand, 0, self._scenario.category, cfg,
         )
-        demand = (
-            self._demand_model.sample_demand(
-                self._day, base_demand, promo_flag, self._scenario.category, cfg,
+        if promo_flag == 1:
+            raw_promo = self._demand_model.sample_demand(
+                self._day, base_demand, 1, self._scenario.category, cfg,
             )
-            if promo_flag == 1
-            else organic_demand
-        )
+            cal_row = self._scenario.calendar[self._day]
+            already_promo = (float(cal_row[3]) == 1.0) or (float(cal_row[2]) < 0.92)
+            if (
+                self._day >= cfg.warmup_days
+                and cfg.historical_promo_attenuation < 1.0
+                and already_promo
+            ):
+                incremental = max(
+                    0,
+                    int(np.floor(cfg.historical_promo_attenuation * (raw_promo - organic_demand) + 0.5)),
+                )
+                demand = organic_demand + incremental
+            else:
+                demand = raw_promo
+        else:
+            demand = organic_demand
 
         if cfg.shelf_life is None:
             sold = min(self._inventory, demand)
+            sold_fresh = 0
+            sold_older = sold
             ending = self._inventory - sold
             spoiled = 0
             overflow = 0
@@ -236,9 +251,16 @@ class InventoryEnv(gym.Env):
                 next_inv = ending + self._next_arrival
             self._cohorts[0] = next_inv
         else:
-            remaining_cohorts, sold = self._depletion_rule.deplete(
-                self._cohorts, demand, promo_flag, cfg,
-            )
+            if hasattr(self._depletion_rule, "deplete_with_cohorts"):
+                remaining_cohorts, sold, sold_fresh, sold_older = self._depletion_rule.deplete_with_cohorts(
+                    self._cohorts, demand, promo_flag, cfg,
+                )
+            else:
+                remaining_cohorts, sold = self._depletion_rule.deplete(
+                    self._cohorts, demand, promo_flag, cfg,
+                )
+                sold_fresh = 0
+                sold_older = sold
             next_cohorts, spoiled, overflow = self._depletion_rule.roll_day(
                 remaining_cohorts, self._next_arrival, cfg.capacity,
             )
@@ -246,8 +268,12 @@ class InventoryEnv(gym.Env):
             self._cohorts = next_cohorts
             next_inv = int(next_cohorts.sum())
 
-        # Goodwill lost sales are measured against organic (non-promo) demand.
-        lost_sales = max(0, organic_demand - sold)
+        # Proportional intraday stockout allocation between organic and promo-induced shoppers.
+        if not cfg.is_v0_compat and promo_flag == 1 and demand > 0 and sold < demand:
+            organic_sold = min(sold, int(np.floor(sold * (organic_demand / demand) + 0.5)))
+        else:
+            organic_sold = min(sold, organic_demand)
+        lost_sales = max(0, organic_demand - organic_sold)
         self._history.append((sold, ending, int(lost_sales > 0)))
         self._aux_history.append((spoiled, promo_flag))
 
@@ -266,7 +292,14 @@ class InventoryEnv(gym.Env):
             shortage = cfg.shortage_cost * lost_sales
             spoilage = cfg.spoilage_cost * spoiled
             order_cost = cfg.fixed_order_cost if order > 0 else 0.0
-            promo_cost = (cfg.promo_fixed_cost + cfg.promo_unit_cost * sold) if promo_flag == 1 else 0.0
+            if promo_flag == 1:
+                if cfg.shelf_life is not None:
+                    promo_units = float(sold_older) + cfg.promo_fresh_cost_share * float(sold_fresh)
+                else:
+                    promo_units = float(sold)
+                promo_cost = cfg.promo_fixed_cost + cfg.promo_unit_cost * promo_units
+            else:
+                promo_cost = 0.0
             overflow_cost = cfg.overflow_cost * overflow
             total_cost = holding + shortage + spoilage + order_cost + promo_cost + overflow_cost
 
@@ -276,6 +309,8 @@ class InventoryEnv(gym.Env):
             "organic_demand": organic_demand,
             "realized_demand": demand,
             "sold": sold,
+            "sold_fresh": sold_fresh,
+            "sold_older": sold_older,
             "lost_sales": lost_sales,
             "ending_inventory": ending,
             "spoiled": spoiled,

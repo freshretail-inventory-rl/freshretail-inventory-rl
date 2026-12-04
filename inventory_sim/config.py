@@ -39,6 +39,8 @@ class EnvConfig:
 
     promo_enabled: bool = False
     promo_lifo_share: float = 0.15
+    historical_promo_attenuation: float = 1.0
+    promo_fresh_cost_share: float = 1.0
     demand_noise_std: float = 0.0
     demand_noise_clip: tuple[float, float] = (0.35, 2.25)
     promo_lift_mean: float = 1.35
@@ -89,7 +91,12 @@ class EnvConfig:
             ):
                 raise ValueError("capacity must be None or a positive integer")
 
-        for share_name in ("lifo_share", "promo_lifo_share"):
+        for share_name in (
+            "lifo_share",
+            "promo_lifo_share",
+            "historical_promo_attenuation",
+            "promo_fresh_cost_share",
+        ):
             val = float(getattr(self, share_name))
             if not np.isfinite(val) or not 0.0 <= val <= 1.0:
                 raise ValueError(f"{share_name} must be in [0.0, 1.0]")
@@ -147,6 +154,8 @@ class EnvConfig:
             and self.capacity is None
             and self.lifo_share == 0.0
             and not self.promo_enabled
+            and self.historical_promo_attenuation == 1.0
+            and self.promo_fresh_cost_share == 1.0
             and self.demand_noise_std == 0.0
         )
 
@@ -212,6 +221,8 @@ class EnvConfig:
             "lifo_share": self.lifo_share,
             "promo_enabled": self.promo_enabled,
             "promo_lifo_share": self.promo_lifo_share,
+            "historical_promo_attenuation": self.historical_promo_attenuation,
+            "promo_fresh_cost_share": self.promo_fresh_cost_share,
             "demand_noise_std": self.demand_noise_std,
             "demand_noise_clip": list(self.demand_noise_clip),
             "promo_lift_mean": self.promo_lift_mean,
@@ -250,13 +261,15 @@ PRESET_REGISTRY: dict[str, EnvConfig] = {
         spoilage_cost=12.0,
         fixed_order_cost=12.0,
         promo_fixed_cost=2.0,
-        promo_unit_cost=0.8,
+        promo_unit_cost=1.2,
         overflow_cost=12.0,
         shelf_life=3,
         capacity=50,
         lifo_share=0.75,
         promo_enabled=True,
         promo_lifo_share=0.10,
+        historical_promo_attenuation=0.35,
+        promo_fresh_cost_share=0.25,
         demand_noise_std=0.15,
         promo_lift_mean=1.40,
         promo_lift_std=0.25,

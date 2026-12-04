@@ -33,7 +33,7 @@ def make_scenario(
     return Scenario(
         key=key,
         demand=demand_arr,
-        calendar=np.tile([2, 0, 0.9, 0], (21, 1)),
+        calendar=np.tile([2, 0, 1.0, 0], (21, 1)),
         category=category,
         daily_sales=daily_sales,
     )
@@ -104,7 +104,9 @@ class EnvConfigTests(unittest.TestCase):
         self.assertTrue(v2.promo_enabled)
         self.assertAlmostEqual(v2.promo_lifo_share, 0.10)
         self.assertEqual(v2.promo_fixed_cost, 2.0)
-        self.assertEqual(v2.promo_unit_cost, 0.8)
+        self.assertEqual(v2.promo_unit_cost, 1.2)
+        self.assertAlmostEqual(v2.historical_promo_attenuation, 0.35)
+        self.assertAlmostEqual(v2.promo_fresh_cost_share, 0.25)
         self.assertAlmostEqual(v2.promo_lift_mean, 1.40)
         self.assertAlmostEqual(v2.promo_lift_std, 0.25)
 
@@ -257,9 +259,11 @@ class InventoryEnvV1V2Tests(unittest.TestCase):
         obs_v2, _, _, _, info_v2 = env_v2.step(v2_det.encode_action(0, promo_flag=1))
         self.assertEqual(info_v2["realized_demand"], 14)
         self.assertEqual(info_v2["sold"], 14)
+        self.assertEqual(info_v2["sold_fresh"], 1)
+        self.assertEqual(info_v2["sold_older"], 13)
         self.assertEqual(info_v2["spoiled"], 0)
         self.assertEqual(info_v2["spoilage_cost"], 0.0)
-        self.assertAlmostEqual(info_v2["promo_cost"], 2.0 + 0.8 * 14)
+        self.assertAlmostEqual(info_v2["promo_cost"], 2.0 + 1.2 * (13 + 0.25 * 1))
         np.testing.assert_array_equal(obs_v2["inventory_by_age"], [20, 19, 7])
 
         # Also confirm the same mechanism under default stochastic v1 vs v2 with paired CRN seed.
@@ -381,8 +385,41 @@ class InventoryEnvV1V2Tests(unittest.TestCase):
         self.assertEqual(info["organic_demand"], 10)
         self.assertEqual(info["realized_demand"], 14)
         self.assertEqual(info["sold"], 11)
-        self.assertEqual(info["lost_sales"], 0)
-        self.assertEqual(info["shortage_cost"], 0.0)
+        self.assertEqual(info["lost_sales"], 2)
+        self.assertAlmostEqual(info["shortage_cost"], 18.0)
+
+        # Also verify oldest-first overflow eviction preserves fresher cohorts.
+        from inventory_sim.dynamics import MixedLifoDepletion
+
+        depl = MixedLifoDepletion()
+        next_c, spoiled_ov, overflow = depl.roll_day(np.array([20, 15, 4]), next_arrival=25, capacity=50)
+        self.assertEqual(spoiled_ov, 4)
+        self.assertEqual(overflow, 10)  # 25 + 20 + 15 - 50 = 10 trimmed from oldest cohort (idx=2)
+        np.testing.assert_array_equal(next_c, [25, 20, 5])
+
+    def test_historical_promo_attenuation_when_calendar_already_promoted(self):
+        # Day 7 has activity_flag=1, Day 8 has normal calendar -> Day 7 should attenuate extra lift.
+        cal = np.tile([2, 0, 1.0, 0], (21, 1)).astype(np.float32)
+        cal[7, 3] = 1.0
+        cal[8, 3] = 0.0
+        sc = Scenario(
+            key=(1, 9, 15),
+            demand=np.full(21, 10, dtype=np.int64),
+            calendar=cal,
+            category=3,
+            daily_sales=10.0,
+        )
+        cfg = EnvConfig.from_preset("v2", demand_noise_std=0.0, promo_lift_std=0.0, promo_lift_mean=1.40)
+        env = InventoryEnv([sc], config=cfg, diagnostics=True)
+        env.reset(seed=0)
+        _, _, _, _, info_day7 = env.step(cfg.encode_action(0, promo_flag=1))
+        _, _, _, _, info_day8 = env.step(cfg.encode_action(0, promo_flag=1))
+        # Day 7: organic=10, raw_promo=14, attenuated = 10 + round(0.35 * 4) = 11
+        self.assertEqual(info_day7["organic_demand"], 10)
+        self.assertEqual(info_day7["realized_demand"], 11)
+        # Day 8: non-promo day gets full raw_promo=14
+        self.assertEqual(info_day8["organic_demand"], 10)
+        self.assertEqual(info_day8["realized_demand"], 14)
 
 
 class CalibrationTests(unittest.TestCase):

@@ -95,29 +95,27 @@ class GaussianPromoDemandModel:
 class MixedLifoDepletion:
     """Mixed LIFO (freshest-first) and FIFO (oldest-first) cohort depletion."""
 
-    def deplete(
+    def deplete_with_cohorts(
         self,
         cohorts: np.ndarray,
         demand: int,
         promo_flag: int,
         config: EnvConfig,
-    ) -> tuple[np.ndarray, int]:
+    ) -> tuple[np.ndarray, int, int, int]:
         remaining = cohorts.copy()
         if demand <= 0 or int(remaining.sum()) == 0:
-            return remaining, 0
+            return remaining, 0, 0, 0
 
         share = config.promo_lifo_share if promo_flag == 1 else config.lifo_share
         lifo_req = int(np.floor(demand * share + 0.5))
         fifo_req = demand - lifo_req
 
-        sold = 0
         for idx in range(len(remaining)):
             if lifo_req <= 0:
                 break
             take = min(int(remaining[idx]), lifo_req)
             remaining[idx] -= take
             lifo_req -= take
-            sold += take
 
         # Unmet LIFO demand spills over to older cohorts, then FIFO pulls oldest-first.
         fifo_total = fifo_req + lifo_req
@@ -127,8 +125,21 @@ class MixedLifoDepletion:
             take = min(int(remaining[idx]), fifo_total)
             remaining[idx] -= take
             fifo_total -= take
-            sold += take
 
+        taken = cohorts - remaining
+        sold_fresh = int(taken[0])
+        sold_older = int(taken[1:].sum()) if len(taken) > 1 else 0
+        sold = sold_fresh + sold_older
+        return remaining, sold, sold_fresh, sold_older
+
+    def deplete(
+        self,
+        cohorts: np.ndarray,
+        demand: int,
+        promo_flag: int,
+        config: EnvConfig,
+    ) -> tuple[np.ndarray, int]:
+        remaining, sold, _, _ = self.deplete_with_cohorts(cohorts, demand, promo_flag, config)
         return remaining, sold
 
     def roll_day(
@@ -151,7 +162,8 @@ class MixedLifoDepletion:
             excess = int(next_cohorts.sum()) - capacity
             if excess > 0:
                 overflow = excess
-                for idx in range(len(next_cohorts)):
+                # Trim overflow from oldest cohorts first so fresh arrivals are preserved.
+                for idx in range(len(next_cohorts) - 1, -1, -1):
                     if excess <= 0:
                         break
                     trim = min(int(next_cohorts[idx]), excess)
