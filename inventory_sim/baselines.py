@@ -149,7 +149,7 @@ class PerishableCappedBaseStock:
         return promo_flag * stride + order
 
 
-def evaluate(env, scenario_ids, policies, *, eval_seed: int = 0) -> dict:
+def evaluate(env, scenario_ids, policies, *, eval_seed: int = 0, return_case_costs: bool = False) -> dict:
     """Evaluate every policy on the exact same scenario IDs with CRN stochastic shocks."""
     if not policies:
         raise ValueError("at least one policy is required")
@@ -162,6 +162,7 @@ def evaluate(env, scenario_ids, policies, *, eval_seed: int = 0) -> dict:
     # 13: order_days, 14: promo_days
     totals = {name: np.zeros(15, dtype=np.float64) for name in policies}
     store_costs = {name: defaultdict(lambda: [0.0, 0]) for name in policies}
+    case_costs: dict[str, list[float]] = {name: [] for name in policies}
     episodes = 0
 
     for idx, key in enumerate(scenario_ids):
@@ -209,6 +210,8 @@ def evaluate(env, scenario_ids, policies, *, eval_seed: int = 0) -> dict:
             store = store_costs[name][key[0]]
             store[0] += episode_cost
             store[1] += 1
+            if return_case_costs:
+                case_costs[name].append(float(episode_cost))
 
     if episodes == 0:
         raise ValueError("no scenarios to evaluate")
@@ -234,7 +237,7 @@ def evaluate(env, scenario_ids, policies, *, eval_seed: int = 0) -> dict:
             order_days,
             promo_days,
         ) = vals
-        report[name] = {
+        entry = {
             "episodes": episodes,
             "stores": len(store_costs[name]),
             "mean_cost": float(total_cost / episodes),
@@ -255,4 +258,77 @@ def evaluate(env, scenario_ids, policies, *, eval_seed: int = 0) -> dict:
             "order_rate": float(order_days / days),
             "promo_rate": float(promo_days / days),
         }
+        if return_case_costs:
+            entry["case_costs"] = case_costs[name]
+        report[name] = entry
     return report
+
+
+def profile_daily_behavior(env, scenario_ids, policies, *, eval_seed: int = 0) -> dict[str, list[dict[str, float]]]:
+    """Collect day-by-day behavioral averages (order, conditional promo_flag, spoilage, inventory)."""
+    if not policies:
+        raise ValueError("at least one policy is required")
+
+    cfg = getattr(env, "config", None)
+    episode_days = int(getattr(cfg, "episode_days", 14))
+    scenario_list = list(scenario_ids)
+    n_cases = len(scenario_list)
+    if n_cases == 0:
+        raise ValueError("no scenarios to profile")
+
+    # Per policy, per day accumulators:
+    # 0: order, 1: order_day, 2: promo_day, 3: expiring_cases, 4: promo_when_expiring,
+    # 5: fresh_cases, 6: promo_when_fresh, 7: spoiled, 8: ending_inv, 9: lost_sales, 10: total_cost
+    acc = {name: np.zeros((episode_days, 11), dtype=np.float64) for name in policies}
+
+    for idx, key in enumerate(scenario_list):
+        case_seed = int(
+            np.random.SeedSequence([eval_seed, idx, *(int(x) for x in key)]).generate_state(1)[0]
+        )
+        for name, policy in policies.items():
+            obs, _ = env.reset(seed=case_seed, options={"scenario_id": key})
+            day_idx = 0
+            while True:
+                cohorts = obs.get("inventory_by_age")
+                has_expiring = cohorts is not None and len(cohorts) >= 2 and int(cohorts[-1]) > 0
+                obs, _, terminated, truncated, info = env.step(policy(obs))
+                order_qty = float(info["order"])
+                promo_flag = float(info.get("promo_flag", 0))
+                row = acc[name][day_idx]
+                row[0] += order_qty
+                row[1] += 1.0 if order_qty > 0 else 0.0
+                row[2] += promo_flag
+                if has_expiring:
+                    row[3] += 1.0
+                    row[4] += promo_flag
+                else:
+                    row[5] += 1.0
+                    row[6] += promo_flag
+                row[7] += float(info.get("spoiled", 0))
+                row[8] += float(info["ending_inventory"])
+                row[9] += float(info["lost_sales"])
+                row[10] += float(info.get("total_cost", 0.0))
+                day_idx += 1
+                if terminated or truncated:
+                    break
+
+    profiles: dict[str, list[dict[str, float]]] = {}
+    for name, mat in acc.items():
+        day_rows: list[dict[str, float]] = []
+        for d in range(episode_days):
+            r = mat[d]
+            day_rows.append({
+                "day": d + 1,
+                "mean_order": float(r[0] / n_cases),
+                "order_rate": float(r[1] / n_cases),
+                "promo_rate": float(r[2] / n_cases),
+                "promo_rate_expiring": float(r[4] / r[3]) if r[3] > 0 else 0.0,
+                "promo_rate_no_expiring": float(r[6] / r[5]) if r[5] > 0 else 0.0,
+                "expiring_fraction": float(r[3] / n_cases),
+                "mean_spoiled": float(r[7] / n_cases),
+                "mean_ending_inventory": float(r[8] / n_cases),
+                "mean_lost_sales": float(r[9] / n_cases),
+                "mean_total_cost": float(r[10] / n_cases),
+            })
+        profiles[name] = day_rows
+    return profiles
