@@ -61,7 +61,9 @@ class Rollout:
 
 @dataclass(frozen=True)
 class UniformBatchSampler:
-    """Sample independent scenario keys without common random numbers."""
+    """Sample independent scenario keys with deterministic per-episode CRN-independent seeds."""
+
+    seeded: bool = True
 
     def sample(
         self,
@@ -71,7 +73,13 @@ class UniformBatchSampler:
     ) -> tuple[list[ScenarioKey], list[int | None] | None]:
         if batch_episodes < 1:
             raise ValueError("batch_episodes must be positive")
-        return [_sample_key(source, rng) for _ in range(batch_episodes)], None
+        keys = [_sample_key(source, rng) for _ in range(batch_episodes)]
+        seeds: list[int | None] | None = (
+            [int(rng.integers(0, 2**31 - 1)) for _ in range(batch_episodes)]
+            if self.seeded
+            else None
+        )
+        return keys, seeds
 
 
 @dataclass(frozen=True)
