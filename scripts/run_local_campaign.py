@@ -39,6 +39,7 @@ from inventory_sim.config import EnvConfig
 from inventory_sim.env import InventoryEnv
 from inventory_sim.ml_baselines import GBDTNewsvendorPolicy, GBDTShelfAwarePolicy
 from inventory_sim.oracle import evaluate_hindsight_oracle
+from inventory_sim.rl.checkpoint import save_policy
 from inventory_sim.rl.dqn import DoubleDQNTrainer, greedy_q_action
 from inventory_sim.rl.policy import ObservationEncoder, greedy_action
 from inventory_sim.rl.ppo import apply_cosine_schedule
@@ -404,6 +405,14 @@ def _run_rl_job(task: dict) -> dict:
             eval_seed,
             return_case_costs=is_final,
         )
+        # Only campaign runs set model_dir; the hyperparameter sweep reuses this job without saving.
+        if is_final and cfg_dict.get("model_dir"):
+            save_policy(
+                Path(cfg_dict["model_dir"]) / phase / preset / f"{algo}_seed{seed}.pt",
+                policy, encoder, arch=arch, algo=algo, hidden_size=hidden_size,
+                run={"phase": phase, "preset": preset, "seed": seed, "fit_days": fit_days, "updates": updates,
+                     "learning_rate": learning_rate, "group_size": group_size},
+            )
         if is_final and preset == "v2" and phase == "validation_49" and "validation" in eval_stages:
             val_source = _get_source(replay_path, "validation")
             val_keys = _get_eval_keys(replay_path, "validation")
@@ -853,6 +862,7 @@ def main() -> None:
         "ml_max_samples": args.ml_max_samples,
         "ml_tune_cases": args.ml_tune_cases,
         "telemetry_stride": args.telemetry_stride,
+        "model_dir": str(args.output_dir / "models"),
     }
     print(
         f"[campaign] dispatching {len(tasks)} jobs across {args.workers} workers "
