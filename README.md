@@ -105,6 +105,21 @@ PYTHONPATH=. python scripts/plot_campaign_diagnostics.py \
   --campaign-dir runs/optimized_rl_campaign --docs-assets-dir docs/assets
 ```
 
+### 학습된 모델
+
+위 결과표의 Final Future·Unseen Stores 값을 낸 최종 모델 90개(6개 알고리즘 × 3개 프리셋 × 학습 seed 5개, 1~70일 학습)를 [GitHub Release `final-models-20261206`](https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/tag/final-models-20261206)에 올렸다. 표본 모델을 다시 불러와 평가해 캠페인과 같은 비용이 나오는 것을 확인했다. 캠페인을 실행하면 `<output-dir>/models/<단계>/<프리셋>/<알고리즘>_seed<seed>.pt`로 같은 형식의 모델이 저장된다.
+
+```bash
+curl -LO https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/download/final-models-20261206/final-models-refit70.tar.gz
+tar xzf final-models-refit70.tar.gz
+```
+
+```python
+from inventory_sim.rl.checkpoint import load_policy
+
+policy, encoder = load_policy("refit_70/v2/rloo_ppo_seed42.pt")  # 평가 모드 정책 + 학습 때의 관측 인코더
+```
+
 ## 환경을 한눈에 보기 (`v0` / `v1` / `v2`)
 
 | 항목 | `v0` (원형) | `v1` (신선식품 현실화) | `v2` (판촉 제어 확장) |
