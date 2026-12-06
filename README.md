@@ -67,6 +67,10 @@ flowchart LR
 
 [학습 구간으로 배수를 튜닝한 CBS·Perishable CBS 기준선 →](docs/results/cbs-tuning-20261206/README.md): 튜닝 후에도 `RLOO-PPO`의 비용이 3개 프리셋 × 3개 평가 구간 모두에서 더 낮다 (`v2` 기준 튜닝 Perishable CBS 대비 11.3~12.7% 절감, 학습 seed 5개의 95% 구간이 모두 0 미만).
 
+[seed 수 민감도 →](docs/results/reproduction-20261206/README.md#seed-수-민감도): `v2` RLOO-PPO와 GBDT를 학습 seed 15개로 늘리면 미래 기간 차이가 −25.9 [−34.0, −17.8]이다. seed 추가는 5개 seed 결과를 본 뒤 정했으므로 공식 표는 5개를 유지한다.
+
+[학습량 2배(1500 collections) 비교 →](docs/results/budget-1500-20261207/README.md): 6개 RL 알고리즘을 모두 다시 학습했다. 정책 경사 4종의 검증 비용이 평균 2.1% 낮아지고, 최고 알고리즘과 순위, GBDT 대비 결론은 같다. 공식 표는 사전에 정한 750을 유지한다.
+
 <a id="quickstart"></a>
 
 ## 빠른 시작
