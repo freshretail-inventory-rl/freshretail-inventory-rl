@@ -350,8 +350,9 @@ def _run_rl_job(task: dict) -> dict:
     updates = cfg_dict["updates"]
     episodes_per_update = cfg_dict["episodes_per_update"]
     hidden_size = cfg_dict["hidden_size"]
-    learning_rate = cfg_dict["learning_rate"]
-    group_size = cfg_dict["group_size"]
+    # A task may override these two values; the hyperparameter sweep relies on it.
+    learning_rate = task.get("learning_rate", cfg_dict["learning_rate"])
+    group_size = task.get("group_size", cfg_dict["group_size"])
     arch = cfg_dict["arch"]
     minibatch_size = cfg_dict["minibatch_size"]
     telemetry_stride = cfg_dict["telemetry_stride"]
