@@ -1,0 +1,1094 @@
+[
+  {
+    "phase": "ablation_49",
+    "preset": "S1_noise",
+    "stage": "validation",
+    "model": "rl_grpo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 3,
+      "mean": 383.2962239583333,
+      "ci_low": 377.46097659071705,
+      "ci_high": 389.1314713259496
+    },
+    "reference_ci": {
+      "n": 3,
+      "mean": 384.8287760416667,
+      "ci_low": 374.96187997843657,
+      "ci_high": 394.6956721048968
+    },
+    "difference": {
+      "diff": -1.5325520833333712,
+      "ci_low": -9.658467470635658,
+      "ci_high": 6.593363303968916,
+      "df": 3.2465187877400385,
+      "p_value": 0.6026000340877509
+    }
+  },
+  {
+    "phase": "ablation_49",
+    "preset": "S1_noise",
+    "stage": "validation",
+    "model": "rl_ppo_gae",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 3,
+      "mean": 387.4192708333333,
+      "ci_low": 385.1843593992756,
+      "ci_high": 389.65418226739104
+    },
+    "reference_ci": {
+      "n": 3,
+      "mean": 384.8287760416667,
+      "ci_low": 374.96187997843657,
+      "ci_high": 394.6956721048968
+    },
+    "difference": {
+      "diff": 2.5904947916666288,
+      "ci_low": -6.677498343900094,
+      "ci_high": 11.858487927233352,
+      "df": 2.204681160566719,
+      "p_value": 0.3762267511912763
+    }
+  },
+  {
+    "phase": "ablation_49",
+    "preset": "S1_noise",
+    "stage": "validation",
+    "model": "rl_rloo_ppo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 3,
+      "mean": 385.087890625,
+      "ci_low": 378.73148586824914,
+      "ci_high": 391.44429538175086
+    },
+    "reference_ci": {
+      "n": 3,
+      "mean": 384.8287760416667,
+      "ci_low": 374.96187997843657,
+      "ci_high": 394.6956721048968
+    },
+    "difference": {
+      "diff": 0.2591145833333144,
+      "ci_low": -7.853546486564682,
+      "ci_high": 8.37177565323131,
+      "df": 3.4161423583045454,
+      "p_value": 0.9296283451734899
+    }
+  },
+  {
+    "phase": "ablation_49",
+    "preset": "S2_batch_cap",
+    "stage": "validation",
+    "model": "rl_grpo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 3,
+      "mean": 533.4342447916666,
+      "ci_low": 523.7729710906366,
+      "ci_high": 543.0955184926967
+    },
+    "reference_ci": {
+      "n": 3,
+      "mean": 560.5970052083334,
+      "ci_low": 550.6279113832641,
+      "ci_high": 570.5660990334027
+    },
+    "difference": {
+      "diff": -27.162760416666742,
+      "ci_low": -36.12441111636366,
+      "ci_high": -18.20110971696982,
+      "df": 3.9960715895431154,
+      "p_value": 0.001094614587610759
+    }
+  },
+  {
+    "phase": "ablation_49",
+    "preset": "S2_batch_cap",
+    "stage": "validation",
+    "model": "rl_ppo_gae",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 3,
+      "mean": 545.1510416666666,
+      "ci_low": 543.3416120649182,
+      "ci_high": 546.9604712684151
+    },
+    "reference_ci": {
+      "n": 3,
+      "mean": 560.5970052083334,
+      "ci_low": 550.6279113832641,
+      "ci_high": 570.5660990334027
+    },
+    "difference": {
+      "diff": -15.445963541666742,
+      "ci_low": -25.001362523020767,
+      "ci_high": -5.890564560312717,
+      "df": 2.1316318328474013,
+      "p_value": 0.019067870622472186
+    }
+  },
+  {
+    "phase": "ablation_49",
+    "preset": "S2_batch_cap",
+    "stage": "validation",
+    "model": "rl_rloo_ppo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 3,
+      "mean": 536.41015625,
+      "ci_low": 528.0210997190734,
+      "ci_high": 544.7992127809266
+    },
+    "reference_ci": {
+      "n": 3,
+      "mean": 560.5970052083334,
+      "ci_low": 550.6279113832641,
+      "ci_high": 570.5660990334027
+    },
+    "difference": {
+      "diff": -24.18684895833337,
+      "ci_low": -32.69209480832557,
+      "ci_high": -15.681603108341173,
+      "df": 3.8865281325718835,
+      "p_value": 0.0015014216264638495
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v0",
+    "stage": "final",
+    "model": "rl_grpo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 434.880078125,
+      "ci_low": 431.96819993242104,
+      "ci_high": 437.791956317579
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 441.52578125,
+      "ci_low": 438.6243589271832,
+      "ci_high": 444.42720357281684
+    },
+    "difference": {
+      "diff": -6.645703125000011,
+      "ci_low": -10.059836220774823,
+      "ci_high": -3.2315700292251996,
+      "df": 7.99989648189087,
+      "p_value": 0.0020322839235048587
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v0",
+    "stage": "final",
+    "model": "rl_ppo_gae",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 437.878125,
+      "ci_low": 419.9484565786149,
+      "ci_high": 455.8077934213851
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 441.52578125,
+      "ci_low": 438.6243589271832,
+      "ci_high": 444.42720357281684
+    },
+    "difference": {
+      "diff": -3.6476562500000114,
+      "ci_low": -21.459801793918324,
+      "ci_high": 14.164489293918301,
+      "df": 4.209348406324104,
+      "p_value": 0.6054500244243556
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v0",
+    "stage": "final",
+    "model": "rl_ppo_mc",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 437.630859375,
+      "ci_low": 432.50053997299545,
+      "ci_high": 442.76117877700455
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 441.52578125,
+      "ci_low": 438.6243589271832,
+      "ci_high": 444.42720357281684
+    },
+    "difference": {
+      "diff": -3.8949218750000227,
+      "ci_low": -9.025982997272969,
+      "ci_high": 1.2361392472729236,
+      "df": 6.321261910847545,
+      "p_value": 0.11371762425829217
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v0",
+    "stage": "final",
+    "model": "rl_rloo_ppo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 443.6953125,
+      "ci_low": 438.17309333784556,
+      "ci_high": 449.21753166215444
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 441.52578125,
+      "ci_low": 438.6243589271832,
+      "ci_high": 444.42720357281684
+    },
+    "difference": {
+      "diff": 2.1695312499999773,
+      "ci_low": -3.3166812216684756,
+      "ci_high": 7.65574372166843,
+      "df": 6.052055921971531,
+      "p_value": 0.37121841297980046
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v0",
+    "stage": "unseen",
+    "model": "rl_grpo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 431.825,
+      "ci_low": 429.02454203351004,
+      "ci_high": 434.62545796648993
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 433.7546875,
+      "ci_low": 422.6387962511629,
+      "ci_high": 444.8705787488371
+    },
+    "difference": {
+      "diff": -1.9296875,
+      "ci_low": -12.902892417182931,
+      "ci_high": 9.043517417182931,
+      "df": 4.505723927442094,
+      "p_value": 0.6619497086072333
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v0",
+    "stage": "unseen",
+    "model": "rl_ppo_gae",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 437.6609375,
+      "ci_low": 419.9434936304331,
+      "ci_high": 455.37838136956685
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 433.7546875,
+      "ci_low": 422.6387962511629,
+      "ci_high": 444.8705787488371
+    },
+    "difference": {
+      "diff": 3.90625,
+      "ci_low": -14.055030761412546,
+      "ci_high": 21.867530761412546,
+      "df": 6.726564388168969,
+      "p_value": 0.6207021699458753
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v0",
+    "stage": "unseen",
+    "model": "rl_ppo_mc",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 435.58359375,
+      "ci_low": 430.3420684212799,
+      "ci_high": 440.82511907872004
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 433.7546875,
+      "ci_low": 422.6387962511629,
+      "ci_high": 444.8705787488371
+    },
+    "difference": {
+      "diff": 1.8289062499999886,
+      "ci_low": -9.144332565428794,
+      "ci_high": 12.802145065428771,
+      "df": 5.694963474475227,
+      "p_value": 0.6945785161296971
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v0",
+    "stage": "unseen",
+    "model": "rl_rloo_ppo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 439.13359375,
+      "ci_low": 434.9211723640788,
+      "ci_high": 443.34601513592116
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 433.7546875,
+      "ci_low": 422.6387962511629,
+      "ci_high": 444.8705787488371
+    },
+    "difference": {
+      "diff": 5.37890625,
+      "ci_low": -5.546329269817312,
+      "ci_high": 16.304141769817313,
+      "df": 5.125640501483463,
+      "p_value": 0.2632182931005359
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v1",
+    "stage": "final",
+    "model": "rl_grpo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 746.0703125,
+      "ci_low": 736.6360780040153,
+      "ci_high": 755.5045469959847
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 759.942578125,
+      "ci_low": 753.3339708748784,
+      "ci_high": 766.5511853751215
+    },
+    "difference": {
+      "diff": -13.872265624999955,
+      "ci_low": -23.637084984261598,
+      "ci_high": -4.107446265738311,
+      "df": 7.163757384683614,
+      "p_value": 0.011943073188789805
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v1",
+    "stage": "final",
+    "model": "rl_ppo_gae",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 771.376953125,
+      "ci_low": 759.5133337248927,
+      "ci_high": 783.2405725251073
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 759.942578125,
+      "ci_low": 753.3339708748784,
+      "ci_high": 766.5511853751215
+    },
+    "difference": {
+      "diff": 11.434375000000045,
+      "ci_low": -0.41253599041313116,
+      "ci_high": 23.281285990413224,
+      "df": 6.264388327872827,
+      "p_value": 0.05623811177302182
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v1",
+    "stage": "final",
+    "model": "rl_ppo_mc",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 766.651953125,
+      "ci_low": 746.0288715694688,
+      "ci_high": 787.2750346805311
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 759.942578125,
+      "ci_low": 753.3339708748784,
+      "ci_high": 766.5511853751215
+    },
+    "difference": {
+      "diff": 6.709375000000023,
+      "ci_low": -13.577672011257683,
+      "ci_high": 26.996422011257728,
+      "df": 4.812919077370029,
+      "p_value": 0.4304410533855551
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v1",
+    "stage": "final",
+    "model": "rl_rloo_ppo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 743.53828125,
+      "ci_low": 735.2192412837268,
+      "ci_high": 751.8573212162731
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 759.942578125,
+      "ci_low": 753.3339708748784,
+      "ci_high": 766.5511853751215
+    },
+    "difference": {
+      "diff": -16.404296875,
+      "ci_low": -25.307793222298997,
+      "ci_high": -7.500800527701005,
+      "df": 7.6106146941095485,
+      "p_value": 0.0029880523145495797
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v1",
+    "stage": "unseen",
+    "model": "rl_grpo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 747.571484375,
+      "ci_low": 742.0371529054021,
+      "ci_high": 753.1058158445978
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 769.4078125,
+      "ci_low": 760.5742895570846,
+      "ci_high": 778.2413354429153
+    },
+    "difference": {
+      "diff": -21.836328125000023,
+      "ci_low": -30.78945214099739,
+      "ci_high": -12.883204109002655,
+      "df": 6.7209425738905235,
+      "p_value": 0.0007568407492730574
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v1",
+    "stage": "unseen",
+    "model": "rl_ppo_gae",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 773.773046875,
+      "ci_low": 759.6168386820095,
+      "ci_high": 787.9292550679904
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 769.4078125,
+      "ci_low": 760.5742895570846,
+      "ci_high": 778.2413354429153
+    },
+    "difference": {
+      "diff": 4.365234375,
+      "ci_low": -9.973728928311282,
+      "ci_high": 18.70419767831128,
+      "df": 6.7049292289395135,
+      "p_value": 0.49220112851140363
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v1",
+    "stage": "unseen",
+    "model": "rl_ppo_mc",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 769.294921875,
+      "ci_low": 749.0878269090265,
+      "ci_high": 789.5020168409735
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 769.4078125,
+      "ci_low": 760.5742895570846,
+      "ci_high": 778.2413354429153
+    },
+    "difference": {
+      "diff": -0.11289062499997726,
+      "ci_low": -20.009806416939043,
+      "ci_high": 19.784025166939088,
+      "df": 5.474934687443559,
+      "p_value": 0.989164050148442
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v1",
+    "stage": "unseen",
+    "model": "rl_rloo_ppo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 746.444140625,
+      "ci_low": 740.5566506808884,
+      "ci_high": 752.3316305691117
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 769.4078125,
+      "ci_low": 760.5742895570846,
+      "ci_high": 778.2413354429153
+    },
+    "difference": {
+      "diff": -22.963671874999932,
+      "ci_low": -32.01321654935953,
+      "ci_high": -13.91412720064034,
+      "df": 6.968041321191505,
+      "p_value": 0.0005485490426747209
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v2",
+    "stage": "final",
+    "model": "rl_grpo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 723.6216406249996,
+      "ci_low": 715.4717821099688,
+      "ci_high": 731.7714991400304
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 733.3789843749998,
+      "ci_low": 726.0158142982497,
+      "ci_high": 740.74215445175
+    },
+    "difference": {
+      "diff": -9.757343750000246,
+      "ci_low": -18.89604443805322,
+      "ci_high": -0.6186430619472709,
+      "df": 7.918958113086434,
+      "p_value": 0.0392150703775399
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v2",
+    "stage": "final",
+    "model": "rl_ppo_gae",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 736.6227343749987,
+      "ci_low": 715.846840807486,
+      "ci_high": 757.3986279425113
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 733.3789843749998,
+      "ci_low": 726.0158142982497,
+      "ci_high": 740.74215445175
+    },
+    "difference": {
+      "diff": 3.2437499999988404,
+      "ci_low": -17.17724998348665,
+      "ci_high": 23.66474998348433,
+      "df": 4.989240558172989,
+      "p_value": 0.6997891768933667
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v2",
+    "stage": "final",
+    "model": "rl_ppo_mc",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 737.1057421874989,
+      "ci_low": 718.070693103578,
+      "ci_high": 756.1407912714197
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 733.3789843749998,
+      "ci_low": 726.0158142982497,
+      "ci_high": 740.74215445175
+    },
+    "difference": {
+      "diff": 3.726757812499045,
+      "ci_low": -14.983251901721431,
+      "ci_high": 22.43676752671952,
+      "df": 5.170833909478448,
+      "p_value": 0.6330489260805362
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v2",
+    "stage": "final",
+    "model": "rl_rloo_ppo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 714.9823046874995,
+      "ci_low": 696.7006565865539,
+      "ci_high": 733.2639527884452
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 733.3789843749998,
+      "ci_low": 726.0158142982497,
+      "ci_high": 740.74215445175
+    },
+    "difference": {
+      "diff": -18.396679687500296,
+      "ci_low": -36.3717975970261,
+      "ci_high": -0.42156177797448535,
+      "df": 5.264469690736359,
+      "p_value": 0.04641818098367962
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v2",
+    "stage": "unseen",
+    "model": "rl_grpo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 724.9012499999997,
+      "ci_low": 720.4289807724726,
+      "ci_high": 729.3735192275267
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 744.2276562500002,
+      "ci_low": 735.1695383182882,
+      "ci_high": 753.2857741817122
+    },
+    "difference": {
+      "diff": -19.32640625000056,
+      "ci_low": -28.288588708857098,
+      "ci_high": -10.364223791144022,
+      "df": 5.840772979684113,
+      "p_value": 0.0019677142127432113
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v2",
+    "stage": "unseen",
+    "model": "rl_ppo_gae",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 735.7944921874991,
+      "ci_low": 720.2498366288957,
+      "ci_high": 751.3391477461026
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 744.2276562500002,
+      "ci_low": 735.1695383182882,
+      "ci_high": 753.2857741817122
+    },
+    "difference": {
+      "diff": -8.433164062501078,
+      "ci_low": -24.032497141725813,
+      "ci_high": 7.166169016723655,
+      "df": 6.43563501834111,
+      "p_value": 0.23776116812161874
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v2",
+    "stage": "unseen",
+    "model": "rl_ppo_mc",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 742.8079296874989,
+      "ci_low": 728.1531211345887,
+      "ci_high": 757.4627382404092
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 744.2276562500002,
+      "ci_low": 735.1695383182882,
+      "ci_high": 753.2857741817122
+    },
+    "difference": {
+      "diff": -1.419726562501296,
+      "ci_low": -16.242417799762173,
+      "ci_high": 13.40296467475958,
+      "df": 6.6670827974665805,
+      "p_value": 0.8258846472128045
+    }
+  },
+  {
+    "phase": "refit_70",
+    "preset": "v2",
+    "stage": "unseen",
+    "model": "rl_rloo_ppo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 711.8126953124994,
+      "ci_low": 693.3016441159579,
+      "ci_high": 730.3237465090409
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 744.2276562500002,
+      "ci_low": 735.1695383182882,
+      "ci_high": 753.2857741817122
+    },
+    "difference": {
+      "diff": -32.41496093750084,
+      "ci_low": -50.721012309695965,
+      "ci_high": -14.108909565305705,
+      "df": 5.81171857188987,
+      "p_value": 0.005102699506931863
+    }
+  },
+  {
+    "phase": "validation_49",
+    "preset": "v0",
+    "stage": "validation",
+    "model": "rl_grpo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 371.172265625,
+      "ci_low": 366.52199868068845,
+      "ci_high": 375.8225325693116
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 366.3578125,
+      "ci_low": 361.2522451621564,
+      "ci_high": 371.46337983784366
+    },
+    "difference": {
+      "diff": 4.814453125,
+      "ci_low": -0.9300036384796844,
+      "ci_high": 10.558909888479684,
+      "df": 7.931201899290968,
+      "p_value": 0.08926490703485826
+    }
+  },
+  {
+    "phase": "validation_49",
+    "preset": "v0",
+    "stage": "validation",
+    "model": "rl_ppo_gae",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 380.149609375,
+      "ci_low": 373.930677495365,
+      "ci_high": 386.36854125463503
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 366.3578125,
+      "ci_low": 361.2522451621564,
+      "ci_high": 371.46337983784366
+    },
+    "difference": {
+      "diff": 13.791796874999989,
+      "ci_low": 7.06453867980629,
+      "ci_high": 20.519055070193687,
+      "df": 7.707675703712867,
+      "p_value": 0.0015830572583706564
+    }
+  },
+  {
+    "phase": "validation_49",
+    "preset": "v0",
+    "stage": "validation",
+    "model": "rl_ppo_mc",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 382.98046875,
+      "ci_low": 376.73414702622955,
+      "ci_high": 389.22679047377045
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 366.3578125,
+      "ci_low": 361.2522451621564,
+      "ci_high": 371.46337983784366
+    },
+    "difference": {
+      "diff": 16.622656249999977,
+      "ci_low": 9.875720005811159,
+      "ci_high": 23.369592494188794,
+      "df": 7.69534464996683,
+      "p_value": 0.000511333077843264
+    }
+  },
+  {
+    "phase": "validation_49",
+    "preset": "v0",
+    "stage": "validation",
+    "model": "rl_rloo_ppo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 375.561328125,
+      "ci_low": 371.38956307281546,
+      "ci_high": 379.7330931771845
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 366.3578125,
+      "ci_low": 361.2522451621564,
+      "ci_high": 371.46337983784366
+    },
+    "difference": {
+      "diff": 9.203515624999966,
+      "ci_low": 3.6893691522529126,
+      "ci_high": 14.71766209774702,
+      "df": 7.694407169261443,
+      "p_value": 0.005069649995894586
+    }
+  },
+  {
+    "phase": "validation_49",
+    "preset": "v1",
+    "stage": "validation",
+    "model": "rl_grpo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 676.18984375,
+      "ci_low": 668.5078203109698,
+      "ci_high": 683.8718671890302
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 694.371484375,
+      "ci_low": 686.0635904243978,
+      "ci_high": 702.6793783256022
+    },
+    "difference": {
+      "diff": -18.181640625,
+      "ci_low": -27.589626935674755,
+      "ci_high": -8.773654314325245,
+      "df": 7.951420667076921,
+      "p_value": 0.0021395323688336346
+    }
+  },
+  {
+    "phase": "validation_49",
+    "preset": "v1",
+    "stage": "validation",
+    "model": "rl_ppo_gae",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 682.22734375,
+      "ci_low": 675.9246271008221,
+      "ci_high": 688.530060399178
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 694.371484375,
+      "ci_low": 686.0635904243978,
+      "ci_high": 702.6793783256022
+    },
+    "difference": {
+      "diff": -12.144140624999977,
+      "ci_low": -20.915957686108044,
+      "ci_high": -3.3723235638919107,
+      "df": 7.4586464257483485,
+      "p_value": 0.013187849083763989
+    }
+  },
+  {
+    "phase": "validation_49",
+    "preset": "v1",
+    "stage": "validation",
+    "model": "rl_ppo_mc",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 692.684765625,
+      "ci_low": 679.2388291244396,
+      "ci_high": 706.1307021255603
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 694.371484375,
+      "ci_low": 686.0635904243978,
+      "ci_high": 702.6793783256022
+    },
+    "difference": {
+      "diff": -1.6867187500000682,
+      "ci_low": -15.285955003922245,
+      "ci_high": 11.912517503922109,
+      "df": 6.665637219900907,
+      "p_value": 0.7760229334650006
+    }
+  },
+  {
+    "phase": "validation_49",
+    "preset": "v1",
+    "stage": "validation",
+    "model": "rl_rloo_ppo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 667.97890625,
+      "ci_low": 655.7030632435058,
+      "ci_high": 680.2547492564943
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 694.371484375,
+      "ci_low": 686.0635904243978,
+      "ci_high": 702.6793783256022
+    },
+    "difference": {
+      "diff": -26.392578125,
+      "ci_low": -39.00635847420994,
+      "ci_high": -13.77879777579006,
+      "df": 7.028752570689775,
+      "p_value": 0.001648719067079521
+    }
+  },
+  {
+    "phase": "validation_49",
+    "preset": "v2",
+    "stage": "validation",
+    "model": "rl_grpo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 644.9752734374998,
+      "ci_low": 638.5745143612544,
+      "ci_high": 651.3760325137453
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 672.5450390625,
+      "ci_low": 663.7088835457026,
+      "ci_high": 681.3811945792974
+    },
+    "difference": {
+      "diff": -27.569765625000173,
+      "ci_low": -36.78748154329449,
+      "ci_high": -18.35204970670586,
+      "df": 7.291543296987432,
+      "p_value": 0.00017249300250609038
+    }
+  },
+  {
+    "phase": "validation_49",
+    "preset": "v2",
+    "stage": "validation",
+    "model": "rl_ppo_gae",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 659.0333984375001,
+      "ci_low": 648.080041264704,
+      "ci_high": 669.9867556102961
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 672.5450390625,
+      "ci_low": 663.7088835457026,
+      "ci_high": 681.3811945792974
+    },
+    "difference": {
+      "diff": -13.511640624999927,
+      "ci_low": -25.29192235024758,
+      "ci_high": -1.7313588997522729,
+      "df": 7.657307261789688,
+      "p_value": 0.02968307355915349
+    }
+  },
+  {
+    "phase": "validation_49",
+    "preset": "v2",
+    "stage": "validation",
+    "model": "rl_ppo_mc",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 658.6524609375002,
+      "ci_low": 645.4258911670775,
+      "ci_high": 671.879030707923
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 672.5450390625,
+      "ci_low": 663.7088835457026,
+      "ci_high": 681.3811945792974
+    },
+    "difference": {
+      "diff": -13.892578124999773,
+      "ci_low": -27.448708552932295,
+      "ci_high": -0.33644769706725164,
+      "df": 6.97738324793106,
+      "p_value": 0.045872252483601564
+    }
+  },
+  {
+    "phase": "validation_49",
+    "preset": "v2",
+    "stage": "validation",
+    "model": "rl_rloo_ppo",
+    "reference": "ml_gbdt_shelf_aware",
+    "model_ci": {
+      "n": 5,
+      "mean": 634.6681640624997,
+      "ci_low": 627.5535528571339,
+      "ci_high": 641.7827752678655
+    },
+    "reference_ci": {
+      "n": 5,
+      "mean": 672.5450390625,
+      "ci_low": 663.7088835457026,
+      "ci_high": 681.3811945792974
+    },
+    "difference": {
+      "diff": -37.87687500000027,
+      "ci_low": -47.374269447295006,
+      "ci_high": -28.379480552705527,
+      "df": 7.651639874934391,
+      "p_value": 1.995715209847474e-05
+    }
+  }
+]
