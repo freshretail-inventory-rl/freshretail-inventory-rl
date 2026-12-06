@@ -63,6 +63,8 @@ flowchart LR
 
 [전체 수치·RL 최적화 전후 비교·요인 분해·텔레메트리·일별 행동 분석 →](docs/experiments.md)
 
+[학습 구간으로 배수를 튜닝한 CBS·Perishable CBS 기준선 →](docs/results/cbs-tuning-20261206/README.md): 튜닝 후에도 `RLOO-PPO`의 비용이 3개 프리셋 × 3개 평가 구간 모두에서 더 낮다 (`v2` 기준 튜닝 Perishable CBS 대비 11.3~12.7% 절감, 학습 seed 5개의 95% 구간이 모두 0 미만).
+
 <a id="quickstart"></a>
 
 ## 빠른 시작
