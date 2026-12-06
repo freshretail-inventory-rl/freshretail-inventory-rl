@@ -104,19 +104,15 @@ _ALGO_SPECS: dict[str, _AlgoSpec] = {
 }
 
 
-def build_experiment(
+def build_policy(
     arch: str,
     algo: str,
     *,
     observation_size: int,
     hidden_size: int,
     config: EnvConfig | str | None,
-    learning_rate: float,
-    group_size: int = 4,
-    minibatch_size: int | None = None,
-    entropy_weight: float | None = None,
 ):
-    """Build `(policy, estimator, updater, sampler)` from registered RL components."""
+    """Build the untrained policy network that `build_experiment` trains for `arch` and `algo`."""
     if algo not in _ALGO_SPECS:
         raise ValueError(f"Unknown RL algorithm {algo!r}; expected one of {tuple(_ALGO_SPECS)}")
     spec = _ALGO_SPECS[algo]
@@ -143,8 +139,24 @@ def build_experiment(
     }
     if "max_order" in inspect.signature(policy_cls).parameters:
         policy_kwargs["max_order"] = cfg.max_order
-    policy = policy_cls(observation_size, **policy_kwargs)
+    return policy_cls(observation_size, **policy_kwargs)
 
+
+def build_experiment(
+    arch: str,
+    algo: str,
+    *,
+    observation_size: int,
+    hidden_size: int,
+    config: EnvConfig | str | None,
+    learning_rate: float,
+    group_size: int = 4,
+    minibatch_size: int | None = None,
+    entropy_weight: float | None = None,
+):
+    """Build `(policy, estimator, updater, sampler)` from registered RL components."""
+    policy = build_policy(arch, algo, observation_size=observation_size, hidden_size=hidden_size, config=config)
+    spec = _ALGO_SPECS[algo]
     if spec.estimator is None:
         estimator = None
     else:
