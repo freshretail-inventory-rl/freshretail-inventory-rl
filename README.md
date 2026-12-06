@@ -57,7 +57,7 @@ flowchart LR
 | **`v2` Final Future (78–91)** | 369.43 | **714.34** (`RLOO-PPO`) | 733.38 | 1006.48 | **+29.0%** | **+2.6%** |
 | **`v2` Unseen Stores (78–91)** | 371.22 | **715.90** (`RLOO-PPO`) | 744.23 | 991.12 | **+27.8%** | **+3.8%** *(승률 68.2%)* |
 
-> **핵심 결론:** 환경·보상을 전혀 건드리지 않고 RL 정책 분포(`(s, S)` Hurdle-Gaussian + 잔차), 상태 스케일·여유 용량 앵커링, `group_size=8`, Cosine 스케줄링만 최적화한 결과 **`RLOO-PPO`가 `v2` 검증 `630.54`, 미래 `714.34`, 신규 매장 `715.90`으로 휴리스틱과 공정 튜닝된 GBDT를 모든 복잡 환경 전 구간에서 결정적으로 앞섰으며**, `PPO-MC(658.26)`·`PPO-GAE(659.46)`까지 4개 PPO 계열 알고리즘 전원이 GBDT(`672.55`)를 추월했다.
+> **핵심 결론:** 환경·보상은 그대로 두고 RL 정책 분포(`(s, S)` Hurdle-Gaussian + 잔차), 상태 스케일·여유 용량 앵커링, `group_size=8`, learning rate·Cosine 스케줄, 학습 예산을 함께 조정한 결과, **`RLOO-PPO`는 `v1`·`v2`의 검증·미래·신규 매장 6개 구간 모두에서 휴리스틱과 공정 튜닝 GBDT Shelf-Aware보다 평균 비용이 낮았다** (`v2` 기준 검증 `630.54` vs `672.55`, 미래 `714.34` vs `733.38`, 신규 매장 `715.90` vs `744.23`). 학습 seed 5개의 Welch 95% 구간도 6개 구간 모두 0 미만이다. 다만 미래 기간의 우위는 작다. `v2` 미래 기간 차이는 −19.0 [−28.0, −10.1]이고, [독립 재현](docs/results/reproduction-20261206/README.md)에서는 −18.4 [−36.4, −0.4]로 상한이 0에 가깝다. `v2` 검증에서는 `PPO-MC`(`658.26`)·`PPO-GAE`(`659.46`)까지 4개 PPO 계열 알고리즘이 모두 GBDT(`672.55`)보다 낮았다.
 
 ![알고리즘별 단계별 검증 학습 곡선](docs/assets/fig1_step_learning_curves.png)
 
@@ -107,7 +107,7 @@ PYTHONPATH=. python scripts/plot_campaign_diagnostics.py \
 
 ### 학습된 모델
 
-위 결과표의 Final Future·Unseen Stores 값을 낸 최종 모델 90개(6개 알고리즘 × 3개 프리셋 × 학습 seed 5개, 1~70일 학습)를 [GitHub Release `final-models-20261206`](https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/tag/final-models-20261206)에 올렸다. 표본 모델을 다시 불러와 평가해 캠페인과 같은 비용이 나오는 것을 확인했다. 캠페인을 실행하면 `<output-dir>/models/<단계>/<프리셋>/<알고리즘>_seed<seed>.pt`로 같은 형식의 모델이 저장된다.
+최종 모델 90개(6개 알고리즘 × 3개 프리셋 × 학습 seed 5개, 1~70일 학습)를 [GitHub Release `final-models-20261206`](https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/tag/final-models-20261206)에 올렸다. 모델을 저장하며 캠페인을 다시 실행했고, 결과 882행(요인 분해 제외)이 [독립 재현](docs/results/reproduction-20261206/README.md)과 실행 시간을 뺀 모든 지표까지 같다. 따라서 이 모델들은 독립 재현의 Final Future·Unseen Stores 값을 낸다. 90개 모두 불러올 수 있고, 표본 모델 2개는 다시 평가한 비용도 캠페인 결과와 같았다. 위 결과표는 원 실험(로컬 M5)의 값이라 이 모델로 정확히 재현되지 않는다. 원 실험과 독립 재현에서 학습이 없는 정책의 값은 같지만 RL은 seed별 값이 다르다(`v2` `RLOO-PPO` 평균: Final Future 714.34 vs 714.98, Unseen Stores 715.90 vs 711.81). 캠페인을 실행하면 `<output-dir>/models/<단계>/<프리셋>/<알고리즘>_seed<seed>.pt`로 같은 형식의 모델이 저장된다.
 
 ```bash
 curl -LO https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/download/final-models-20261206/final-models-refit70.tar.gz
