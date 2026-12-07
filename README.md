@@ -83,7 +83,7 @@ flowchart LR
 | [하이퍼파라미터 비교](docs/results/hparam-sweep-20261206/README.md) | `v2` RLOO-PPO에서 learning rate 4개 × group size 4개를 검증 기간으로 비교 |
 | [발주 방식 비교](docs/results/ordering-behavior-20261207/README.md) | `v2` RLOO-PPO와 GBDT Shelf-Aware의 발주 횟수·1회 발주량·비용 항목 비교. RLOO-PPO는 발주를 묶어 고정 발주비를 줄이고 용량 초과를 줄인다 |
 | [튜닝 휴리스틱](docs/results/cbs-tuning-20261206/README.md) | 배수를 튜닝한 CBS·Perishable CBS와의 비교. 튜닝 후에도 RLOO-PPO의 비용이 모든 프리셋과 평가 구간에서 낮다 |
-| [독립 재현과 seed 구간](docs/results/reproduction-20261206/README.md) | 다른 서버에서 전체 캠페인을 다시 실행한 결과와 Welch 95% 구간. 학습 seed 15개에서 `v2` 미래 기간 RLOO-PPO − GBDT Shelf-Aware = −25.9 [−34.0, −17.8] |
+| [독립 재현과 seed 구간](docs/results/reproduction-20261206/README.md) | 다른 서버에서 전체 캠페인을 다시 실행한 결과와 학습 seed 5개의 Welch 95% 구간. `v2` 미래 기간 RLOO-PPO − GBDT Shelf-Aware = −18.4 [−36.4, −0.4]. 학습 seed 15개 민감도 분석 포함 |
 | [학습량 비교](docs/results/budget-1500-20261207/README.md) | 6개 알고리즘을 1500 collections로 다시 학습. 정책 경사 4종의 검증 비용이 평균 2.1% 낮아지고 알고리즘 순위는 같다 |
 
 ## 토의 및 결론
