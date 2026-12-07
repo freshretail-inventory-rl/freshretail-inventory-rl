@@ -79,7 +79,7 @@
 
 `v2` 검증 기간 비용은 RLOO-PPO 630.54, GRPO 641.34, PPO-MC 658.26, PPO-GAE 659.46, Double DQN 700.07, A2C 1380.11 순이다. `v1`에서도 RLOO-PPO 665.51, GRPO 673.51, PPO-MC 685.94, PPO-GAE 695.13 순이고, `v0`에서는 GRPO 371.84와 RLOO-PPO 372.94가 PPO-MC 378.40, PPO-GAE 386.53보다 낮다. 학습량을 1500 collections로 늘린 [학습량 비교](results/budget-1500-20261207/README.md)에서도 모든 프리셋에서 GRPO와 RLOO-PPO의 비용이 가장 낮고 Double DQN과 A2C의 비용이 가장 높다. PPO-GAE와 PPO-MC는 비용 차이가 작아(1500 collections `v1` 676.6 vs 676.4) 프리셋에 따라 순서가 바뀐다.
 
-상위 두 알고리즘은 critic 없이 advantage를 계산한다. 같은 시나리오를 group size(8)만큼 반복해 episode를 모으고, 각 episode의 return을 같은 그룹 나머지 episode의 평균과 비교한다(RLOO-PPO는 시점별 reward-to-go, GRPO는 episode 전체 return). PPO-GAE와 PPO-MC는 critic의 value 추정으로 advantage를 계산하며, `v2` 학습 마지막의 explained variance는 PPO-GAE 0.75, PPO-MC 0.68이다. Double DQN은 `hurdle_q_net`의 Q값으로 행동을 고르는 value 기반 방법이다. A2C는 PPO-GAE와 같은 GAE advantage를 쓰지만 clip 없이 업데이트하며, 학습 중 entropy가 2.19에서 0.04로 떨어졌다(3절).
+상위 두 알고리즘은 critic 없이 advantage를 계산한다. 같은 시나리오를 group size(8)만큼 반복해 episode를 모으고, 각 episode의 return을 같은 그룹 나머지 episode의 평균과 비교한다(RLOO-PPO는 시점별 reward-to-go, GRPO는 episode 전체 return). 이 두 알고리즘만 같은 시나리오와 같은 수요 노이즈로 episode를 묶어 수집하고(collection마다 서로 다른 시나리오 8개), 나머지 알고리즘은 서로 다른 시나리오 64개를 수집한다. 따라서 두 알고리즘의 우위가 critic 없는 advantage 계산 때문인지, 같은 노이즈로 묶어 수집한 데이터 때문인지는 이 실험으로 분리되지 않는다. PPO-GAE와 PPO-MC는 critic의 value 추정으로 advantage를 계산하며, `v2` 학습 마지막의 explained variance는 PPO-GAE 0.75, PPO-MC 0.68이다. Double DQN은 `hurdle_q_net`의 Q값으로 행동을 고르는 value 기반 방법이다. A2C는 PPO-GAE와 같은 GAE advantage를 쓰지만 clip 없이 업데이트하며, 학습 중 entropy가 2.19에서 0.04로 떨어졌다(3절).
 
 ---
 
@@ -127,7 +127,7 @@
 - 유통기한과 판촉이 더해진 `v1`·`v2`에서도 차이가 유지된다. 독립 재현의 검증 기간 RLOO-PPO − GBDT Shelf-Aware는 `v1` −26.4 [−39.0, −13.8], `v2` −37.9 [−47.4, −28.4]이며, `v2` 폐기비는 GBDT Shelf-Aware 58.9 vs RLOO-PPO 44.4다.
 - 결정론적 수요의 `v0`에서는 두 방법이 가깝다. 검증 기간 비용은 GBDT Shelf-Aware 366.36 vs GRPO 371.84이고, 독립 재현에서 GRPO − GBDT Shelf-Aware는 검증 기간 +4.8 [−0.9, +10.6], 새 매장 −1.9 [−12.9, +9.0]이다.
 - [발주 방식 비교](results/ordering-behavior-20261207/README.md)에서 RLOO-PPO는 GBDT Shelf-Aware보다 발주 횟수가 적고 1회 발주량이 크며(`v2` 검증 기간 에피소드당 8.0회 vs 8.9회), 발주 후 재고를 용량보다 낮게 유지해 용량 초과비가 낮다.
-- RL 알고리즘 중에서는 critic 없이 그룹 내 비교로 advantage를 만드는 RLOO-PPO와 GRPO가 모든 프리셋에서 가장 낮은 비용을 냈다(2-4절).
+- RL 알고리즘 중에서는 critic 없이 그룹 내 비교로 advantage를 만드는 RLOO-PPO와 GRPO가 모든 프리셋에서 가장 낮은 비용을 냈다(2-4절). 두 알고리즘은 같은 시나리오·노이즈로 묶어 수집한다는 점도 다르므로, 우위의 원인이 advantage 계산인지 수집 방식인지는 분리하지 않았다.
 
 ### 한계
 

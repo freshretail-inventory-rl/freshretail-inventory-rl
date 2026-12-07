@@ -89,7 +89,7 @@ flowchart LR
 ## 토의 및 결론
 
 - RL의 이점은 고정 발주비, 보관 용량, 유통기한, 판촉처럼 오늘의 결정이 며칠 뒤 비용에 영향을 주는 요소가 있을 때 커진다. 결정론적 수요의 `v0`에서는 GBDT Shelf-Aware와 비슷하고, 고정 발주비와 용량을 더한 단계부터 RL의 비용이 분명히 낮아진다([요인 분해](docs/experiments.md)).
-- RLOO-PPO와 GRPO처럼 같은 시나리오에서 모은 episode끼리 비교해 advantage를 구하는 알고리즘이 가장 낮은 비용을 냈다.
+- RLOO-PPO와 GRPO처럼 같은 시나리오에서 모은 episode끼리 비교해 advantage를 구하는 알고리즘이 가장 낮은 비용을 냈다. 다만 이 두 알고리즘만 같은 시나리오·같은 수요 노이즈로 episode를 8개씩 묶어 수집하므로, 이 차이가 critic 없는 advantage 계산 때문인지 묶음 수집 때문인지는 분리하지 않았다.
 - 개선 방향은 더 긴 학습(1500 collections에서 검증 비용 평균 2.1% 감소)과 알고리즘별 hyperparameter 튜닝이다. 상세 토의는 [실험 결과와 해석](docs/experiments.md)에 있다.
 
 <a id="quickstart"></a>
