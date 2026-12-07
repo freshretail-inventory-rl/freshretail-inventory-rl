@@ -106,7 +106,7 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-rl.txt
 
-# 단위·회귀 테스트 58개 실행 (CUDA 전용 1개는 CPU 환경에서 건너뜀)
+# 단위·회귀 테스트 60개 실행 (CUDA 전용 1개는 CPU 환경에서 건너뜀)
 OMP_NUM_THREADS=1 PYTHONPATH=. python -m unittest discover -s tests -v
 ```
 

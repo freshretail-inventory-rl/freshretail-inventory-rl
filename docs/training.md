@@ -180,7 +180,7 @@ learning rate와 group size는 `v2` RLOO-PPO에서 검증 기간(57~70일)으로
 
 ## 구현과 참고 문헌
 
-`inventory_sim/rl`의 코드는 이 프로젝트를 위해 작성했고, `tests/`의 단위·회귀 테스트 58개로 RL 구성요소와 환경의 동작을 확인한다. 앞 절에 링크한 CleanRL PPO 구현은 구조를 참고한 자료다.
+`inventory_sim/rl`의 코드는 이 프로젝트를 위해 작성했고, `tests/`의 단위·회귀 테스트 60개로 RL 구성요소와 환경의 동작을 확인한다. 앞 절에 링크한 CleanRL PPO 구현은 구조를 참고한 자료다.
 
 - PPO: Schulman et al., 2017. [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347).
 - GAE: Schulman et al., 2016. [High-Dimensional Continuous Control Using Generalized Advantage Estimation](https://arxiv.org/abs/1506.02438).
