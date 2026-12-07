@@ -6,6 +6,48 @@
 
 이 프로젝트는 정규화된 원자료의 판매량을 ×10 스케일로 바꾸고 미관측 수요를 복원한 뒤 정수화한다. 이 단위를 실제 상품 개수·원화 비용으로 곧바로 환산하지 않는다. 보유비 1·품절비 9·입고 지연 2일·최대 발주 40은 실험 조건이며 기업 내부 원가나 운영 정책을 추정한 값이 아니다.
 
+## 데이터셋 개요
+
+| 항목 | 내용 |
+|---|---|
+| 출처 | [FreshRetailNet-50K](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K) (Dingdong), CC BY 4.0 |
+| 규모 | 18개 도시, 898개 매장, 865개 상품, 매장·상품 series 50,000개 |
+| `train.parquet` | 2024-03-28~2024-06-25, 90일, 4,500,000행 |
+| `eval.parquet` | 2024-06-26~2024-07-02, 7일, 350,000행 |
+| 사용 패널 | 두 파일을 이어 붙인 97일 패널(1~97일). RL 리플레이는 50,000개 series를 모두 쓴다 |
+| 매장 분할 | 도시별 층화: train 627개 매장(series 34,654개), val 136개(7,824개), eval 135개(7,522개) |
+| 단계별 매장 | 학습·검증 기간(57~70일)·미래 기간(78~91일, 학습 매장)은 train 매장, 새 매장(78~91일, 학습에 쓰지 않은 매장)은 eval 매장을 쓴다. val 매장은 현재 실험 단계에서 쓰지 않는다 |
+| 주요 열 | `city_id`, `store_id`, `product_id`, `first_category_id`~`third_category_id`, `dt`, `sale_amount`(일 판매량, 정규화), `hours_sale`(24시간 판매량), `hours_stock_status`(24시간 품절 여부), `stock_hour6_22_cnt`(6~22시 품절 시간 수), `discount`, `holiday_flag`, `activity_flag`, 날씨(`precpt`, `avg_temperature`, `avg_humidity`, `avg_wind_level`) |
+
+이 문서에서 "품절 없는 날"은 `stock_hour6_22_cnt == 0`인 날이다.
+
+## 전처리
+
+`scripts/build_processed_dataset.py`가 처리본과 매장 분할을 만들고, `scripts/build_inventory_replay.py`가 RL·기준선 평가에 쓰는 단계별 리플레이를 만든다.
+
+1. 원본 결합. `train.parquet`와 `eval.parquet`를 이어 붙여 series마다 97일이 빠짐없이 있는 패널을 만든다.
+2. 저판매 series 제외. 처리본에서는 97일 중 품절 없는 날의 평균 판매량(×10 전 원자료 단위)이 0.05 미만인 series 16개를 뺀다(50,000개 → 49,984개). 매장 898개는 모두 남는다. 리플레이 생성기는 원본 패널을 다시 읽으므로 이 제외를 적용하지 않는다.
+3. ×10 스케일. 일 판매량과 시간별 판매량에 10을 곱한다(`sale_qty = 10 × sale_amount`). 정수화는 5단계의 복원 뒤에 반올림으로 한다.
+4. 도시별 층화 매장 분할. 도시마다 매장 순서를 seed 42로 섞고 70% / 15% / 15% 비율로 train·val·eval에 배정한다. 결과는 train 627개, val 136개, eval 135개 매장이다.
+5. 품절 수요 복원. 24시간 품절 여부에 품절 시간이 하나라도 있는 행이 대상이며, 97일 패널 행의 59.8%에 해당한다. 적합 기간을 $T$일(49 또는 70)이라 할 때 모든 통계는 train 매장의 1~$T$일 자료로만 추정한다.
+   - $p_h$: 시간대 $h$의 수요 비중. `first_category_id` × 주말 여부마다 품절 없는 날의 `hours_sale`로 추정한다.
+   - $c_h$: 시간대 $h$의 재고 가중치. 재고가 있으면 1, 품절로 표시됐지만 판매가 있으면(그 시간에 재고가 소진됨) $\alpha$, 판매 없는 품절 시간은 0이다.
+   - $Y = \sum_{h:\,c_h>0} y_h$ (재고 가중치가 있는 시간대의 판매량 합), $W = \sum_h c_h p_h$
+   - $\mu$: 해당 series의 품절 없는 날 평균 판매량. 이 기록이 없는 series(val·eval 매장의 series 포함)는 train 매장의 같은 상품 평균, 같은 카테고리 평균, 전체 평균 순으로 대신한다.
+   - $b$: prior strength(일 단위)
+
+   $$\hat D = Y + (1 - W)\,\lambda, \qquad \lambda = \frac{b\mu + Y}{b + W}$$
+
+   리플레이 수요는 $D = \lfloor \max(\texttt{sale\_qty}, \hat D) + 0.5 \rfloor$로 정수화한다. 49일 리플레이에서 $D$가 반올림한 관측 판매량보다 큰 행은 42.1%이다.
+6. $\alpha$와 $b$ 선택. 적합 기간의 마지막 7일(49일 적합은 43~49일, 70일 적합은 64~70일) 중 train 매장에서 24시간 모두 재고가 있던 날을 최대 30,000개 표본으로 뽑는다(seed 42). 각 표본의 재고 수준 $s$는 그 series의 더 이른 기간(1~42일 또는 1~63일) 중 품절 없는 날의 판매량 분포에서 20~100% 사이 분위수를 무작위로 골라 정한다. 하루 누적 판매가 $s$를 넘는 시간부터 판매를 자르고 품절로 표시하며, 실제 판매량 $D_{\text{true}}$가 $s$보다 큰 표본만 평가한다. 이때 $\mu$와 $p_h$는 1~42일(또는 1~63일) 자료로 다시 추정한다. $\alpha \in \{0, 0.5, 1\}$, $b \in \{0.25, 0.5, 1, 2, 4\}$의 15개 조합 중 WAPE $= \sum |\max(s, \hat D) - D_{\text{true}}| / \sum D_{\text{true}}$가 가장 낮은 조합을 고른다. 리플레이 파일 메타데이터에 기록된 선택 결과는 다음과 같다.
+
+   | 적합 기간 | 평가 표본 수 | $\alpha$ | $b$ | WAPE |
+   |---|---:|---:|---:|---:|
+   | 1~49일 | 12,504 | 0.5 | 1.0 | 0.164 |
+   | 1~70일 | 11,993 | 0.5 | 1.0 | 0.158 |
+
+7. Promo lift 추정. `v2`에서만 쓴다. train 매장의 1~$T$일 품절 없는 날 중 series 평균 판매량이 1.0(×10 단위) 이상인 series를 쓴다. 판매량을 series 평균으로 나눈 상대 판매량을 만들고, `activity_flag == 1` 또는 `discount < 0.92`인 날을 행사일로 둔다. 카테고리별 비율 $r_c$(행사일 평균 상대 판매량 / 비행사일 평균 상대 판매량)를 전체 비율 $r_g$ 쪽으로 $(n_c r_c + 50\, r_g) / (n_c + 50)$로 축소하고 [1.10, 2.00]으로 자른다. $n_c$는 카테고리의 행사일 수이다.
+
 ## 새 체크아웃에서 준비하기
 
 원본은 Git에 넣지 않는다. 프로젝트 루트에서 공식 데이터 파일을 아래 위치에 내려받는다.
@@ -20,7 +62,7 @@ curl --fail --location \
   --output data/raw/freshretailnet-50k/data/eval.parquet
 ```
 
-URL은 최신 `main`을 가리킨다. 엄밀한 재현에는 다운로드 revision과 파일 SHA-256을 별도로 기록해야 한다. 이미 보관한 원본을 다시 다운로드해 덮어쓰지 않는다.
+URL은 최신 `main`을 가리킨다. 실험에 쓴 revision과 SHA-256은 [아래 표](#실험에-사용한-파일-확인)에 있다. 이미 보관한 원본을 다시 다운로드해 덮어쓰지 않는다.
 
 ```bash
 # 최초 준비: 처리본과 도시별 층화 매장 분할 생성
@@ -30,7 +72,7 @@ python -m scripts.build_processed_dataset
 python -m scripts.build_inventory_replay --fit-days 49
 ```
 
-`build_processed_dataset`은 처리본을 쓰므로 기존 `data/processed/`를 보존해야 한다면 새 체크아웃에서 수행한다. `build_inventory_replay`는 기존 출력 파일이 있으면 실패한다. 70일 적합 리플레이는 최종 재학습·평가 준비용이며, 여기서 보고한 검증 결과에 사용하지 않았다.
+`build_processed_dataset`은 처리본을 쓰므로 기존 `data/processed/`를 보존해야 한다면 새 체크아웃에서 수행한다. `build_inventory_replay`는 기존 출력 파일이 있으면 실패한다. 70일 적합 리플레이는 미래 기간(78~91일, 학습 매장)과 새 매장(78~91일, 학습에 쓰지 않은 매장) 평가 전의 재학습에 쓰며, 검증 기간(57~70일) 결과에는 쓰지 않는다.
 
 ```bash
 python -m scripts.build_inventory_replay --fit-days 70
@@ -40,16 +82,16 @@ python -m scripts.build_inventory_replay --fit-days 70
 
 ## 실험에 사용한 파일 확인
 
-PPO 스위프 보고서에 기록된 SHA-256:
-
-| 대상 | SHA-256 |
+| 대상 | 값 |
 |---|---|
-| 학습 서버의 49일 리플레이 | `0037350b8dc1f1fdf52d9e768933f0d9a97bcd1dbfa11afc8aa549f102b1d2fb` |
-| seed 43으로 선택한 검증 512개 ID 목록 | `298ca2f057a5365cbb9c1f06d1aa27e29900723e56bcd9c280f8861cca79e6d0` |
+| FreshRetailNet-50K revision | `c374e85975c82816c495acfa904cc55ab14a47d3` |
+| `train.parquet` SHA-256 | `6706832db892bbae4969c19d87e07975d2543d2ba7d7d4756360654785de5a3d` |
+| `eval.parquet` SHA-256 | `1b118840664280c6b88bffc84c80ee1f54c05d911e354b7599e5da10995e960e` |
+| 매장 분할 SHA-256 (train 627 · val 136 · eval 135) | `e76cc1c2434ef5add67b40d1c59e9d745d63991882c2a5a400b884b44485400c` |
+| 49일 리플레이 SHA-256 | `7a320bd3b6757d4a478addea8562174f5900733a976a4ef43d3070afcb557bbd` |
+| 70일 리플레이 SHA-256 | `19652cd12a856aee685236a7840215e75329205067607a130c7ab615f45ebd02` |
 
-동일 파일명만으로 동일 실험 데이터라고 판단하지 않는다. 확인된 로컬 기본 리플레이의 해시는 `cca4198fd4a2a77e759d010cf56f70dfe2f05a65a44f4eadffb5445b4205df70`으로 서버 실험과 달랐다. 서버 버전은 로컬 보존 자료의 `runs/handoff-sogang-h200-20261124/remote-variants/data/processed/inventory_replay_49.parquet`에 별도로 보존돼 있다. 이 경로는 Git에 포함되지 않는다. 동일 실험의 재현에는 해당 파일과 매장 분할이 별도로 필요하다.
-
-**현재 저장소만으로 결과 표의 수치를 완전히 재현할 수 있다고 주장하지 않는다.** 원격 실험 리플레이·체크포인트와 PPO 외 알고리즘 구현의 확보·저장소 반영이 남아 있다. 이번 문서 정리에서는 전체 원본 데이터 재다운로드·복원 파이프라인 재실행을 수행하지 않았다. 합성 테스트와 CLI 확인의 범위를 전체 데이터 재현과 구분한다.
+이 파일들을 공식 원본에서 다시 생성해 수행한 [독립 재현](results/reproduction-20261206/README.md)에서 학습 없는 정책(Hindsight Oracle(MILP), 기본 CBS, Perishable CBS, GBDT 3종)의 평균 비용은 [실험 결과](experiments.md)의 수치와 소수점 둘째 자리까지 같았다.
 
 ## 파일 관리
 
