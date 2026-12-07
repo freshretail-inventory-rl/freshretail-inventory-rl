@@ -1,8 +1,10 @@
 # 재고 RL 학습과 평가
 
-이 문서는 **이 저장소에서 제공하는 전체 학습·평가 파이프라인(휴리스틱 · Fair Tuned GBDT · MILP Oracle · 6종 RL 알고리즘)**을 설명한다. 원격 초기 `v0` 스윕 기록과 최신 회귀 결과는 [실험 결과](experiments.md)에, 리플레이 준비·해시는 [데이터 안내](data.md)에 정리했다.
+이 문서는 이 저장소에서 제공하는 전체 학습·평가 파이프라인(휴리스틱 · GBDT 3종(Naive, Tuned, Shelf-Aware) · Hindsight Oracle(MILP) · 6종 RL 알고리즘)을 설명한다. 원격 초기 `v0` 스윕 기록과 최신 회귀 결과는 [실험 결과](experiments.md)에, 리플레이 준비·해시는 [데이터 안내](data.md)에 정리했다.
 
-## PPO-GAE 실행
+## 초기 `v0` 확인: PPO-GAE 실행
+
+이 절의 명령은 스크립트 기본값(`v0` 프리셋, `mlp` 구조, PPO-GAE)으로 파이프라인을 처음 확인할 때 쓴 것이며, 결과표의 설정과 다르다. 결과표를 재현하는 명령은 아래 [전체 파이프라인](#플러그앤플레이-레지스트리와-v0v2-전체-파이프라인) 절의 캠페인 명령이다.
 
 프로젝트 루트에서 `requirements-rl.txt`를 설치하고 49일 리플레이로 실행한다.
 
@@ -36,7 +38,7 @@ CUDA_VISIBLE_DEVICES=0 .venv/bin/python -m scripts.train_inventory_ppo \
 보고서·실행 시간과 전체 `manifest.json`·`summary.json`·`trials.csv`를 저장한다.
 검증은 같은 512개 사례(선택 시드 43)로 고정하고, 리플레이·검증 사례 해시와 CBS 기준값의
 일치를 확인한다. 집계의 표준편차는 학습 시드 간 표본 표준편차이며 신뢰구간이 아니다.
-최종 평가 기간은 이 스위프에 사용하지 않는다.
+미래 기간과 새 매장은 이 스위프에 사용하지 않는다.
 
 예산을 확장할 때 `--reuse-from <이전 스위프>`로 동일한 업데이트·시드 조합을 재사용할 수 있다.
 이전 캠페인이 정상 완료됐고 학습 코드 해시·리플레이 내용 해시·검증 설정이 같은 경우에만
@@ -82,15 +84,16 @@ python -m scripts.sync_ppo_wandb runs/ppo-gpu-sweep
 주 KPI는 같은 시나리오에서 `100 × (기본 CBS 평균 비용 − PPO 평균 비용) / 기본 CBS 평균 비용`이다.
 결과에는 반드시 "기본 CBS 대비"라고 표기한다.
 
-CBS 배수 탐색은 별도 탐색 진단으로 보관하며, 공식 비교표·모델 선택·발표용 기준선에는
-포함하지 않는다. 기존 실험 결과나 탐색 기록을 삭제하거나 덮어쓰지는 않는다.
+공식 기준선은 기본 CBS(×3)다. CBS·Perishable CBS의 배수를 학습 구간 사례로만 고르고 두 정책 중
+비용이 낮은 쪽을 택한 튜닝 휴리스틱은 결과표에 추가 비교 열로 보고한다([튜닝 상세](results/cbs-tuning-20261206/README.md)).
+기존 실험 결과나 탐색 기록을 삭제하거나 덮어쓰지는 않는다.
 
 ## 알고리즘을 바꾸는 위치
 
 | 모듈 | 책임 |
 |---|---|
 | [rollout.py](../inventory_sim/rl/rollout.py) | 시나리오 ID별로 전체 에피소드를 수집한다. ID를 반복해 같은 수요 경로에서 여러 발주 궤적을 수집할 수 있다. |
-| [policy.py](../inventory_sim/rl/policy.py) | 공개 관측을 텐서로 바꾸고, 41개 발주의 확률 분포와 상태 가치 추정치를 반환한다. |
+| [policy.py](../inventory_sim/rl/policy.py) | 공개 관측을 텐서로 바꾸고, action의 확률 분포(`v0`·`v1`은 발주량 0~40의 41개, `v2`는 판촉 여부까지 곱한 82개)와 상태 가치 추정치를 반환한다. |
 | [advantages.py](../inventory_sim/rl/advantages.py) | 롤아웃을 받아 결정별 advantage와 critic 학습 타깃을 만든다. critic 없이 학습할 때는 타깃을 `None`으로 전달한다. |
 | [ppo.py](../inventory_sim/rl/ppo.py) | 수집한 행동 로그 확률과 새 로그 확률을 사용해 PPO 업데이트를 수행한다. advantage 표준화 여부는 업데이트에서 지정한다. |
 
@@ -115,15 +118,72 @@ OMP_NUM_THREADS=1 PYTHONPATH=. .venv/bin/python -m scripts.train_inventory_ppo \
   --calibrate-promo-lifts --updates 250 --episodes-per-update 64 \
   --learning-rate 1.5e-3 --output runs/v2-rloo-hurdle.pt
 
-# 2) 휴리스틱 + Fair Tuned GBDT + MILP Oracle 평가
+# 2) 휴리스틱 + GBDT 3종(Naive, Tuned, Shelf-Aware) + Hindsight Oracle(MILP) 평가
 OMP_NUM_THREADS=1 PYTHONPATH=. .venv/bin/python -m scripts.eval_inventory_sim \
   data/processed/inventory_replay_49.parquet --stage validation --preset v2 --calibrate-promo-lifts --include-ml --limit 512
 
-# 3) 멀티코어 전체 최적화 캠페인 (.job_cache 재시작 복원 + 요인 분해 S0..S4 + 텔레메트리 그래프)
+# 3) 멀티코어 전체 최적화 캠페인 (.job_cache 재시작 복원 + 요인 분해 + 텔레메트리 그래프)
+#    요인 분해 S0~S4: v0에서 v2까지 환경 요소를 하나씩 더한 단계
+#    --updates(정책 업데이트 횟수) 기본값은 1000이므로 결과표를 재현하려면 750을 지정한다
 PYTHONPATH=. .venv/bin/python scripts/run_local_campaign.py \
   --replay-49 data/processed/inventory_replay_49.parquet \
   --replay-70 data/processed/inventory_replay_70.parquet \
-  --include-ablation --output-dir runs/optimized_rl_campaign_20261204
+  --updates 750 --include-ablation --output-dir runs/optimized_rl_campaign_20261204
 PYTHONPATH=. .venv/bin/python scripts/plot_campaign_diagnostics.py \
   --campaign-dir runs/optimized_rl_campaign_20261204 --docs-assets-dir docs/assets
 ```
+
+## 6종 RL 알고리즘 비교
+
+최종 캠페인(`scripts/run_local_campaign.py`, `--arch hurdle_mlp`)에서 `build_experiment`가 조립하는 구성이다. 할인율은 모두 1이고, reward는 모두 100으로 나눠 쓴다. collection은 현재 policy로 episode 64개를 모은 뒤 policy를 한 번 업데이트하는 단위다.
+
+| 알고리즘 (`--algo`) | advantage·타깃 추정 | critic | 업데이트 규칙 | collection당 epoch | 코드 위치 |
+|---|---|---|---|---:|---|
+| GRPO (`grpo`) | episode 총 reward에서 같은 그룹 나머지 episode의 평균을 뺀 값, 그룹 표준편차로 나눔 | 없음 | PPO clip | 4 | [`GroupRelativeAdvantage`](../inventory_sim/rl/advantages.py)(`step_level=False`) + [`PPO`](../inventory_sim/rl/ppo.py) |
+| RLOO-PPO (`rloo_ppo`) | 발주 시점별 reward-to-go에서 같은 그룹 나머지 episode의 같은 시점 평균을 뺀 값, 그룹 표준편차로 나눔 | 없음 | PPO clip | 4 | [`GroupRelativeAdvantage`](../inventory_sim/rl/advantages.py)(`step_level=True`) + [`PPO`](../inventory_sim/rl/ppo.py) |
+| PPO-GAE (`ppo_gae`) | GAE(λ = 0.95) | 있음 | PPO clip | 4 | [`GAE`](../inventory_sim/rl/advantages.py) + [`PPO`](../inventory_sim/rl/ppo.py) |
+| PPO-MC (`ppo_mc`) | Monte Carlo reward-to-go − critic 가치 | 있음 | PPO clip | 4 | [`MonteCarloReturn`](../inventory_sim/rl/advantages.py) + [`PPO`](../inventory_sim/rl/ppo.py) |
+| A2C (`a2c`) | GAE(λ = 0.95) | 있음 | clip 없는 policy gradient | 2 | [`GAE`](../inventory_sim/rl/advantages.py) + [`VanillaPG`](../inventory_sim/rl/ppo.py) |
+| Double DQN (`dqn`) | online 네트워크가 고른 다음 action을 target 네트워크로 평가한 TD 타깃 | 없음(Q-network) | Double DQN, Huber TD loss | - (gradient step 8회) | [`DoubleDQNTrainer`](../inventory_sim/rl/dqn.py), `hurdle_q_net` |
+
+GRPO와 RLOO-PPO는 모두 같은 시나리오 ID와 같은 episode seed를 8번 반복해 모은 episode를 한 그룹으로 보고, 그룹 안의 비교로 critic을 대신한다. GRPO는 episode마다 총 reward 하나를 점수로 쓰므로, 한 episode의 12개 발주 시점이 모두 같은 advantage를 받는다. RLOO-PPO는 발주 시점마다 그 시점 이후의 reward-to-go를 그룹의 다른 episode와 비교하므로, 같은 episode 안에서도 시점별 advantage가 다르다.
+
+## 최종 캠페인 하이퍼파라미터
+
+아래 값은 `scripts/run_local_campaign.py`의 인자 기본값과 [`ppo.py`](../inventory_sim/rl/ppo.py)·[`dqn.py`](../inventory_sim/rl/dqn.py)·[`advantages.py`](../inventory_sim/rl/advantages.py)의 기본값이며, 결과표의 캠페인은 `--updates 750`으로 실행했다. 해당 알고리즘에서 쓰지 않는 값은 "-"로 표시한다.
+
+| 항목 | GRPO | RLOO-PPO | PPO-GAE | PPO-MC | A2C | Double DQN |
+|---|---|---|---|---|---|---|
+| 네트워크 | `hurdle_mlp` | `hurdle_mlp` | `hurdle_mlp` | `hurdle_mlp` | `hurdle_mlp` | `hurdle_q_net` |
+| hidden size | 128 | 128 | 128 | 128 | 128 | 128 |
+| 학습량 | 750 collections × 64 episodes | 750 × 64 | 750 × 64 | 750 × 64 | 750 × 64 | 750 × 64 |
+| group size | 8 | 8 | - | - | - | - |
+| learning rate (Adam, eps 1e-5) | 1.5e-3 | 1.5e-3 | 1.5e-3 | 1.5e-3 | 1.5e-3 | 1.5e-3 |
+| learning rate 스케줄 | cosine, 기본값의 8%까지 | 같음 | 같음 | 같음 | 같음 | cosine, 기본값의 10%까지 |
+| entropy weight | 0.004 → 0.0006 선형 감소 | 같음 | 같음 | 같음 | 같음 | - |
+| minibatch | 256 | 256 | 256 | 256 | 256 | 256 |
+| PPO clip | 0.2 | 0.2 | 0.2 | 0.2 | - | - |
+| collection당 epoch | 4 | 4 | 4 | 4 | 2 | - |
+| GAE λ | - | - | 0.95 | - | 0.95 | - |
+| value weight (Huber β = 5) | - | - | 0.5 | 0.5 | 0.5 | - |
+| advantage 표준화 | 그룹 안 표준편차 + 배치 표준화 | 같음 | 배치 표준화 | 배치 표준화 | 배치 표준화 | - |
+| 할인율 | 1 | 1 | 1 | 1 | 1 | 1 |
+| reward scale | 100 | 100 | 100 | 100 | 100 | 100 |
+| gradient clipping (최대 norm) | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
+| replay buffer | - | - | - | - | - | transition 100,000개 |
+| ε-greedy | - | - | - | - | - | 0.5 → 0.02, 처음 60% collections 동안 선형 감소 |
+| target network | - | - | - | - | - | gradient step마다 soft update (τ = 0.02) |
+| collection당 gradient step | - | - | - | - | - | 8 |
+| TD loss | - | - | - | - | - | Huber (β = 5) |
+
+learning rate와 group size는 `v2` RLOO-PPO에서 검증 기간(57~70일)으로 비교했고([하이퍼파라미터 비교](results/hparam-sweep-20261206/README.md)), 나머지 알고리즘은 같은 공통 설정을 쓴다.
+
+## 구현과 참고 문헌
+
+`inventory_sim/rl`의 코드는 이 프로젝트를 위해 작성했고, `tests/`의 단위·회귀 테스트 58개로 RL 구성요소와 환경의 동작을 확인한다. 앞 절에 링크한 CleanRL PPO 구현은 구조를 참고한 자료다.
+
+- PPO: Schulman et al., 2017. [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347).
+- GAE: Schulman et al., 2016. [High-Dimensional Continuous Control Using Generalized Advantage Estimation](https://arxiv.org/abs/1506.02438).
+- Double DQN: van Hasselt et al., 2016. [Deep Reinforcement Learning with Double Q-learning](https://arxiv.org/abs/1509.06461).
+- RLOO: Kool et al., 2019. Buy 4 REINFORCE Samples, Get a Baseline for Free!; Ahmadian et al., 2024. [Back to Basics: Revisiting REINFORCE Style Optimization for Learning from Human Feedback in LLMs](https://arxiv.org/abs/2402.14740).
+- GRPO: Shao et al., 2024. [DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models](https://arxiv.org/abs/2402.03300).
