@@ -85,11 +85,13 @@ flowchart LR
 | [튜닝 휴리스틱](docs/results/cbs-tuning-20261206/README.md) | 배수를 튜닝한 CBS·Perishable CBS와의 비교. 튜닝 후에도 RLOO-PPO의 비용이 모든 프리셋과 평가 구간에서 낮다 |
 | [독립 재현과 seed 구간](docs/results/reproduction-20261206/README.md) | 다른 서버에서 전체 캠페인을 다시 실행한 결과와 학습 seed 5개의 Welch 95% 구간. `v2` 미래 기간 RLOO-PPO − GBDT Shelf-Aware = −18.4 [−36.4, −0.4]. 학습 seed 15개 민감도 분석 포함 |
 | [학습량 비교](docs/results/budget-1500-20261207/README.md) | 6개 알고리즘을 1500 collections로 다시 학습. 정책 경사 4종의 검증 비용이 평균 2.1% 낮아지고 알고리즘 순위는 같다 |
+| [A2C 수정과 기준점 제거](docs/results/a2c-anchor-checks-20261207/README.md) | A2C를 collection당 1회 전체 배치 업데이트로 고치자 같은 환경에서 `v2` 검증 비용이 1086.8 ± 360.3에서 699.7 ± 11.0으로 안정됐다. `v2` RLOO-PPO에서 휴리스틱 발주량 기준점을 빼도 검증 비용은 같았다(628.2 vs 632.5, 차이 −4.3 [−12.4, +3.9]) |
 
 ## 토의 및 결론
 
 - RL의 이점은 고정 발주비, 보관 용량, 유통기한, 판촉처럼 오늘의 결정이 며칠 뒤 비용에 영향을 주는 요소가 있을 때 커진다. 결정론적 수요의 `v0`에서는 GBDT Shelf-Aware와 비슷하고, 고정 발주비와 용량을 더한 단계부터 RL의 비용이 분명히 낮아진다([요인 분해](docs/experiments.md)).
 - RLOO-PPO와 GRPO처럼 같은 시나리오에서 모은 episode끼리 비교해 advantage를 구하는 알고리즘이 가장 낮은 비용을 냈다. 다만 이 두 알고리즘만 같은 시나리오·같은 수요 노이즈로 episode를 8개씩 묶어 수집하므로, 이 차이가 critic 없는 advantage 계산 때문인지 묶음 수집 때문인지는 분리하지 않았다.
+- 정책의 발주량 분포는 휴리스틱 발주량을 기준점으로 시작하지만, 기준점을 빼고 학습해도 `v2` 검증 비용은 같았다([기준점 제거 비교](docs/results/a2c-anchor-checks-20261207/README.md#2-휴리스틱-기준점anchor-제거)). 기준점은 학습 초반을 빠르게 할 뿐이고, 최종 성능은 학습에서 나온다.
 - 개선 방향은 더 긴 학습(1500 collections에서 검증 비용 평균 2.1% 감소)과 알고리즘별 hyperparameter 튜닝이다. 상세 토의는 [실험 결과와 해석](docs/experiments.md)에 있다.
 
 <a id="quickstart"></a>

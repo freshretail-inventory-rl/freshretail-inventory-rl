@@ -105,8 +105,8 @@ python -m scripts.sync_ppo_wandb runs/ppo-gpu-sweep
 ## 플러그앤플레이 레지스트리와 `v0–v2` 전체 파이프라인
 
 - **베이스라인 / Supervised ML / Oracle** (`inventory_sim/ml_baselines.py`, `inventory_sim/oracle.py`): `BASELINE_REGISTRY` (`@register_baseline`), `GBDTNewsvendorPolicy` (나이브 `tau=0.90`), `GBDTTunedNewsvendorPolicy` (학습 구간 튜닝), `GBDTShelfAwarePolicy.fit_tuned` (내부 전이식 미사용 블랙박스 튜닝), `evaluate_hindsight_oracle` (`scipy.optimize.milp` 기반 사후 하한)
-- **RL 구성요소** (`inventory_sim/rl/registry.py`): `POLICY_REGISTRY` (`mlp`, `res_mlp`, `factored_mlp`, `joint_mlp`, `hurdle_mlp`, `q_net`, `hurdle_q_net`), `ESTIMATOR_REGISTRY` (`gae`, `mc`, `grpo`, `rloo`), `UPDATER_REGISTRY` (`ppo`, `reinforce`, `dqn`), `build_experiment(...)`
-- **지원 알고리즘** (`--algo`): `rloo_ppo`, `grpo`, `ppo_mc`, `ppo_gae`, `dqn` (Double DQN), `a2c` (Huber Critic 미니배치), `rloo`, `reinforce`
+- **RL 구성요소** (`inventory_sim/rl/registry.py`): `POLICY_REGISTRY` (`mlp`, `res_mlp`, `factored_mlp`, `joint_mlp`, `hurdle_mlp`, `hurdle_mlp_noanchor`(휴리스틱 발주량 기준점을 뺀 비교용), `q_net`, `hurdle_q_net`), `ESTIMATOR_REGISTRY` (`gae`, `mc`, `grpo`, `rloo`), `UPDATER_REGISTRY` (`ppo`, `reinforce`, `dqn`), `build_experiment(...)`
+- **지원 알고리즘** (`--algo`): `rloo_ppo`, `grpo`, `ppo_mc`, `ppo_gae`, `dqn` (Double DQN), `a2c` (Huber critic, collection당 전체 배치 1회 업데이트), `rloo`, `reinforce`
 - **최적화 아키텍처 (`--arch hurdle_mlp`)**: `(s, S)` 발주 여부 게이트 + 스케일 앵커 이산화 가우시안·잔차 정책(`HurdleGaussianActorCritic`), 오목 이차 Q-네트워크(`HurdleQNetwork`), `apply_cosine_schedule` 감쇠 지원
 - **단계별 텔레메트리**: `PPO.update`, `VanillaPG.update`, `DoubleDQNTrainer.train`은 매 업데이트마다 `entropy`, `approx_kl`, `clip_fraction`, `grad_norm`, `actor_grad_norm`, `critic_grad_norm`, `critic_loss`, `explained_variance`, `rollout_promo_rate`, `epsilon`, `mean_q_value`를 반환한다.
 
@@ -143,7 +143,7 @@ PYTHONPATH=. .venv/bin/python scripts/plot_campaign_diagnostics.py \
 | RLOO-PPO (`rloo_ppo`) | 발주 시점별 reward-to-go에서 같은 그룹 나머지 episode의 같은 시점 평균을 뺀 값, 그룹 표준편차로 나눔 | 없음 | PPO clip | 4 | [`GroupRelativeAdvantage`](../inventory_sim/rl/advantages.py)(`step_level=True`) + [`PPO`](../inventory_sim/rl/ppo.py) |
 | PPO-GAE (`ppo_gae`) | GAE(λ = 0.95) | 있음 | PPO clip | 4 | [`GAE`](../inventory_sim/rl/advantages.py) + [`PPO`](../inventory_sim/rl/ppo.py) |
 | PPO-MC (`ppo_mc`) | Monte Carlo reward-to-go − critic 가치 | 있음 | PPO clip | 4 | [`MonteCarloReturn`](../inventory_sim/rl/advantages.py) + [`PPO`](../inventory_sim/rl/ppo.py) |
-| A2C (`a2c`) | GAE(λ = 0.95) | 있음 | clip 없는 policy gradient | 2 | [`GAE`](../inventory_sim/rl/advantages.py) + [`VanillaPG`](../inventory_sim/rl/ppo.py) |
+| A2C (`a2c`) | GAE(λ = 0.95) | 있음 | clip 없는 policy gradient, 전체 배치 | 1 | [`GAE`](../inventory_sim/rl/advantages.py) + [`VanillaPG`](../inventory_sim/rl/ppo.py) |
 | Double DQN (`dqn`) | online 네트워크가 고른 다음 action을 target 네트워크로 평가한 TD 타깃 | 없음(Q-network) | Double DQN, Huber TD loss | - (gradient step 8회) | [`DoubleDQNTrainer`](../inventory_sim/rl/dqn.py), `hurdle_q_net` |
 
 GRPO와 RLOO-PPO는 모두 같은 시나리오 ID와 같은 episode seed를 8번 반복해 모은 episode를 한 그룹으로 보고, 그룹 안의 비교로 critic을 대신한다. GRPO는 episode마다 총 reward 하나를 점수로 쓰므로, 한 episode의 12개 발주 시점이 모두 같은 advantage를 받는다. RLOO-PPO는 발주 시점마다 그 시점 이후의 reward-to-go를 그룹의 다른 episode와 비교하므로, 같은 episode 안에서도 시점별 advantage가 다르다.
@@ -161,9 +161,9 @@ GRPO와 RLOO-PPO는 모두 같은 시나리오 ID와 같은 episode seed를 8번
 | learning rate (Adam, eps 1e-5) | 1.5e-3 | 1.5e-3 | 1.5e-3 | 1.5e-3 | 1.5e-3 | 1.5e-3 |
 | learning rate 스케줄 | cosine, 기본값의 8%까지 | 같음 | 같음 | 같음 | 같음 | cosine, 기본값의 10%까지 |
 | entropy weight | 0.004 → 0.0006 선형 감소 | 같음 | 같음 | 같음 | 같음 | - |
-| minibatch | 256 | 256 | 256 | 256 | 256 | 256 |
+| minibatch | 256 | 256 | 256 | 256 | 전체 배치 | 256 |
 | PPO clip | 0.2 | 0.2 | 0.2 | 0.2 | - | - |
-| collection당 epoch | 4 | 4 | 4 | 4 | 2 | - |
+| collection당 epoch | 4 | 4 | 4 | 4 | 1 | - |
 | GAE λ | - | - | 0.95 | - | 0.95 | - |
 | value weight (Huber β = 5) | - | - | 0.5 | 0.5 | 0.5 | - |
 | advantage 표준화 | 그룹 안 표준편차 + 배치 표준화 | 같음 | 배치 표준화 | 배치 표준화 | 배치 표준화 | - |
@@ -177,6 +177,8 @@ GRPO와 RLOO-PPO는 모두 같은 시나리오 ID와 같은 episode seed를 8번
 | TD loss | - | - | - | - | - | Huber (β = 5) |
 
 learning rate와 group size는 `v2` RLOO-PPO에서 검증 기간(57~70일)으로 비교했고([하이퍼파라미터 비교](results/hparam-sweep-20261206/README.md)), 나머지 알고리즘은 같은 공통 설정을 쓴다.
+
+A2C 열은 현재 코드의 값이다. 최종 캠페인(2026-12-04)의 A2C는 수정 전 코드로 collection마다 결정 768개(`v2`는 896개)를 256개씩 나눠 2 epoch, 즉 같은 데이터로 gradient step을 6번(`v2` 8번) 밟았다. 확률비 보정이 없는 policy gradient는 데이터를 모은 policy에서만 편향이 없으므로, 첫 step 이후에는 이미 바뀐 policy에 대해 편향된 gradient를 따른다. 그래서 전체 배치 1회 업데이트로 고쳤다([A2C 재실험](results/a2c-anchor-checks-20261207/README.md)).
 
 ## 구현과 참고 문헌
 

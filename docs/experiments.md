@@ -38,7 +38,7 @@
 | 8 | 기본 CBS (`×3, cap=40`) | 861.69 | 0.00 | 13.86 | 736.88 | 0.0% | −28.1% | 56.0% | 0.0% | 1006.48 | 991.12 |
 | 9 | GBDT Naive (`tau=0.90`) | 939.35 | 20.65 | 7.96 | 831.84 | −9.0% | −39.7% | 82.0% | 0.0% | 972.04 | 974.25 |
 | 10 | Perishable CBS | 963.29 | 0.00 | 18.74 | 835.84 | −11.8% | −43.2% | 46.9% | 5.6% | 1117.40 | 1104.00 |
-| 11 | A2C | 1380.11 | 136.45 | 36.72 | 1244.64 | −60.2% | −105.2% | 19.7% | 57.7% | 1395.51 | 1369.78 |
+| 11 | A2C (수정 전 업데이트) | 1380.11 | 136.45 | 36.72 | 1244.64 | −60.2% | −105.2% | 19.7% | 57.7% | 1395.51 | 1369.78 |
 
 - 시나리오별 승률(`pct_cases_beating_ml_sa`, 평가 시나리오 512개 중 정책의 비용이 GBDT Shelf-Aware보다 낮은 시나리오의 비율): RLOO-PPO는 `v2` 검증 기간 75.6%, 미래 기간 64.8%, 새 매장 68.2%이고, GRPO는 72.7%, 64.8%, 68.8%이다.
 
@@ -79,7 +79,7 @@
 
 `v2` 검증 기간 비용은 RLOO-PPO 630.54, GRPO 641.34, PPO-MC 658.26, PPO-GAE 659.46, Double DQN 700.07, A2C 1380.11 순이다. `v1`에서도 RLOO-PPO 665.51, GRPO 673.51, PPO-MC 685.94, PPO-GAE 695.13 순이고, `v0`에서는 GRPO 371.84와 RLOO-PPO 372.94가 PPO-MC 378.40, PPO-GAE 386.53보다 낮다. 학습량을 1500 collections로 늘린 [학습량 비교](results/budget-1500-20261207/README.md)에서도 모든 프리셋에서 GRPO와 RLOO-PPO의 비용이 가장 낮고 Double DQN과 A2C의 비용이 가장 높다. PPO-GAE와 PPO-MC는 비용 차이가 작아(1500 collections `v1` 676.6 vs 676.4) 프리셋에 따라 순서가 바뀐다.
 
-상위 두 알고리즘은 critic 없이 advantage를 계산한다. 같은 시나리오를 group size(8)만큼 반복해 episode를 모으고, 각 episode의 return을 같은 그룹 나머지 episode의 평균과 비교한다(RLOO-PPO는 시점별 reward-to-go, GRPO는 episode 전체 return). 이 두 알고리즘만 같은 시나리오와 같은 수요 노이즈로 episode를 묶어 수집하고(collection마다 서로 다른 시나리오 8개), 나머지 알고리즘은 서로 다른 시나리오 64개를 수집한다. 따라서 두 알고리즘의 우위가 critic 없는 advantage 계산 때문인지, 같은 노이즈로 묶어 수집한 데이터 때문인지는 이 실험으로 분리되지 않는다. PPO-GAE와 PPO-MC는 critic의 value 추정으로 advantage를 계산하며, `v2` 학습 마지막의 explained variance는 PPO-GAE 0.75, PPO-MC 0.68이다. Double DQN은 `hurdle_q_net`의 Q값으로 행동을 고르는 value 기반 방법이다. A2C는 PPO-GAE와 같은 GAE advantage를 쓰지만 clip 없이 업데이트하며, 학습 중 entropy가 2.19에서 0.04로 떨어졌다(3절).
+상위 두 알고리즘은 critic 없이 advantage를 계산한다. 같은 시나리오를 group size(8)만큼 반복해 episode를 모으고, 각 episode의 return을 같은 그룹 나머지 episode의 평균과 비교한다(RLOO-PPO는 시점별 reward-to-go, GRPO는 episode 전체 return). 이 두 알고리즘만 같은 시나리오와 같은 수요 노이즈로 episode를 묶어 수집하고(collection마다 서로 다른 시나리오 8개), 나머지 알고리즘은 서로 다른 시나리오 64개를 수집한다. 따라서 두 알고리즘의 우위가 critic 없는 advantage 계산 때문인지, 같은 노이즈로 묶어 수집한 데이터 때문인지는 이 실험으로 분리되지 않는다. PPO-GAE와 PPO-MC는 critic의 value 추정으로 advantage를 계산하며, `v2` 학습 마지막의 explained variance는 PPO-GAE 0.75, PPO-MC 0.68이다. Double DQN은 `hurdle_q_net`의 Q값으로 행동을 고르는 value 기반 방법이다. A2C는 PPO-GAE와 같은 GAE advantage를 쓰지만 clip 없이 업데이트하며, 학습 중 entropy가 2.19에서 0.04로 떨어졌다(3절). 이 A2C 결과는 수정 전 업데이트(같은 데이터로 gradient step 6~8번)에서 나왔다. collection당 전체 배치 1회 업데이트로 고친 A2C는 다른 환경(Intel Mac)에서 다시 실행한 `v2` 검증 비용이 699.66 ± 10.95다([A2C 재실험](results/a2c-anchor-checks-20261207/README.md#1-a2c-collection당-1회-전체-배치-업데이트)).
 
 ---
 
@@ -93,7 +93,7 @@
 
 - KL과 clip fraction (`fig2`): RLOO-PPO·GRPO·PPO-GAE·PPO-MC 모두 `v2` 학습 중 `approx_kl`이 최대 `0.031~0.038`에서 마지막 `0.0011~0.0023`으로, `clip_fraction`이 최대 `21~23%`에서 마지막 `1.2~2.2%`로 줄었다.
 - PPO-GAE critic (`fig3`): critic 출력에 수요 스케일 계수를 곱하는 구조(`values = critic(h) * (8 * mu/40 + 0.5)`)를 적용한 뒤, PPO-GAE의 마지막 `explained_variance`는 최적화 전 `0.60` vs 후 `0.75`이고 `v2` 검증 기간 비용은 `728.12` vs `659.46`(−9.4%)이다.
-- A2C (`fig2`·`fig3`): A2C는 같은 `hurdle_mlp`와 스케일 분해 critic을 쓰고 clip 없이 2-epoch 업데이트를 한다. critic의 `explained_variance`는 `0.86`으로 PPO-GAE(`0.75`)보다 높았지만, entropy는 `2.19 → 0.04`로 떨어졌고 학습 rollout의 `promo_rate`는 `58.1%`까지 올랐다. `v2` 검증 기간 비용은 `1380.11`이다.
+- A2C (`fig2`·`fig3`): A2C는 같은 `hurdle_mlp`와 스케일 분해 critic을 쓰고 clip 없이 2-epoch 업데이트를 한다. critic의 `explained_variance`는 `0.86`으로 PPO-GAE(`0.75`)보다 높았지만, entropy는 `2.19 → 0.04`로 떨어졌고 학습 rollout의 `promo_rate`는 `58.1%`까지 올랐다. `v2` 검증 기간 비용은 `1380.11`이다. 원인은 이 업데이트 방식이다. collection마다 같은 데이터로 확률비 보정 없이 gradient step을 6~8번 밟으므로, 첫 step 뒤에는 이미 바뀐 policy에 대해 편향된 방향으로 계속 움직여 policy가 결정론적으로 굳는다. 업데이트만 collection당 전체 배치 1회로 바꾸자, 같은 환경과 seed에서 `v2` 검증 비용이 `1086.81 ± 360.34`에서 `699.66 ± 10.95`로 낮아졌고 seed 평균 entropy는 `1.94` 이상으로 유지됐다. 수정 전에는 seed 2개가 "발주 0, 판촉 100%" 정책으로 굳었다([A2C 재실험](results/a2c-anchor-checks-20261207/README.md#1-a2c-collection당-1회-전체-배치-업데이트)).
 - Double DQN (`fig3`·`fig6`): `HurdleQNetwork`와 80/20 비대칭 탐색을 적용한 뒤 `v2` 판촉 비율은 최적화 전 `60.9%` vs 후 `20.1%`, `promo_cost`는 `69.1` vs `26.2`, 검증 기간 비용은 `849.92` vs `700.07`이다.
 
 ---
@@ -126,6 +126,7 @@
 - RL의 비용이 GBDT Shelf-Aware보다 seed 편차 이상으로 낮아지는 것은 고정 발주비와 보관 상한이 들어간 `S2`부터다. `S2`에서 RLOO-PPO − GBDT Shelf-Aware = −24.2 [−32.7, −15.7]이고, `v2` 비용 항목에서도 고정 발주비(GBDT Shelf-Aware 106.3 vs RLOO-PPO 92.5)와 용량 초과비(24.4 vs 7.6)의 차이가 크다.
 - 유통기한과 판촉이 더해진 `v1`·`v2`에서도 차이가 유지된다. 독립 재현의 검증 기간 RLOO-PPO − GBDT Shelf-Aware는 `v1` −26.4 [−39.0, −13.8], `v2` −37.9 [−47.4, −28.4]이며, `v2` 폐기비는 GBDT Shelf-Aware 58.9 vs RLOO-PPO 44.4다.
 - 결정론적 수요의 `v0`에서는 두 방법이 가깝다. 검증 기간 비용은 GBDT Shelf-Aware 366.36 vs GRPO 371.84이고, 독립 재현에서 GRPO − GBDT Shelf-Aware는 검증 기간 +4.8 [−0.9, +10.6], 새 매장 −1.9 [−12.9, +9.0]이다.
+- `hurdle_mlp`는 발주량 분포의 중심을 휴리스틱 발주량(기준점)에서 시작한다. 기준점을 빼고 학습해도 `v2` RLOO-PPO의 검증 비용은 같았다(같은 환경에서 기준점 없음 628.18 vs 있음 632.45, 차이 −4.3 [−12.4, +3.9]). 기준점은 학습 초반을 빠르게 할 뿐이고, 최종 성능은 학습에서 나온다([기준점 제거 비교](results/a2c-anchor-checks-20261207/README.md#2-휴리스틱-기준점anchor-제거)).
 - [발주 방식 비교](results/ordering-behavior-20261207/README.md)에서 RLOO-PPO는 GBDT Shelf-Aware보다 발주 횟수가 적고 1회 발주량이 크며(`v2` 검증 기간 에피소드당 8.0회 vs 8.9회), 발주 후 재고를 용량보다 낮게 유지해 용량 초과비가 낮다.
 - RL 알고리즘 중에서는 critic 없이 그룹 내 비교로 advantage를 만드는 RLOO-PPO와 GRPO가 모든 프리셋에서 가장 낮은 비용을 냈다(2-4절). 두 알고리즘은 같은 시나리오·노이즈로 묶어 수집한다는 점도 다르므로, 우위의 원인이 advantage 계산인지 수집 방식인지는 분리하지 않았다.
 
