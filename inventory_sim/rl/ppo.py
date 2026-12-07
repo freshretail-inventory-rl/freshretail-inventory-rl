@@ -236,28 +236,6 @@ class PPO:
         }
 
 
-def apply_cosine_schedule(
-    updater,
-    step: int,
-    total_steps: int,
-    *,
-    base_lr: float,
-    min_lr_ratio: float = 0.08,
-    base_entropy: float = 0.004,
-    final_entropy: float = 0.0006,
-) -> None:
-    """Smoothly anneal optimizer LR and policy entropy across training collection updates."""
-    if not hasattr(updater, "optimizer"):
-        return
-    prog = min(1.0, max(0.0, (step - 1) / max(1, total_steps)))
-    lr_factor = min_lr_ratio + (1.0 - min_lr_ratio) * 0.5 * (1.0 + cos(pi * prog))
-    lr_now = base_lr * lr_factor
-    for pg in updater.optimizer.param_groups:
-        pg["lr"] = lr_now
-    if hasattr(updater, "entropy_weight"):
-        updater.entropy_weight = final_entropy + (base_entropy - final_entropy) * (1.0 - prog)
-
-
 class VanillaPG:
     """Single-pass or minibatch REINFORCE / Actor-Critic policy gradient updater."""
 
