@@ -10,6 +10,10 @@
 
 Shared arguments: `scripts/run_local_campaign.py --replay-49 data/processed/inventory_replay_49.parquet --replay-70 data/processed/inventory_replay_70.parquet --presets v0 v1 v2 --algos grpo rloo_ppo ppo_gae ppo_mc dqn a2c --telemetry-stride 10 --ml-max-samples 15000 --ml-tune-cases 48 --workers 8`.
 
+`seed_ci_vs_gbdt_sa_20261204.json` holds the training-seed Welch 95% intervals of RL − GBDT Shelf-Aware for
+`optimized_rl_campaign_20261204` (the interval the README key conclusion quotes):
+`python scripts/seed_confidence_intervals.py <unzipped>/optimized_rl_campaign_20261204 --models rl_rloo_ppo rl_grpo rl_ppo_gae rl_ppo_mc --output seed_ci_vs_gbdt_sa_20261204.json`.
+
 Notes
 - The regression JSON metadata does not record `learning_rate` / `group_size`; the values above come from the command line used.
 - Current code (shared encoder and cosine schedule) does not reproduce the "before" numbers with `--arch factored_mlp`.
