@@ -1,6 +1,6 @@
 # 하이퍼파라미터 비교: `v2` RLOO-PPO (2026-12-06)
 
-최종 캠페인의 RLOO-PPO 설정(학습률 1.5e-3, group size 8)이 어떤 근거에서 적절한지, 두 값을 바꾸면 성능이 어떻게 달라지는지 확인했다. **검증 기간(57~70일)만 사용했다.** 최종 평가 기간(78~91일)은 평가하지 않았으므로, 이 결과로 설정을 골라도 최종 평가와 분리된다.
+최종 캠페인의 RLOO-PPO 설정(learning rate 1.5e-3, group size 8)을 기준으로 두 값을 바꾸면 비용이 어떻게 달라지는지 비교했다. 평가는 검증 기간(57~70일)으로만 했고, 미래 기간과 새 매장은 사용하지 않았다.
 
 ## 실행 조건
 
@@ -9,7 +9,7 @@
 | 알고리즘 · 프리셋 | RLOO-PPO (`hurdle_mlp`) · `v2` |
 | 비교한 값 | 학습률 `5e-4, 1.5e-3, 3e-3, 6e-3` × group size `2, 4, 8, 16` (16개 조합) |
 | 학습 seed | 42, 43, 44 (조합당 3개, 총 48개 작업) |
-| 고정한 값 | 최종 캠페인과 동일: hidden 128, 750 collections × 64 episodes, minibatch 256, cosine 학습률·entropy 스케줄 |
+| 고정한 값 | 최종 캠페인과 동일: hidden 128, 750 collections × 64 episodes(collection 1회는 episode 64개를 수집하고 그 데이터로 policy를 update하는 한 주기), minibatch 256, cosine 학습률·entropy 스케줄 |
 | 학습 · 평가 | train 매장 1~49일 학습, 검증 512개 시나리오(선택 seed 43) |
 | 데이터 · 환경 | [독립 재현](../reproduction-20261206/README.md)과 같은 리플레이·패키지·서버 |
 
@@ -39,10 +39,11 @@ PYTHONPATH=. python -m scripts.plot_hparam_sweep \
 
 ## 해석
 
-- **학습률이 가장 큰 영향을 준다.** 5e-4에서는 모든 group size가 658.9~679.4로, 1.5e-3 이상보다 비용이 높다. 750 collections 안에 충분히 학습하지 못한 것으로 보인다.
-- **group size 16은 일관되게 나쁘고 불안정하다.** 1.5e-3 이상의 학습률에서 16은 같은 학습률의 다른 group size보다 비용이 높고, seed 간 구간도 넓다. 한 번 수집한 64개 에피소드를 4개 그룹으로만 나누므로 그룹 수가 적은 영향으로 보인다.
-- **최저 조합은 내부에 있다.** 3e-3·group size 4(627.4)가 가장 낮고, 학습률을 6e-3으로 올리거나 group size를 2로 줄이면 다시 높아진다. 비교 범위의 가장자리에 최적값이 걸리지 않았다.
-- **캠페인 설정은 최저 조합과 구분되지 않는다.** 최저 조합 − 캠페인 설정 = −9.6, 95% Welch 구간 [−25.6, +6.3]으로 0을 포함한다. 캠페인 설정은 비용이 낮은 영역(학습률 1.5e-3~6e-3, group size 2~8)에 있으며, seed 3개로는 최저 조합보다 나쁘다고 말할 수 없다.
+- **학습률이 가장 큰 영향을 준다.** 5e-4에서는 모든 group size가 658.9~679.4로, 1.5e-3 이상의 627.4~655.3보다 비용이 높다. 원인은 5e-4가 750 collections 안에 학습을 끝내지 못한 데 있다. 학습량을 3배인 2,250 collections로 늘린 추가 실행(cosine 스케줄도 2,250 collections 기준, seed 42~44)에서 5e-4·group size 8의 비용은 750, 1,500, 2,250 collections에서 648.6, 628.5, 617.9로 계속 낮아졌고, 같은 조건의 3e-3·group size 4(612.8)에 가까워졌다.
+- group size 16은 1.5e-3 이상의 학습률에서 같은 학습률의 group size 4·8 평균보다 비용이 17.0~19.3 높다(예: 3e-3에서 648.8 vs 627.4·633.8). 한 번에 수집하는 64개 episode를 같은 시나리오 16개씩 묶으므로, update마다 서로 다른 시나리오가 64/16 = 4개뿐이다(group size 8은 8개, 4는 16개). 그래서 update 방향이 그 4개 시나리오에 따라 크게 바뀐다. 초기화한 policy에서 64개 episode 배치마다 actor gradient를 구하면 배치 간 평균 cosine 유사도가 group size 16에서 0.281·0.287(초기화 seed 42·43)로 group size 8의 0.361·0.407보다 낮다. 학습량을 2,250 collections로 늘려도 3e-3·group size 16은 637.9로 3e-3·group size 4의 612.8보다 높으므로, 학습이 느린 것만으로는 이 차이를 설명할 수 없다.
+- group size 2에서는 advantage가 비용 차이의 크기를 담지 못한다. RLOO-PPO의 advantage는 각 episode의 reward-to-go에서 같은 group 나머지 episode의 평균을 빼고 group 표준편차로 나눈 값이다([`inventory_sim/rl/advantages.py`](../../../inventory_sim/rl/advantages.py)). group size 2에서 두 episode의 reward-to-go를 x₁, x₂라 하면 이 값은 (x₁ − x₂) / (|x₁ − x₂| / 2) = ±2가 되고, 배치 정규화 후에도 0이 아닌 값의 절댓값이 모두 같다. 따라서 advantage에는 두 episode 중 어느 쪽 비용이 낮았는지를 나타내는 부호만 남는다. 초기화한 policy에서 actor gradient의 배치 간 평균 cosine 유사도는 group size 2에서 0.155로 group size 4의 0.340보다 낮고, 표준편차로 나누지 않으면 0.183으로 올라간다. 3e-3에서 group size 2 − group size 4 = +7.6, Welch 95% 구간 [+2.7, +12.5]다.
+- 최저 조합은 내부에 있다. 3e-3·group size 4(627.4)가 가장 낮고, 학습률을 6e-3으로 올리거나 group size를 2로 줄이면 다시 높아진다. 비교 범위의 가장자리에 최적값이 걸리지 않았다.
+- 캠페인 설정은 최저 조합과 구분되지 않는다. 최저 조합 − 캠페인 설정 = −9.6, Welch 95% 구간 [−25.6, +6.3]으로 0을 포함한다. 캠페인 설정은 비용이 낮은 영역(학습률 1.5e-3~6e-3, group size 2~8)에 있으며, seed 3개로는 최저 조합보다 나쁘다고 말할 수 없다.
 
 ## 한계
 
@@ -55,3 +56,4 @@ PYTHONPATH=. python -m scripts.plot_hparam_sweep \
 | 파일 | 내용 |
 |---|---|
 | `v2_rloo_ppo_lr_group.json` | 실행 설정, 조합·checkpoint별 요약(평균, 표준편차, 95% 구간), 작업별 지표 |
+| 분석 서버 `runs/analysis/sweep-why/` (저장소에 포함하지 않음) | 해석에 쓴 2,250 collections 추가 실행(`long_*.json`)과 actor gradient 비교(`grad_*.json`) |
