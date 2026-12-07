@@ -745,6 +745,9 @@ def main() -> None:
     parser.add_argument("--eval-seed", type=int, default=43)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--include-ablation", action="store_true")
+    parser.add_argument("--phases", nargs="+", choices=("validation_49", "refit_70"),
+                        default=["validation_49", "refit_70"])
+    parser.add_argument("--rl-only", action="store_true", help="skip the oracle, heuristic and GBDT jobs")
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
 
@@ -848,6 +851,10 @@ def main() -> None:
                         "checkpoints": [args.updates],
                         "collect_telemetry": False,
                     })
+
+    tasks = [t for t in tasks if t["phase"] in args.phases or t["phase"] == "ablation_49"]
+    if args.rl_only:
+        tasks = [t for t in tasks if t["kind"] == "rl"]
 
     cfg_dict = {
         "eval_cases": args.eval_cases,
