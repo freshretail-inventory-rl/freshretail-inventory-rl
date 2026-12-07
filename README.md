@@ -170,3 +170,4 @@ policy, encoder = load_policy("refit_70/v2/rloo_ppo_seed42.pt")  # 평가 모드
 | RL 알고리즘, hyperparameter, 실행 명령 | [학습과 평가](docs/training.md) |
 | 결과, 알고리즘 비교, 요인 분해, 행동 분석, 토의 | [실험 결과와 해석](docs/experiments.md) |
 | 언어 모델 Kev-4B를 발주 정책으로 호출하는 연결 점검(성능 비교 제외) | [Kev 연결](docs/kev.md) |
+| 보고서 발표 자료(HTML·PPTX·PDF)와 생성·편집 방법 | [보고서 발표 자료](docs/report/README.md) |

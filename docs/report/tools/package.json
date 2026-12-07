@@ -1,0 +1,12 @@
+{
+  "name": "freshretail-report-tools",
+  "private": true,
+  "description": "HTML deck checks and PDF export with headless Chromium",
+  "scripts": {
+    "check": "node check_slides.js ../freshretail_inventory_rl.html ../.preview",
+    "pdf": "node html_to_pdf.js ../freshretail_inventory_rl.html ../freshretail_inventory_rl_html.pdf"
+  },
+  "dependencies": {
+    "playwright": "1.57.0"
+  }
+}
