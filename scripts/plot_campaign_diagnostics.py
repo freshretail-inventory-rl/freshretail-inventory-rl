@@ -104,7 +104,8 @@ def _plot_fig1_learning_curves(val_data: dict, out_path: Path) -> None:
         ax.set_xlabel(f"Collection Updates (x {ep_per} Episodes)")
         if ax is axes[0]:
             ax.set_ylabel("Validation Mean Episode Cost (Lower = Better)")
-        ax.legend(loc="upper right", frameon=True, framealpha=0.9, fontsize=7.5)
+        # Below the axes so it cannot cover a curve (the A2C curves run through the upper right).
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False, fontsize=7.5)
 
     fig.suptitle("Step-by-Step Validation Learning Curves (5 Seeds Mean +/- SD, 512 Scenarios)", fontsize=13, fontweight="bold", y=1.03)
     fig.tight_layout()
@@ -224,7 +225,7 @@ def _plot_fig4_ablation_ladder(ab_data: dict, out_path: Path) -> None:
         ("S4_v2_promo", "S4: v2\n(+promo_flag)"),
     ]
     present = [(k, lbl) for k, lbl in rungs if k in ladder and ladder[k]]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.6))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.8, 4.6))
 
     x = np.arange(len(present))
     x_labels = [lbl for _, lbl in present]
@@ -250,6 +251,7 @@ def _plot_fig4_ablation_ladder(ab_data: dict, out_path: Path) -> None:
             meta = MODEL_META[model]
             ax1.plot(valid_x, ys, marker="o", linewidth=2.0, color=meta["color"], linestyle=meta["ls"], label=meta["label"])
 
+    ax1.set_ylim(top=1.22 * max(line.get_ydata().max() for line in ax1.get_lines()))  # room above the lines for the legend
     ax1.set_xticks(x, x_labels)
     ax1.set_title("Cost Escalation Across MDP Complexity Rungs")
     ax1.set_ylabel("Validation Mean Cost (512 Scenarios)")
@@ -275,13 +277,16 @@ def _plot_fig4_ablation_ladder(ab_data: dict, out_path: Path) -> None:
     ax2.bar(x, gap_vs_tuned, width=w, color="#EA580C", label="vs GBDT Tuned (No Promo)")
     ax2.bar(x + w, gap_vs_sa, width=w, color="#0284C7", label="vs GBDT Shelf-Aware (Tuned)")
     ax2.axhline(0.0, color="#111827", linewidth=1.0)
-    for idx, (v1, v2, v3) in enumerate(zip(gap_vs_nv, gap_vs_tuned, gap_vs_sa, strict=True)):
-        ax2.text(idx - w, v1 + (0.6 if v1 >= 0 else -1.5), f"{v1:+.1f}%", ha="center", fontsize=7.0)
-        ax2.text(idx, v2 + (0.6 if v2 >= 0 else -1.5), f"{v2:+.1f}%", ha="center", fontsize=7.0)
-        ax2.text(idx + w, v3 + (0.6 if v3 >= 0 else -1.5), f"{v3:+.1f}%", ha="center", fontsize=7.0)
+    for idx, values in enumerate(zip(gap_vs_nv, gap_vs_tuned, gap_vs_sa, strict=True)):
+        for offset, v in zip((-w, 0.0, w), values, strict=True):
+            # Vertical labels: horizontal ones are wider than a bar and run into their neighbours.
+            ax2.text(idx + offset, v + (0.6 if v >= 0 else -0.6), f"{v:+.1f}%", ha="center",
+                     va="bottom" if v >= 0 else "top", rotation=90, fontsize=7.0)
     all_bars = gap_vs_nv + gap_vs_tuned + gap_vs_sa
-    ax2.set_ylim(min(-7.5, min(all_bars) - 3.0), max(all_bars) + 4.0)
+    ax2.set_ylim(min(-9.0, min(all_bars) - 7.0), max(all_bars) + 9.0)
     ax2.set_xticks(x, x_labels)
+    for ax in (ax1, ax2):
+        ax.tick_params(axis="x", labelsize=8.5)
     ax2.set_title("Best RL Cost Reduction Over Supervised ML Baselines (%)")
     ax2.set_ylabel("RL Savings Over ML Baseline (%)")
     ax2.legend(loc="upper left", frameon=True, framealpha=0.9, fontsize=8)
