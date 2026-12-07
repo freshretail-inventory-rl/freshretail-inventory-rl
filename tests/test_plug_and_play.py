@@ -250,6 +250,16 @@ class PlugAndPlayTest(unittest.TestCase):
         self.assertTrue(callable(register_policy))
         self.assertTrue(callable(register_baseline))
 
+    def test_vanilla_policy_gradient_takes_one_full_batch_step(self):
+        cfg_v2 = EnvConfig.from_preset("v2")
+        encoder = ObservationEncoder([0, 1, 2], config=cfg_v2)
+        for algo in ("a2c", "reinforce", "rloo"):
+            _, _, updater, _ = build_experiment(
+                "hurdle_mlp", algo, observation_size=encoder.size, hidden_size=16,
+                config=cfg_v2, learning_rate=1e-3, minibatch_size=256,
+            )
+            self.assertEqual((updater.epochs, updater.minibatch_size), (1, None), algo)
+
     def test_telemetry_and_bit_reproducibility_on_stochastic_v2(self):
         scenarios = _make_scenarios(4)
         source = SimpleNamespace(

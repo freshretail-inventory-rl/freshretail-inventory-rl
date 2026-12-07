@@ -167,12 +167,14 @@ def build_experiment(
     updater_cls = UPDATER_REGISTRY[spec.updater]
     upd_kwargs: dict[str, Any] = {"learning_rate": learning_rate}
     upd_sig = inspect.signature(updater_cls).parameters
-    if minibatch_size is not None and "minibatch_size" in upd_sig:
+    if spec.updater == "reinforce":
+        # With no probability ratio the gradient is unbiased only for the policy that collected the
+        # batch, so A2C, REINFORCE and RLOO take a single full-batch step per collection.
+        upd_kwargs["minibatch_size"] = None
+    elif minibatch_size is not None and "minibatch_size" in upd_sig:
         upd_kwargs["minibatch_size"] = minibatch_size
     if entropy_weight is not None and "entropy_weight" in upd_sig:
         upd_kwargs["entropy_weight"] = entropy_weight
-    if spec.updater == "reinforce" and algo == "a2c" and arch == "hurdle_mlp" and "epochs" in upd_sig:
-        upd_kwargs["epochs"] = 2
     updater = updater_cls(policy, **upd_kwargs)
     sampler = GroupedBatchSampler(group_size=group_size) if spec.grouped else UniformBatchSampler()
     return policy, estimator, updater, sampler
