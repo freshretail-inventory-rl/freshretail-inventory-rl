@@ -286,7 +286,7 @@ def _plot_fig4_ablation_ladder(ab_data: dict, out_path: Path) -> None:
     ax2.set_ylabel("RL Savings Over ML Baseline (%)")
     ax2.legend(loc="upper left", frameon=True, framealpha=0.9, fontsize=8)
 
-    fig.suptitle("Factor Ablation Ladder: Pinpointing Where Predict-Then-Optimize Breaks", fontsize=13, fontweight="bold", y=1.02)
+    fig.suptitle("Factor Ablation Ladder: Validation Cost as Environment Factors Are Added", fontsize=13, fontweight="bold", y=1.02)
     fig.tight_layout()
     fig.savefig(out_path)
     plt.close(fig)
@@ -372,7 +372,7 @@ def _plot_fig5_cost_and_holdout(val_data: dict, final_data: dict, out_path: Path
     ax2.set_title(f"Out-of-Sample Temporal & Cross-Store Generalization ({preset})")
     ax2.legend(loc="upper left", frameon=True, framealpha=0.9)
 
-    fig.suptitle(f"Cost Decomposition & Zero-Leakage Holdout Generalization ({preset})", fontsize=13, fontweight="bold", y=1.02)
+    fig.suptitle(f"Cost Decomposition and Generalization to Future Days and New Stores ({preset})", fontsize=13, fontweight="bold", y=1.02)
     fig.tight_layout()
     fig.savefig(out_path)
     plt.close(fig)
