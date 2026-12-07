@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 import inspect
 from typing import Any
 
@@ -56,6 +57,8 @@ register_policy("res_mlp")(ResidualActorCritic)
 register_policy("factored_mlp")(FactoredActorCritic)
 register_policy("joint_mlp")(JointActorCritic)
 register_policy("hurdle_mlp")(HurdleGaussianActorCritic)
+# Ablation: the same network without the heuristic order-quantity prior (policy.py).
+register_policy("hurdle_mlp_noanchor")(partial(HurdleGaussianActorCritic, prior_anchor=False))
 register_policy("q_net")(FactoredQNetwork)
 register_policy("hurdle_q_net")(HurdleQNetwork)
 

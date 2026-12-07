@@ -415,11 +415,13 @@ class HurdleGaussianActorCritic(nn.Module):
         hidden_size: int = 128,
         num_actions: int = MAX_ORDER + 1,
         max_order: int = MAX_ORDER,
+        prior_anchor: bool = True,
     ):
         super().__init__()
         self.obs_size = observation_size
         self.num_actions = num_actions
         self.max_order = max_order
+        self.prior_anchor = prior_anchor
         self._factored = num_actions == 2 * (max_order + 1)
         n_modes = 2 if self._factored else 1
 
@@ -479,7 +481,8 @@ class HurdleGaussianActorCritic(nn.Module):
         params = self.param_head(h).view(-1, n_modes, 3)
         res = self.res_head(h).view(-1, n_modes, self.max_order)
 
-        if observations.shape[-1] >= ObservationEncoder.TAIL_DIM:
+        # The anchor is a heuristic order quantity; without it the Gaussian centre starts at a fixed 8 units.
+        if self.prior_anchor and observations.shape[-1] >= ObservationEncoder.TAIL_DIM:
             free_cap = (observations[:, -4] * 40.0).clamp(min=0.0).unsqueeze(-1)
             proj_t2 = (observations[:, -3] * 40.0).clamp(min=0.0).unsqueeze(-1)
             sellable_days = (observations[:, -2] * 3.0).clamp(min=0.0).unsqueeze(-1)

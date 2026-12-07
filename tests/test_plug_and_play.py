@@ -260,6 +260,20 @@ class PlugAndPlayTest(unittest.TestCase):
             )
             self.assertEqual((updater.epochs, updater.minibatch_size), (1, None), algo)
 
+    def test_hurdle_policy_without_prior_anchor_ignores_the_heuristic_inputs(self):
+        cfg_v2 = EnvConfig.from_preset("v2")
+        encoder = ObservationEncoder([0, 1, 2], config=cfg_v2)
+        obs = torch.zeros(2, encoder.size)
+        obs[:, -2] = 1.0  # three sellable days
+        obs[1, -1] = 0.5  # only the demand estimate differs, so only the anchor differs
+        for arch, anchors_differ in (("hurdle_mlp", True), ("hurdle_mlp_noanchor", False)):
+            policy = POLICY_REGISTRY[arch](encoder.size, hidden_size=16, num_actions=cfg_v2.num_actions)
+            with torch.no_grad():
+                for head in (policy.param_head, policy.res_head, policy.promo_head):
+                    head.weight.zero_()  # heads now ignore the hidden state
+            logits = policy.actor_logits(obs)
+            self.assertEqual(not torch.allclose(logits[0], logits[1]), anchors_differ, arch)
+
     def test_telemetry_and_bit_reproducibility_on_stochastic_v2(self):
         scenarios = _make_scenarios(4)
         source = SimpleNamespace(
