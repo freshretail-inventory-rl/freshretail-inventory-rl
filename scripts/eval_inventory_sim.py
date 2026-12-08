@@ -85,11 +85,14 @@ def main() -> None:
             max_samples=args.ml_max_samples,
             seed=args.seed,
         )
+        # Same tuning budget and min-batch grid as scripts/run_local_campaign.py.
         gbdt_tuned, gbdt_sa = GBDTShelfAwarePolicy.fit_tuned(
             train_source,
             cfg,
             max_samples=args.ml_max_samples,
+            tune_cases=256,
             seed=args.seed,
+            min_batch_grid=(1, 3, 5, 8, 12),
         )
         policies["ml_gbdt_newsvendor"] = gbdt_nv
         policies["ml_gbdt_tuned"] = gbdt_tuned

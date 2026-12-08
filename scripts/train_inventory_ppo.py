@@ -7,10 +7,8 @@ from copy import deepcopy
 from functools import partial
 import hashlib
 import json
-import os
 from pathlib import Path
 import sys
-import tempfile
 
 import numpy as np
 import torch
@@ -20,6 +18,7 @@ from inventory_sim.calibration import calibrate_env_config
 from inventory_sim.config import EnvConfig
 from inventory_sim.env import InventoryEnv
 from inventory_sim.rl.advantages import GAE
+from inventory_sim.rl.checkpoint import save_policy
 from inventory_sim.rl.dqn import DoubleDQNTrainer, greedy_q_action
 from inventory_sim.rl.policy import ActorCritic, ObservationEncoder, greedy_action
 from inventory_sim.rl.ppo import PPO
@@ -94,14 +93,6 @@ def run(
     finally:
         for env in envs:
             env.close()
-
-
-def save_checkpoint(path: Path, model, report: dict) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=path.parent) as temp:
-        torch.save({"model_state": model.state_dict(), "report": report}, temp)
-        temp.flush()
-        os.link(temp.name, path)
 
 
 def _optimizer_metadata(optimizer, learning_rate: float) -> dict:
@@ -286,7 +277,9 @@ def main() -> None:
             "metrics": metrics,
         },
     }
-    save_checkpoint(args.output, policy, report)
+    # Same format as the campaign's models, so inventory_sim.rl.checkpoint.load_policy can read it.
+    save_policy(args.output, policy, encoder, arch=args.arch, algo=args.algo,
+                hidden_size=args.hidden_size, run=report)
     print(json.dumps(report, indent=2, allow_nan=False))
 
 

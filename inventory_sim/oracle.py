@@ -461,6 +461,7 @@ def evaluate_hindsight_oracle(
     totals = np.zeros(15, dtype=np.float64)
     store_costs: dict[int, list] = defaultdict(lambda: [0.0, 0])
     case_costs: list[float] = []
+    milp_gaps: list[float] = []  # replayed cost minus MILP objective, per scenario
     day_acc = np.zeros((T, 11), dtype=np.float64)
 
     for idx, key in enumerate(keys):
@@ -470,6 +471,7 @@ def evaluate_hindsight_oracle(
         ep = solve_episode_oracle(env, key, case_seed)
         ep_cost = ep["total_cost"]
         case_costs.append(ep_cost)
+        milp_gaps.append(ep_cost - ep["milp_lower_bound"])
         totals += (
             ep_cost,
             ep["holding_cost"],
@@ -544,6 +546,8 @@ def evaluate_hindsight_oracle(
         "max_orders": int(max_orders),
         "order_rate": float(order_days / days),
         "promo_rate": float(promo_days / days),
+        "max_milp_gap": float(max(milp_gaps)),
+        "mean_milp_gap": float(np.mean(milp_gaps)),
     }
     if return_case_costs:
         out["case_costs"] = case_costs
