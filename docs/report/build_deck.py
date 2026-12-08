@@ -840,7 +840,6 @@ def algo_compare_slide(d):
                              "1.5e-3 · 1 epoch 727.12, 5e-4 · 1 epoch 704.07, 5e-4 · 2 epoch 691.04(채택). "
                              "채택 설정의 entropy 2.18 → 1.75"),
             head_body("Double DQN", "learning rate 튜닝 후에도 GBDT Shelf-Aware보다 비용이 높음: 694.22 vs 669.88, 차이 +24.3 [+10.3, +38.4]"),
-            head_body("CRN", "CRN 없이 학습한 RLOO-PPO 640.06도 PPO-GAE 654.35 · PPO-MC 654.46보다 낮음"),
         ], size=13.5),
     ], space_before=7)
 
@@ -994,8 +993,8 @@ def robustness_slide(d):
 
 
 def checks_slide(d):
-    s = d.slide("추가 검증 · 판촉 가정, 정책 구조, CRN",
-                "v2 검증 기간의 학습 seed 5개 평균. 판촉 가정, 정책 구조와 학습 표본 추출을 바꾼 결과다.")
+    s = d.slide("추가 검증 · 판촉 가정, 정책 구조",
+                "v2 검증 기간의 학습 seed 5개 평균. 판촉 가정과 정책 구조를 바꾼 결과다.")
     add_text(s, LEFT, TOP, 7.9, 0.4, ["판촉 가정 민감도"], size=15, color=GREEN)
     add_table(s, LEFT, TOP + 0.42, [2.45, 0.8, 1.6, 1.25, 1.8], [
         ["설정", "Oracle", "GBDT Shelf-Aware", "RLOO-PPO", "RLOO-PPO − GBDT Shelf-Aware"],
@@ -1005,14 +1004,11 @@ def checks_slide(d):
         ["과거 행사일 감쇠 0", "326.56", "669.35 (5.53)", "632.13 (1.55)", "−37.2 [−44.0, −30.5]"],
         ["과거 행사일 감쇠 1", "326.21", "672.22 (4.04)", "628.68 (5.37)", "−43.5 [−50.6, −36.5]"],
     ], size=11.5, align=["l", "r", "r", "r", "r"], row_h=0.32)
-    add_text(s, LEFT, TOP + 2.7, 7.9, 0.4, ["기준 재고 anchor · CRN 점검"], size=15, color=GREEN)
+    add_text(s, LEFT, TOP + 2.7, 7.9, 0.4, ["기준 재고 anchor 점검"], size=15, color=GREEN)
     add_table(s, LEFT, TOP + 3.12, [2.55, 1.35, 2.0, 2.0], [
         ["정책", "비용 (SD)", "기본 설정 대비", "GBDT Shelf-Aware 대비"],
         ["RLOO-PPO 기본 설정", "627.24 (6.45)", "–", "−42.6 [−51.1, −34.2]"],
         ["RLOO-PPO, factored_mlp", "630.98 (7.08)", "+3.7 [−6.2, +13.6]", "−38.9 [−48.0, −29.8]"],
-        ["RLOO-PPO, CRN 없이 학습", "640.06 (2.11)", "+12.8 [+4.9, +20.7]", "−29.8 [−35.8, −23.8]"],
-        ["GRPO 기본 설정", "631.32 (4.34)", "–", "−38.6 [−45.3, −31.8]"],
-        ["GRPO, CRN 없이 학습", "655.91 (7.67)", "+24.6 [+15.1, +34.1]", "−14.0 [−23.6, −4.3]"],
     ], size=11.5, align=["l", "r", "r", "r"], row_h=0.32)
     add_text(s, 8.8, TOP, 3.9, 5.3, [
         {"text": "해석", "size": 15, "color": GREEN},
@@ -1022,8 +1018,6 @@ def checks_slide(d):
                                "모든 95% 구간 상한 0 미만"),
             head_body("anchor", "발주 기준점이 없는 factored_mlp에서도 GBDT Shelf-Aware보다 비용이 낮았다. "
                                 "기본 정책과의 차이 구간은 0을 포함하며 정책 구조도 함께 바뀌었다."),
-            head_body("CRN", "그룹 내 수요 노이즈를 독립으로 바꾸면 비용 증가. 그룹 기반 방법 우위의 일부는 CRN 표본 추출에서 옴"),
-            head_body("CRN 없는 비교", "RLOO-PPO 640.06은 PPO-GAE 654.35 · PPO-MC 654.46보다 낮고, GRPO 655.91은 비슷"),
         ], size=12.5),
     ], space_before=6)
 
