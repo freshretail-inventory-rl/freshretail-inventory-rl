@@ -397,6 +397,20 @@ class InventoryEnvV1V2Tests(unittest.TestCase):
         self.assertEqual(overflow, 10)  # 25 + 20 + 15 - 50 = 10 trimmed from oldest cohort (idx=2)
         np.testing.assert_array_equal(next_c, [25, 20, 5])
 
+    def test_promo_never_creates_lost_sales_without_stockout(self):
+        # A lift draw below 1 is clipped to 1, so a promo day with stock left over has no lost sales.
+        demand = np.array([11] * 7 + [10] * 14, dtype=np.int64)
+        path = make_scenario(demand=demand, category=3, daily_sales=11.0)
+        cfg = EnvConfig.from_preset("v2", demand_noise_std=0.0, promo_lift_std=0.0, promo_lift_mean=0.90)
+        env = InventoryEnv([path], config=cfg, diagnostics=True)
+        env.reset(seed=0)
+        _, _, _, _, info = env.step(cfg.encode_action(0, promo_flag=1))
+        self.assertEqual(info["organic_demand"], 10)
+        self.assertEqual(info["realized_demand"], 10)
+        self.assertEqual(info["sold"], 10)
+        self.assertEqual(info["lost_sales"], 0)
+        self.assertAlmostEqual(info["shortage_cost"], 0.0)
+
     def test_historical_promo_attenuation_when_calendar_already_promoted(self):
         # Day 7 has activity_flag=1, Day 8 has normal calendar -> Day 7 should attenuate extra lift.
         cal = np.tile([2, 0, 1.0, 0], (21, 1)).astype(np.float32)

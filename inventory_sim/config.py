@@ -45,7 +45,9 @@ class EnvConfig:
     demand_noise_clip: tuple[float, float] = (0.35, 2.25)
     promo_lift_mean: float = 1.35
     promo_lift_std: float = 0.25
-    promo_lift_clip: tuple[float, float] = (0.90, 2.50)
+    # Lower bound 1.0: a promotion never lowers demand below the organic draw, so lost sales
+    # (organic demand minus organic units sold) stay zero whenever there is no stockout.
+    promo_lift_clip: tuple[float, float] = (1.0, 2.50)
     category_promo_lifts: tuple[tuple[int, float], ...] = ()
 
     def __post_init__(self) -> None:

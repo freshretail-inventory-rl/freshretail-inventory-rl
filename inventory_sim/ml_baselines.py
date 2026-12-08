@@ -340,6 +340,7 @@ class GBDTShelfAwarePolicy(GBDTNewsvendorPolicy):
         tune_cases: int = 64,
         seed: int = 42,
         tau_grid: tuple[float, ...] = (0.35, 0.50, 0.65, 0.80, 0.90),
+        min_batch_grid: tuple[int, ...] = (1, 3, 5),
         **kwargs: Any,
     ) -> tuple[GBDTTunedNewsvendorPolicy, "GBDTShelfAwarePolicy"]:
         """Fit and select (tau, promo_threshold, min_batch) strictly on in-split training cases."""
@@ -379,7 +380,7 @@ class GBDTShelfAwarePolicy(GBDTNewsvendorPolicy):
             for tau in tau_grid
         }
 
-        mb_grid = (1, 3, 5) if config.fixed_order_cost > 0.0 else (1,)
+        mb_grid = min_batch_grid if config.fixed_order_cost > 0.0 else (1,)
         pt_grid = (3, 5, 8) if config.promo_enabled else (0,)
         tune_keys = _sample_tune_keys(replay_source, tune_cases, seed + 991)
 

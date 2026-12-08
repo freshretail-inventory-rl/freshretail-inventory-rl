@@ -153,8 +153,13 @@ def build_experiment(
     group_size: int = 4,
     minibatch_size: int | None = None,
     entropy_weight: float | None = None,
+    epochs: int | None = None,
+    crn: bool = True,
 ):
-    """Build `(policy, estimator, updater, sampler)` from registered RL components."""
+    """Build `(policy, estimator, updater, sampler)` from registered RL components.
+
+    `epochs` overrides the updater's epoch count; `crn=False` gives grouped episodes their own noise seeds.
+    """
     policy = build_policy(arch, algo, observation_size=observation_size, hidden_size=hidden_size, config=config)
     spec = _ALGO_SPECS[algo]
     if spec.estimator is None:
@@ -171,8 +176,10 @@ def build_experiment(
         upd_kwargs["minibatch_size"] = minibatch_size
     if entropy_weight is not None and "entropy_weight" in upd_sig:
         upd_kwargs["entropy_weight"] = entropy_weight
-    if spec.updater == "reinforce" and algo == "a2c" and arch == "hurdle_mlp" and "epochs" in upd_sig:
+    if epochs is not None and "epochs" in upd_sig:
+        upd_kwargs["epochs"] = epochs
+    elif spec.updater == "reinforce" and algo == "a2c" and arch == "hurdle_mlp" and "epochs" in upd_sig:
         upd_kwargs["epochs"] = 2
     updater = updater_cls(policy, **upd_kwargs)
-    sampler = GroupedBatchSampler(group_size=group_size) if spec.grouped else UniformBatchSampler()
+    sampler = GroupedBatchSampler(group_size=group_size, crn=crn) if spec.grouped else UniformBatchSampler()
     return policy, estimator, updater, sampler
