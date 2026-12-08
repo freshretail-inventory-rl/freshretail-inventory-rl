@@ -90,6 +90,8 @@
 
 ### 2-4. 알고리즘 비교
 
+같은 묶음 수집을 적용한 PPO와 43~56일 추가 평가의 결과 및 원자료를 정리했다. [v1 추가 대조 실험](results/v1-controls-20261208/README.md)
+
 `v2` 검증 기간 비용은 RLOO-PPO 627.24, GRPO 631.32, PPO-GAE 654.35, PPO-MC 654.46, A2C 684.76, Double DQN 694.22 순이다. `v1`에서는 RLOO-PPO 663.44, GRPO 673.63, PPO-GAE 687.47, PPO-MC 692.68, Double DQN 705.72, A2C 717.29 순이고, `v0`에서는 GRPO 368.29, RLOO-PPO 371.32, PPO-GAE 377.49, PPO-MC 382.98, A2C 388.27, Double DQN 398.77 순이다. RL 6종 중 RLOO-PPO와 GRPO가 모든 프리셋의 검증 기간에서 1·2위다(`v0` 검증 기간에서는 GBDT Shelf-Aware 366.77이 GRPO 368.29보다 낮다). 학습량을 1500 collections로 늘려도 프리셋별 최고 RL과 1·2위 조합은 같고, PPO-GAE와 PPO-MC는 비용 차이가 작아(`v2` 750 collections 654.35 vs 654.46) 1500 collections의 `v1`·`v2`에서는 PPO-MC가 앞선다([학습량 비교](results/main-20261208/summary.md)).
 
 정책 경사 5종(RLOO-PPO, GRPO, PPO-GAE, PPO-MC, A2C)은 같은 `hurdle_mlp` 정책을 쓰고, advantage 계산·critic 유무·업데이트 규칙·learning rate가 다르다. 상위 두 알고리즘(RLOO-PPO, GRPO)만 같은 시나리오 ID와 같은 수요 노이즈를 group size(4)만큼 반복해 episode를 한 그룹으로 모으고(CRN), critic 없이 advantage를 계산한다. RLOO-PPO는 발주 시점별 reward-to-go − 같은 그룹 나머지 episode의 같은 시점 평균을 그룹 표준편차로 나누고, GRPO는 episode 총 reward − 같은 그룹 나머지 episode의 평균을 그룹 표준편차로 나눈다. PPO-GAE와 PPO-MC는 critic의 value 추정으로 advantage를 계산하며, `v2` 학습 마지막의 explained variance는 PPO-GAE 0.77, PPO-MC 0.74다([`telemetry_curves.json`](results/main-20261208/telemetry_curves.json)의 seed 평균). A2C는 PPO-GAE와 같은 GAE advantage를 쓰지만 clip 없이 collection당 2 epoch로 업데이트한다. Double DQN은 `hurdle_q_net`의 Q값으로 행동을 고르는 value 기반 방법이다.

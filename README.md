@@ -84,6 +84,7 @@ flowchart LR
 |---|---|
 | [최종 캠페인 결과 (2026-12-08)](docs/results/main-20261208/README.md) | 현재 결과. 판촉 lift 수정, 알고리즘별 hyperparameter 선택, 모든 표·Welch 95% 구간, 요인 분해, 학습량 1500 collections, 학습 seed 15개, 판촉 가정 민감도, anchor·CRN 제거 확인, 실행 명령 |
 | [발주 방식 분석](docs/results/main-20261208/ordering_analysis.md) | `v2` RLOO-PPO와 GBDT Shelf-Aware의 수요 구간별 발주 횟수·1회 발주량·비용 항목. 검증 기간 RLOO-PPO vs GBDT Shelf-Aware 용량 초과 비용 9.7 vs 26.2(차이 −16.5 [−26.1, −6.9]), 폐기 비용 44.9 vs 59.4(−14.5 [−24.1, −4.8]), 고정 발주 비용 94.3 vs 103.2(−8.9 [−11.7, −6.2]) |
+| [`v1` 추가 대조 실험](docs/results/v1-controls-20261208/README.md) | 같은 묶음 수집을 적용한 PPO 비교와 43~56일 추가 평가. 시행별 원자료, 실행 명령(`scripts/run_v1_controls.py`), 신뢰구간 재계산 명령 포함 |
 | [실험 결과와 해석](docs/experiments.md) | 알고리즘 비교, 요인 분해(환경 요소를 하나씩 더한 비교), 학습 텔레메트리, 일별 행동 분석, 토의 |
 
 이전 실행 기록(판촉 lift 수정과 알고리즘별 튜닝 이전): [재현 캠페인과 seed 구간](docs/results/reproduction-20261206/README.md) · [학습량 비교](docs/results/budget-1500-20261207/README.md) · [하이퍼파라미터 비교](docs/results/hparam-sweep-20261206/README.md) · [튜닝 휴리스틱](docs/results/cbs-tuning-20261206/README.md) · [발주 방식 비교](docs/results/ordering-behavior-20261207/README.md) · [캠페인 원자료](docs/results/campaigns/README.md)
