@@ -1,11 +1,11 @@
 # 보고서 발표 자료
 
-과제 명세의 보고서(PPT 형태)를 두 가지 판으로 만든다. 두 판의 내용은 같다.
+제출용 보고서는 PowerPoint 편집본과 같은 파일에서 변환한 PDF다. HTML판은 이전 발표 자료로 보관한다.
 
 | 판 | 결과물 | 생성 스크립트 | 용도 |
 |---|---|---|---|
-| HTML 슬라이드 27장 | `freshretail_inventory_rl.html`, `freshretail_inventory_rl_html.pdf` | `build_html_deck.py` | 과제 제출과 GitHub에 올리는 보고서(PDF), 발표 |
-| PowerPoint 24장 | `freshretail_inventory_rl.pptx`, `freshretail_inventory_rl.pdf` | `build_deck.py` | 같은 내용을 고칠 수 있는 편집본 |
+| PowerPoint 25장 | [`freshretail_inventory_rl.pptx`](freshretail_inventory_rl.pptx), [`freshretail_inventory_rl.pdf`](freshretail_inventory_rl.pdf) | `build_deck.py` | 제출용 편집본과 GitHub 열람용 PDF |
+| HTML 슬라이드 27장 | `freshretail_inventory_rl.html`, `freshretail_inventory_rl_html.pdf` | `build_html_deck.py` | 이전 발표 자료 |
 
 결과물은 모두 스크립트로 다시 만든다. 결과물 파일을 직접 고치면 다음 생성 때 덮어써지므로, 내용은 스크립트에서 고친다.
 
@@ -73,6 +73,12 @@ SOFFICE=/Applications/LibreOffice.app/Contents/MacOS/soffice /Applications/Libre
 
 PDF 변환은 LibreOffice에 포함된 Python(`uno` 모듈이 있는 Python)으로 실행한다. 위는 macOS 경로다. Linux에서 libreoffice.org 패키지는 `/opt/libreoffice*/program/python`, 배포판 패키지는 `python3-uno` 설치 후 `/usr/bin/python3`을 쓴다. `soffice`를 찾지 못하면 `SOFFICE` 환경 변수로 경로를 지정한다.
 
+UNO 없이도 LibreOffice에서 PPTX를 바로 PDF로 내보낼 수 있다.
+
+```bash
+soffice --headless --convert-to pdf:impress_pdf_Export --outdir docs/report docs/report/freshretail_inventory_rl.pptx
+```
+
 표지 그림을 바꿀 때는 `python docs/report/tools/draw_cover.py`를 실행한 뒤 `build_html_deck.py`부터 다시 실행한다. HTML 판은 생성할 때 SVG를 페이지 안에 넣는다.
 
 ## HTML 판 보기
@@ -135,13 +141,13 @@ def new_result():
 
 ## 작성 규칙
 
-두 판에 같은 규칙을 적용한다. 수치나 문장을 바꿀 때는 `build_html_deck.py`와 `build_deck.py`를 함께 고친다. `plot_seed_ci.py`와 `plot_learning_curves.py`는 `docs/results/main-20261208/`의 JSON을 직접 읽는다.
+제출본의 수치와 문장을 바꿀 때는 `build_deck.py`를 고친 뒤 PPTX와 PDF를 다시 생성한다. `plot_seed_ci.py`와 `plot_learning_curves.py`는 `docs/results/main-20261208/`의 JSON을 직접 읽는다.
 
 - 제목은 `주제: 핵심` 형태의 명사구로 쓴다. 제목에 부연 설명을 붙이지 않는다.
 - 비교 수치는 양쪽과 차이를 모두 적는다(`RLOO-PPO vs GBDT Shelf-Aware: 627.24 vs 669.88, 차이 −42.6 [−51.1, −34.2]`).
 - 굵은 글씨는 1위, 밑줄은 2위에만 쓰고, 한 열(또는 한 목록) 안에서 순위를 가릴 때만 쓴다. 행마다, 그래프 범주마다 표시하지 않는다. 예외로 한 지표의 2차원 격자인 hyperparameter 히트맵은 격자 전체에서 1·2위를 표시한다. 사후 최적 하한인 Hindsight Oracle은 순위에서 뺀다. 비교 대상이 둘이면 1위만 굵게 한다. 제목 외의 머리말, 표 머리행, 라벨은 굵게 하지 않는다.
 - 기술 용어는 공식 영어 표기를 그대로 쓰고(advantage, learning rate, collection), 내부 약어나 실험 ID는 쓰지 않는다.
-- 모든 수치는 [`docs/results/main-20261208/`](../results/main-20261208/README.md)의 `summary.md`, `ordering_analysis.md`와 CSV·JSON에서 가져온다. 이전 결과 폴더(판촉 lift 수정 전)의 수치는 쓰지 않는다. 새 수치를 넣을 때는 출처 문서를 먼저 갱신한다.
+- 대표 표는 [최종 캠페인](../results/main-20261208/README.md)의 `summary.md`, `ordering_analysis.md`와 CSV·JSON을 사용한다. `v1` 보조 검증은 [별도 대조 실험](../results/v1-controls-20261208/README.md)의 설정과 시행별 원자료를 따른다.
 
 ## 확인할 것
 
