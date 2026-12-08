@@ -16,7 +16,7 @@
 | `eval.parquet` | 2024-06-26~2024-07-02, 7일, 350,000행 |
 | 사용 패널 | 두 파일을 이어 붙인 97일 패널(1~97일). RL 리플레이는 50,000개 series를 모두 쓴다 |
 | 매장 분할 | 도시별 층화: train 627개 매장(series 34,654개), val 136개(7,824개), eval 135개(7,522개) |
-| 단계별 매장 | 학습·검증 기간(57~70일)·미래 기간(78~91일, 학습 매장)은 train 매장, 새 매장(78~91일, 학습에 쓰지 않은 매장)은 eval 매장을 쓴다. val 매장은 현재 실험 단계에서 쓰지 않는다 |
+| 단계별 매장 | 학습·검증 기간(57~70일)·미래 기간(78~91일, 학습 매장)은 train 매장, 새 매장(78~91일, 학습에 쓰지 않은 매장)은 eval 매장을 쓴다. val 매장은 1~70일로 재학습한 정책의 추가 최종 확인(78~91일)에만 쓰며, 학습과 설정 선택에는 쓰지 않는다 |
 | 주요 열 | `city_id`, `store_id`, `product_id`, `first_category_id`~`third_category_id`, `dt`, `sale_amount`(일 판매량, 정규화), `hours_sale`(24시간 판매량), `hours_stock_status`(24시간 품절 여부), `stock_hour6_22_cnt`(6~22시 품절 시간 수), `discount`, `holiday_flag`, `activity_flag`, 날씨(`precpt`, `avg_temperature`, `avg_humidity`, `avg_wind_level`) |
 
 이 문서에서 "품절 없는 날"은 `stock_hour6_22_cnt == 0`인 날이다.
@@ -72,7 +72,7 @@ python -m scripts.build_processed_dataset
 python -m scripts.build_inventory_replay --fit-days 49
 ```
 
-`build_processed_dataset`은 처리본을 쓰므로 기존 `data/processed/`를 보존해야 한다면 새 체크아웃에서 수행한다. `build_inventory_replay`는 기존 출력 파일이 있으면 실패한다. 70일 적합 리플레이는 미래 기간(78~91일, 학습 매장)과 새 매장(78~91일, 학습에 쓰지 않은 매장) 평가 전의 재학습에 쓰며, 검증 기간(57~70일) 결과에는 쓰지 않는다.
+`build_processed_dataset`은 처리본을 쓰므로 기존 `data/processed/`를 보존해야 한다면 새 체크아웃에서 수행한다. `build_inventory_replay`는 기존 출력 파일이 있으면 실패한다. 70일 적합 리플레이는 미래 기간(78~91일, 학습 매장)·새 매장(78~91일, 학습에 쓰지 않은 매장)·val 매장(78~91일) 평가 전의 재학습에 쓰며, 검증 기간(57~70일) 결과에는 쓰지 않는다.
 
 ```bash
 python -m scripts.build_inventory_replay --fit-days 70
@@ -91,7 +91,7 @@ python -m scripts.build_inventory_replay --fit-days 70
 | 49일 리플레이 SHA-256 | `7a320bd3b6757d4a478addea8562174f5900733a976a4ef43d3070afcb557bbd` |
 | 70일 리플레이 SHA-256 | `19652cd12a856aee685236a7840215e75329205067607a130c7ab615f45ebd02` |
 
-이 파일들을 공식 원본에서 다시 생성해 수행한 [독립 재현](results/reproduction-20261206/README.md)에서 학습 없는 정책(Hindsight Oracle(MILP), 기본 CBS, Perishable CBS, GBDT 3종)의 평균 비용은 [실험 결과](experiments.md)의 수치와 소수점 둘째 자리까지 같았다.
+이 파일들을 공식 원본에서 다시 생성해 수행한 [독립 재현](results/reproduction-20261206/README.md)(2026-12-06, 판촉 lift 수정 전)에서 학습 없는 정책(Hindsight Oracle(MILP), 기본 CBS, Perishable CBS, GBDT 3종)의 평균 비용은 같은 시기 캠페인의 수치와 소수점 둘째 자리까지 같았다. 현재 결과는 [실험 결과](experiments.md)에 있다.
 
 ## 파일 관리
 
