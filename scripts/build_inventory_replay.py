@@ -223,7 +223,7 @@ def _write_replay(output: pd.DataFrame, path: Path, fit_days: int,
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--fit-days", type=int, required=True, choices=(49, 70))
+    parser.add_argument("--fit-days", type=int, required=True, choices=(35, 49, 70))
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     output = args.output or OUT_DIR / f"inventory_replay_{args.fit_days}.parquet"

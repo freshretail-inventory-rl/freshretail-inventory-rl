@@ -20,6 +20,7 @@ from inventory_sim.ml_baselines import (
     register_baseline,
 )
 from inventory_sim.oracle import evaluate_hindsight_oracle
+from inventory_sim.rl.advantages import GAE
 from inventory_sim.rl.dqn import DoubleDQNTrainer, greedy_q_action
 from inventory_sim.rl.policy import ObservationEncoder, greedy_action
 from inventory_sim.rl.registry import (
@@ -196,6 +197,15 @@ class PlugAndPlayTest(unittest.TestCase):
         self.assertEqual(int(rollout.action_masks[0, -1].sum().item()), 2)
         for env in envs:
             env.close()
+
+        # PPO-GAE collected in scenario groups keeps its critic-based GAE estimator.
+        for grouped_collection, sampler_cls in ((False, UniformBatchSampler), (True, GroupedBatchSampler)):
+            _, estimator, _, sampler = build_experiment(
+                "hurdle_mlp", "ppo_gae", observation_size=encoder.size, hidden_size=16, config=cfg_v2,
+                learning_rate=1e-3, group_size=2, grouped_collection=grouped_collection,
+            )
+            self.assertIsInstance(sampler, sampler_cls)
+            self.assertIsInstance(estimator, GAE)
 
     def test_double_dqn_v0_and_v2_masking(self):
         scenarios = _make_scenarios(4)

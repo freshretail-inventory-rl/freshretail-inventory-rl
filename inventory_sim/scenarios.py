@@ -30,6 +30,9 @@ STAGES = {
     "final": (70, "train", 78, 78),
     "unseen": (70, "eval", 78, 78),
     "unseen_val": (70, "val", 78, 78),
+    # v1 control window (scripts/run_v1_controls.py): train on days 1-35, evaluate on days 43-56.
+    "train_35": (35, "train", 15, 22),
+    "early_43": (35, "train", 43, 43),
 }
 
 
