@@ -1,0 +1,8 @@
+{
+  "grpo": {"learning_rate": 0.003, "group_size": 4},
+  "rloo_ppo": {"learning_rate": 0.003, "group_size": 4},
+  "ppo_gae": {"learning_rate": 0.006},
+  "ppo_mc": {"learning_rate": 0.0015},
+  "dqn": {"learning_rate": 0.006},
+  "a2c": {"learning_rate": 0.0005, "epochs": 2}
+}

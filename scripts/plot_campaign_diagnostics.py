@@ -219,12 +219,14 @@ def _plot_fig4_ablation_ladder(ab_data: dict, out_path: Path) -> None:
     rungs = [
         ("S0_v0", "S0: v0\n(Base)"),
         ("S1_noise", "S1: +Noise\n(sigma=0.15)"),
+        ("S2a_fixed_cost", "S2a: S1\n+K=12"),
+        ("S2b_capacity", "S2b: S1\n+Cap=50"),
         ("S2_batch_cap", "S2: +K=12,\nCap=50"),
         ("S3_v1_perish", "S3: v1\n(+Spoil+LIFO)"),
         ("S4_v2_promo", "S4: v2\n(+promo_flag)"),
     ]
     present = [(k, lbl) for k, lbl in rungs if k in ladder and ladder[k]]
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.6))
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(11.0, 9.0))
 
     x = np.arange(len(present))
     x_labels = [lbl for _, lbl in present]
@@ -276,9 +278,9 @@ def _plot_fig4_ablation_ladder(ab_data: dict, out_path: Path) -> None:
     ax2.bar(x + w, gap_vs_sa, width=w, color="#0284C7", label="vs GBDT Shelf-Aware (Tuned)")
     ax2.axhline(0.0, color="#111827", linewidth=1.0)
     for idx, (v1, v2, v3) in enumerate(zip(gap_vs_nv, gap_vs_tuned, gap_vs_sa, strict=True)):
-        ax2.text(idx - w, v1 + (0.6 if v1 >= 0 else -1.5), f"{v1:+.1f}%", ha="center", fontsize=7.0)
-        ax2.text(idx, v2 + (0.6 if v2 >= 0 else -1.5), f"{v2:+.1f}%", ha="center", fontsize=7.0)
-        ax2.text(idx + w, v3 + (0.6 if v3 >= 0 else -1.5), f"{v3:+.1f}%", ha="center", fontsize=7.0)
+        ax2.text(idx - w, v1 + (0.6 if v1 >= 0 else -1.5), f"{v1:+.1f}%", ha="center", fontsize=8.0)
+        ax2.text(idx, v2 + (0.6 if v2 >= 0 else -3.0), f"{v2:+.1f}%", ha="center", fontsize=8.0)
+        ax2.text(idx + w, v3 + (0.6 if v3 >= 0 else -1.5), f"{v3:+.1f}%", ha="center", fontsize=8.0)
     all_bars = gap_vs_nv + gap_vs_tuned + gap_vs_sa
     ax2.set_ylim(min(-7.5, min(all_bars) - 3.0), max(all_bars) + 4.0)
     ax2.set_xticks(x, x_labels)
@@ -399,8 +401,8 @@ def _plot_fig6_daily_behavior(daily_data: dict, out_path: Path) -> None:
         days = np.array([r["day"] for r in rows])
         meta = MODEL_META[model]
         axes[0, 0].plot(days, [r["mean_order"] for r in rows], marker="o", markersize=3, linewidth=1.8, color=meta["color"], linestyle=meta["ls"], label=meta["label"])
-        axes[0, 1].plot(days, [100.0 * r["promo_rate"] for r in rows], marker="o", markersize=3, linewidth=1.8, color=meta["color"], linestyle=meta["ls"], label=meta["label"])
-        axes[1, 1].plot(days, [r["mean_spoiled"] for r in rows], marker="o", markersize=3, linewidth=1.8, color=meta["color"], linestyle=meta["ls"], label=meta["label"])
+        axes[0, 1].plot(days, [100.0 * r["promo_rate"] for r in rows], marker="o", markersize=3, linewidth=1.8, color=meta["color"], linestyle=meta["ls"])
+        axes[1, 1].plot(days, [r["mean_spoiled"] for r in rows], marker="o", markersize=3, linewidth=1.8, color=meta["color"], linestyle=meta["ls"])
 
     for day_ax in (axes[0, 0], axes[0, 1], axes[1, 1]):
         day_ax.set_xticks(range(1, 15))
@@ -408,11 +410,9 @@ def _plot_fig6_daily_behavior(daily_data: dict, out_path: Path) -> None:
 
     axes[0, 0].set_title("Mean Order Quantity by Episode Day (Zero on Days 13-14)")
     axes[0, 0].set_ylabel("Mean Units Ordered")
-    axes[0, 0].legend(loc="upper right", frameon=True, framealpha=0.9, fontsize=7.5)
 
     axes[0, 1].set_title("Daily Endogenous promo_flag Activation Rate (%)")
     axes[0, 1].set_ylabel("P(promo_flag = 1) (%)")
-    axes[0, 1].legend(loc="upper right", frameon=True, framealpha=0.9, fontsize=7.5)
 
     # Bottom-left: Conditional promo rate (Expiring > 0 vs Fresh Only Expiring == 0) across promo policies
     cond_models = [
@@ -440,10 +440,12 @@ def _plot_fig6_daily_behavior(daily_data: dict, out_path: Path) -> None:
 
     axes[1, 1].set_title("Mean Daily Spoiled Units by Episode Day")
     axes[1, 1].set_ylabel("Mean Spoiled Units / SKU-Day")
-    axes[1, 1].legend(loc="upper left", frameon=True, framealpha=0.9, fontsize=7.5)
 
-    fig.suptitle("Day-by-Day Operational Policy Behavior on v2 Validation (512 Scenarios)", fontsize=13, fontweight="bold", y=1.01)
+    fig.suptitle("Day-by-Day Operational Policy Behavior on v2 Validation (512 Scenarios)", fontsize=13, fontweight="bold", y=1.06)
     fig.tight_layout()
+    # One shared legend above the panels for the three day-profile panels, so no legend covers data.
+    fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="lower center", bbox_to_anchor=(0.5, 1.0),
+               ncol=len(show_models), frameon=False, fontsize=8.5)
     fig.savefig(out_path)
     plt.close(fig)
 

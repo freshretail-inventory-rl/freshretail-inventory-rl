@@ -43,9 +43,9 @@
 | `v0`, `v1` | `Discrete(41)` | 발주량 `0~40` |
 | `v2` | `Discrete(82)` | `promo_flag × 41 + 발주량` (`promo_flag ∈ {0, 1}`) |
 
-마지막 2일(13~14일째)에는 발주량 0만 허용한다. `v1`·`v2`는 이 제약을 `action_mask`로 전달하며, `v2`에서는 이 이틀에도 `promo_flag`를 고를 수 있다.
+마지막 2일(13~14일째)에는 발주량 0만 허용한다. `v1`·`v2`는 이 제약을 `action_mask`로 전달하며, `v2`에서는 이 이틀에도 `promo_flag`를 고를 수 있다. 따라서 RL 학습의 결정 시점은 `v0`·`v1` 12개(1~12일째), `v2` 14개다(`inventory_sim/rl/rollout.py`의 `DecisionEnv`).
 
-RL 정책의 action 분포는 hurdle 형태다. 먼저 발주 여부(발주량 0 vs 양수)를 정하고, 발주할 때는 보조 feature로 계산한 필요량 근처의 이산 Gaussian에 잔차 logit을 더한 분포에서 `1~40` 중 발주량을 고른다. `v2`에서는 `promo_flag` 분포와 `promo_flag`별 발주량 분포를 곱해 82개 action의 확률을 만든다. Double DQN도 같은 hurdle 구조의 Q-network(`HurdleQNetwork`)를 쓴다.
+RL 정책의 action 분포는 hurdle 형태다. 먼저 발주 여부(발주량 0 vs 양수)를 정하고, 발주할 때는 보조 feature로 계산한 기준 재고 필요량(`prior_anchor = min(1.15 × 판매 가능 일수 × 수요 추정치 − 이틀 뒤 예상 재고, 남은 용량 + 4)`, 0 이상) 근처의 이산 Gaussian에 잔차 logit을 더한 분포에서 `1~40` 중 발주량을 고른다. 이 anchor가 없는 `factored_mlp`도 비교 실험에 썼다([실험 결과](experiments.md#2-4-알고리즘-비교)). `v2`에서는 `promo_flag` 분포와 `promo_flag`별 발주량 분포를 곱해 82개 action의 확률을 만든다. Double DQN도 같은 hurdle 구조의 Q-network(`HurdleQNetwork`)를 쓴다.
 
 ## 비용과 reward
 
@@ -90,9 +90,10 @@ reward는 `−c_t`이고 discount factor `γ = 1`이므로 에피소드 return�
 | 최종 재학습 | 같은 627개 | 설정과 학습량을 고정한 뒤 1~70일로 처음부터 재학습. 본 에피소드 시작일 15~57일 |
 | 미래 기간(78~91일, 학습 매장) | 같은 627개 | 71~77일 워밍업, 78~91일 평가 |
 | 새 매장(78~91일, 학습에 쓰지 않은 매장) | 기존 eval 135개 | 71~77일 워밍업, 78~91일 평가. 학습 매장 결과와 별도 집계 |
+| val 매장(78~91일, 추가 최종 확인) | val 136개 | 71~77일 워밍업, 78~91일 평가. 1~70일 재학습 정책을 쓰며, 학습·설정 선택에 쓰지 않은 매장. 미래 기간과 새 매장은 이전 실행에서도 평가했으므로 val 매장이 처음 평가하는 구간이다 |
 
 - 학습 시나리오는 적격 매장–SKU를 균등 추출한 뒤 그 조합의 시작일을 균등 추출한다. 본 에피소드 전에 최소 7일의 사전 관측과 7일의 워밍업을 확보한다.
-- 학습창끼리의 중첩을 허용한다. 검증 기간·미래 기간·새 매장 평가는 표의 고정 구간을 사용한다. 92~97일은 첫 평가에 사용하지 않는다.
+- 학습창끼리의 중첩을 허용한다. 검증 기간·미래 기간·새 매장·val 매장 평가는 표의 고정 구간을 사용한다. 92~97일은 첫 평가에 사용하지 않는다.
 - 전처리 적합에는 각 단계의 학습 매장과 날짜 경계(49일 또는 70일)를 적용한다. 시나리오 초기화에는 워밍업 시작 전 기록만 쓴다.
 - 비교 정책에는 동일한 시작 상태·수요 경로·관측 범위·발주 범위·종료 조건을 적용한다.
 - 비교 정책은 Hindsight Oracle(MILP, 수요 경로 전체를 아는 사후 하한), 기본 CBS(capped base-stock. 직전 7일 중 품절 없는 날 평균 판매량의 3배를 order-up-to 수준으로 쓰고, 발주량을 남은 판매 일수에 필요한 양과 40 중 작은 값으로 제한), Perishable CBS, GBDT 3종(GBDT Naive, GBDT Tuned, GBDT Shelf-Aware), RL 6종(GRPO, RLOO-PPO, PPO-GAE, PPO-MC, Double DQN, A2C)이다. 주 지표는 에피소드당 14일 누적 비용의 평균이고, 비용 항목별 평균, 평균 기말 재고, fill rate, 발주일 비율, `promo_flag` 사용률, 매장별 평균 비용을 함께 기록한다. RL은 학습 seed별 평균 비용을 구하고, 두 정책의 비용 차이를 seed 단위 Welch 95% 구간으로 비교한다.
@@ -114,7 +115,7 @@ reward는 `−c_t`이고 discount factor `γ = 1`이므로 에피소드 return�
 
 - `promo_flag=1`이면 카테고리별 수요 증폭과 임박 재고 우선 소진(`promo_lifo_share=0.10`)이 함께 일어난다. 마지막 2일(`lead_time`)에도 발주량 `0` 제약 아래 `promo_flag ∈ {0, 1}`를 선택할 수 있다.
 - 카테고리별 평균 promo lift는 `inventory_sim.calibration.fit_category_promo_lifts`가 학습 매장·학습 기간(`split == "train"`, `day_idx < fit_days`, 품절 없는 날)의 비행사일 대비 행사일의 평균 상대 판매량 비율로 추정한다. 이 값을 전체 카테고리를 합친 비율 쪽으로 shrinkage(prior strength `50`)한 뒤 `[1.10, 2.00]`으로 자른다. 추정값이 없는 카테고리에만 `promo_lift_mean=1.40`을 쓴다.
-- 판촉일 수요 승수는 이 평균 lift에 표준편차 `0.25`의 Gaussian 노이즈를 더해 `[0.90, 2.50]`으로 자른 값이다.
-- 원본 재생 달력에서 이미 행사일(`activity_flag=1` 또는 `discount < 0.92`)인 날에 판촉하면 추가 수요의 35%만 반영한다(`historical_promo_attenuation=0.35`). 재생 수요에 이미 행사 효과가 들어 있어 중복 계상을 막기 위해서다.
+- 판촉일 수요 승수는 이 평균 lift에 표준편차 `0.25`의 Gaussian 노이즈를 더해 `[1.0, 2.50]`으로 자른 값이다(`promo_lift_clip`). 2026-12-08 이전에는 하한이 `0.90`이어서 승수가 1보다 작은 판촉일에 판촉이 줄인 organic 수요가 재고가 남아 있어도 품절비로 계산됐다. 하한을 1.0으로 바꿔 판촉이 수요를 organic 수요 아래로 낮추지 않게 했다(회귀 테스트 `test_promo_never_creates_lost_sales_without_stockout`). `v0`·`v1`은 판촉이 없어 영향이 없다.
+- 원본 재생 달력에서 이미 행사일(`activity_flag=1` 또는 `discount < 0.92`)인 날에 판촉하면 판촉 승수로 늘어난 수요(판촉 수요 − organic 수요)에 0.35를 곱해 반올림한 양만 organic 수요에 더한다(`historical_promo_attenuation=0.35`, `InventoryEnv._advance_day`). 재생 수요에 이미 행사 효과가 들어 있어 중복 계상을 막기 위해서다. 워밍업 기간과 행사일이 아닌 날에는 감쇠하지 않는다.
 - `roll_day`에서 용량 상한(`capacity=50`)을 넘으면 새로 입고된 코호트가 아닌 가장 오래된 코호트부터 정리한다(oldest-first eviction). 판촉 단위 비용(`promo_unit_cost=1.2`)은 이전 코호트 판매분(`sold_older`)에는 전액, 당일 입고분(`sold_fresh`)에는 `promo_fresh_cost_share=0.25` 비율만 부과한다.
 - 판촉한 날 품절이 나면 판매량을 판촉 효과를 뺀 수요와 추가 수요의 비율로 나눈 뒤(`organic_sold = min(sold, round(sold × organic_demand / realized_demand))`), 품절 비용은 `lost_sales = max(0, organic_demand - organic_sold)`로 계산한다.

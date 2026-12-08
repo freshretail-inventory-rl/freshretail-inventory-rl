@@ -23,15 +23,20 @@ def main() -> None:
     parser.add_argument("sweep_json", type=Path)
     parser.add_argument("--reference-cost", type=float, help="Horizontal reference, e.g. a baseline's cost")
     parser.add_argument("--reference-label", default="GBDT Shelf-Aware")
+    parser.add_argument("--algo", default="rloo_ppo", help="Algorithm to plot when the sweep holds several")
+    parser.add_argument("--selected", nargs=2, type=float, metavar=("LR", "GROUP"),
+                        help="Setting used in the campaign (default: the sweep's base setting)")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
     sweep = json.loads(args.sweep_json.read_text(encoding="utf-8"))
     updates = sweep["config"]["updates"]
-    final = [p for p in sweep["summary"] if p["collections"] == updates]
+    final = [p for p in sweep["summary"]
+             if p["collections"] == updates and p.get("algo", args.algo) == args.algo]
     learning_rates = sorted({p["learning_rate"] for p in final})
     group_sizes = sorted({p["group_size"] for p in final})
-    default = (sweep["config"]["learning_rate"], sweep["config"]["group_size"])
+    default = ((args.selected[0], int(args.selected[1])) if args.selected
+               else (sweep["config"]["learning_rate"], sweep["config"]["group_size"]))
     if len(group_sizes) > len(SERIES_STYLE):
         raise SystemExit(f"{len(group_sizes)} group sizes but only {len(SERIES_STYLE)} series styles")
 
@@ -63,13 +68,13 @@ def main() -> None:
     ax.set_xlim(learning_rates[0] / 1.4, learning_rates[-1] * 1.4)
     ax.set_xlabel("Learning rate", color=TEXT)
     ax.set_ylabel(f"Validation cost at {updates} collections (lower is better)", color=TEXT)
-    ax.set_title(f"{sweep['config']['algo'].upper().replace('_', '-')} on {sweep['config']['preset']}: mean of "
+    ax.set_title(f"{args.algo.upper().replace('_', '-')} on {sweep['config']['preset']}: mean of "
                  f"{len(sweep['config']['seeds'])} seeds, 95% t-interval", fontsize=10, color=TEXT)
     ax.grid(axis="y", color=GRID, linewidth=0.8)
     ax.spines[["top", "right"]].set_visible(False)
     ax.spines[["left", "bottom"]].set_color(MUTED)
     ax.tick_params(colors=MUTED)
-    ax.legend(frameon=False, fontsize=8, loc="upper center", ncols=len(group_sizes))
+    ax.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncols=len(group_sizes))
     fig.tight_layout()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(args.output)

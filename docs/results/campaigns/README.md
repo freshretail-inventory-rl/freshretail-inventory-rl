@@ -1,5 +1,7 @@
 # Campaign result archive (2026-12-04)
 
+> History: these runs predate the 2026-12-08 promotion-lift fix and the per-algorithm hyperparameter tuning. Current results are in [the main campaign](../main-20261208/README.md).
+
 `campaign_results_20261204.zip` holds the raw outputs of the two campaigns compared in `docs/experiments.md` §2-2
 (`.job_cache` excluded). No trained model weights are included; the scripts do not save them.
 

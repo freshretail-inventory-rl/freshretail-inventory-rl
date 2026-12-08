@@ -1,0 +1,2386 @@
+{
+  "config": {
+    "eval_cases": 512,
+    "eval_seed": 43,
+    "multipliers": [
+      1.0,
+      1.25,
+      1.5,
+      1.75,
+      2.0,
+      2.25,
+      2.5,
+      2.75,
+      3.0,
+      3.25,
+      3.5,
+      3.75,
+      4.0,
+      4.25,
+      4.5,
+      4.75,
+      5.0,
+      5.25,
+      5.5,
+      5.75,
+      6.0
+    ],
+    "tune_cases": 4096,
+    "tune_seed": 8
+  },
+  "rows": [
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "stage": "validation",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "mean_cost": 616.4375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "stage": "validation",
+      "model": "capped_base_stock_tuned",
+      "multiplier": 4.75,
+      "mean_cost": 420.642578125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "stage": "validation",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "mean_cost": 757.986328125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "stage": "validation",
+      "model": "perishable_cbs_tuned",
+      "multiplier": 4.75,
+      "mean_cost": 420.642578125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "stage": "validation",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "mean_cost": 861.693359375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "stage": "validation",
+      "model": "capped_base_stock_tuned",
+      "multiplier": 4.0,
+      "mean_cost": 769.1796875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "stage": "validation",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "mean_cost": 966.4609375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "stage": "validation",
+      "model": "perishable_cbs_tuned",
+      "multiplier": 3.75,
+      "mean_cost": 753.89453125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "stage": "validation",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "mean_cost": 861.693359375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "stage": "validation",
+      "model": "capped_base_stock_tuned",
+      "multiplier": 4.0,
+      "mean_cost": 769.1796875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "stage": "validation",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "mean_cost": 961.7894531249988
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "stage": "validation",
+      "model": "perishable_cbs_tuned",
+      "multiplier": 4.0,
+      "mean_cost": 718.5039062499993
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "stage": "final",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "mean_cost": 750.0078125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "stage": "final",
+      "model": "capped_base_stock_tuned",
+      "multiplier": 4.75,
+      "mean_cost": 474.181640625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "stage": "final",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "mean_cost": 911.83203125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "stage": "final",
+      "model": "perishable_cbs_tuned",
+      "multiplier": 4.75,
+      "mean_cost": 474.181640625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "stage": "unseen",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "mean_cost": 731.486328125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "stage": "unseen",
+      "model": "capped_base_stock_tuned",
+      "multiplier": 4.75,
+      "mean_cost": 475.93359375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "stage": "unseen",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "mean_cost": 892.365234375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "stage": "unseen",
+      "model": "perishable_cbs_tuned",
+      "multiplier": 4.75,
+      "mean_cost": 475.93359375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "stage": "final",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "mean_cost": 1006.4765625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "stage": "final",
+      "model": "capped_base_stock_tuned",
+      "multiplier": 4.0,
+      "mean_cost": 842.232421875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "stage": "final",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "mean_cost": 1119.623046875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "stage": "final",
+      "model": "perishable_cbs_tuned",
+      "multiplier": 3.75,
+      "mean_cost": 849.80859375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "stage": "unseen",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "mean_cost": 991.125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "stage": "unseen",
+      "model": "capped_base_stock_tuned",
+      "multiplier": 4.0,
+      "mean_cost": 855.197265625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "stage": "unseen",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "mean_cost": 1107.779296875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "stage": "unseen",
+      "model": "perishable_cbs_tuned",
+      "multiplier": 3.75,
+      "mean_cost": 851.603515625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "stage": "final",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "mean_cost": 1006.4765625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "stage": "final",
+      "model": "capped_base_stock_tuned",
+      "multiplier": 4.0,
+      "mean_cost": 842.232421875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "stage": "final",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "mean_cost": 1117.017773437499
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "stage": "final",
+      "model": "perishable_cbs_tuned",
+      "multiplier": 4.0,
+      "mean_cost": 802.9849609374996
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "stage": "unseen",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "mean_cost": 991.125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "stage": "unseen",
+      "model": "capped_base_stock_tuned",
+      "multiplier": 4.0,
+      "mean_cost": 855.197265625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "stage": "unseen",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "mean_cost": 1103.5296874999988
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "stage": "unseen",
+      "model": "perishable_cbs_tuned",
+      "multiplier": 4.0,
+      "mean_cost": 811.6326171874983
+    }
+  ],
+  "tune_curve": [
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 1.0,
+      "train_cost": 1154.71875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 1.25,
+      "train_cost": 1096.166015625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 1.5,
+      "train_cost": 1035.72216796875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 1.75,
+      "train_cost": 977.577392578125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 2.0,
+      "train_cost": 913.332275390625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 2.25,
+      "train_cost": 843.3037109375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 2.5,
+      "train_cost": 774.091064453125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 2.75,
+      "train_cost": 707.9013671875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "train_cost": 636.356201171875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 3.25,
+      "train_cost": 577.173828125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 3.5,
+      "train_cost": 524.467041015625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 3.75,
+      "train_cost": 487.705322265625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 4.0,
+      "train_cost": 460.906494140625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 4.25,
+      "train_cost": 442.142578125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 4.5,
+      "train_cost": 431.958251953125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 4.75,
+      "train_cost": 428.580078125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 5.0,
+      "train_cost": 429.942626953125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 5.25,
+      "train_cost": 432.493896484375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 5.5,
+      "train_cost": 438.547119140625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 5.75,
+      "train_cost": 446.304931640625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 6.0,
+      "train_cost": 455.701904296875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 1.0,
+      "train_cost": 1154.71875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 1.25,
+      "train_cost": 1096.166015625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 1.5,
+      "train_cost": 1035.72216796875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 1.75,
+      "train_cost": 977.577392578125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 2.0,
+      "train_cost": 913.332275390625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 2.25,
+      "train_cost": 843.3037109375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "train_cost": 774.091064453125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 2.75,
+      "train_cost": 707.9013671875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 3.0,
+      "train_cost": 636.356201171875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 3.25,
+      "train_cost": 577.173828125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 3.5,
+      "train_cost": 524.467041015625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 3.75,
+      "train_cost": 487.705322265625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 4.0,
+      "train_cost": 460.906494140625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 4.25,
+      "train_cost": 442.142578125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 4.5,
+      "train_cost": 431.958251953125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 4.75,
+      "train_cost": 428.580078125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 5.0,
+      "train_cost": 429.942626953125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 5.25,
+      "train_cost": 432.493896484375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 5.5,
+      "train_cost": 438.547119140625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 5.75,
+      "train_cost": 446.304931640625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 6.0,
+      "train_cost": 455.701904296875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 1.0,
+      "train_cost": 1266.873046875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 1.25,
+      "train_cost": 1223.248291015625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 1.5,
+      "train_cost": 1173.8818359375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 1.75,
+      "train_cost": 1122.9296875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 2.0,
+      "train_cost": 1070.02880859375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 2.25,
+      "train_cost": 1015.9150390625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 2.5,
+      "train_cost": 961.171875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 2.75,
+      "train_cost": 910.068115234375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "train_cost": 854.538818359375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 3.25,
+      "train_cost": 810.3134765625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 3.5,
+      "train_cost": 775.821044921875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 3.75,
+      "train_cost": 760.503662109375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 4.0,
+      "train_cost": 760.07763671875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 4.25,
+      "train_cost": 773.126708984375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 4.5,
+      "train_cost": 795.85107421875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 4.75,
+      "train_cost": 824.070068359375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 5.0,
+      "train_cost": 855.7392578125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 5.25,
+      "train_cost": 889.3271484375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 5.5,
+      "train_cost": 923.50634765625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 5.75,
+      "train_cost": 961.08642578125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 6.0,
+      "train_cost": 998.985595703125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 1.0,
+      "train_cost": 1266.873046875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 1.25,
+      "train_cost": 1219.694091796875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 1.5,
+      "train_cost": 1165.677001953125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 1.75,
+      "train_cost": 1112.62255859375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 2.0,
+      "train_cost": 1059.308349609375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 2.25,
+      "train_cost": 1002.515380859375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "train_cost": 947.505126953125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 2.75,
+      "train_cost": 896.75830078125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 3.0,
+      "train_cost": 841.30078125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 3.25,
+      "train_cost": 796.44970703125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 3.5,
+      "train_cost": 761.025146484375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 3.75,
+      "train_cost": 746.046875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 4.0,
+      "train_cost": 746.763427734375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 4.25,
+      "train_cost": 763.429931640625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 4.5,
+      "train_cost": 790.611083984375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 4.75,
+      "train_cost": 824.863037109375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 5.0,
+      "train_cost": 863.3857421875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 5.25,
+      "train_cost": 903.2587890625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 5.5,
+      "train_cost": 943.873291015625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 5.75,
+      "train_cost": 986.822021484375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 6.0,
+      "train_cost": 1028.226806640625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 1.0,
+      "train_cost": 1266.873046875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 1.25,
+      "train_cost": 1223.248291015625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 1.5,
+      "train_cost": 1173.8818359375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 1.75,
+      "train_cost": 1122.9296875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 2.0,
+      "train_cost": 1070.02880859375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 2.25,
+      "train_cost": 1015.9150390625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 2.5,
+      "train_cost": 961.171875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 2.75,
+      "train_cost": 910.068115234375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "train_cost": 854.538818359375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 3.25,
+      "train_cost": 810.3134765625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 3.5,
+      "train_cost": 775.821044921875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 3.75,
+      "train_cost": 760.503662109375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 4.0,
+      "train_cost": 760.07763671875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 4.25,
+      "train_cost": 773.126708984375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 4.5,
+      "train_cost": 795.85107421875
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 4.75,
+      "train_cost": 824.070068359375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 5.0,
+      "train_cost": 855.7392578125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 5.25,
+      "train_cost": 889.3271484375
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 5.5,
+      "train_cost": 923.50634765625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 5.75,
+      "train_cost": 961.08642578125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 6.0,
+      "train_cost": 998.985595703125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 1.0,
+      "train_cost": 1264.9146728515598
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 1.25,
+      "train_cost": 1217.94152832031
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 1.5,
+      "train_cost": 1163.7578613281235
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 1.75,
+      "train_cost": 1110.700659179686
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 2.0,
+      "train_cost": 1057.9189941406257
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 2.25,
+      "train_cost": 1000.7515136718762
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "train_cost": 945.4464111328125
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 2.75,
+      "train_cost": 893.2097900390625
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 3.0,
+      "train_cost": 835.7815429687528
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 3.25,
+      "train_cost": 785.8767089843775
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 3.5,
+      "train_cost": 745.1497558593803
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 3.75,
+      "train_cost": 723.36462402344
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 4.0,
+      "train_cost": 715.6824462890664
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 4.25,
+      "train_cost": 724.4834960937501
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 4.5,
+      "train_cost": 744.8635253906305
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 4.75,
+      "train_cost": 775.1518554687553
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 5.0,
+      "train_cost": 812.1844970703195
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 5.25,
+      "train_cost": 850.1488769531304
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 5.5,
+      "train_cost": 890.6364746093768
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 5.75,
+      "train_cost": 934.6489257812465
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 6.0,
+      "train_cost": 979.1765869140595
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 1.0,
+      "train_cost": 1174.87890625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 1.25,
+      "train_cost": 1115.223876953125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 1.5,
+      "train_cost": 1054.3017578125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 1.75,
+      "train_cost": 994.9609375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 2.0,
+      "train_cost": 928.687744140625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 2.25,
+      "train_cost": 858.107666015625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 2.5,
+      "train_cost": 787.333740234375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 2.75,
+      "train_cost": 720.869140625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "train_cost": 650.6064453125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 3.25,
+      "train_cost": 593.4921875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 3.5,
+      "train_cost": 541.78759765625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 3.75,
+      "train_cost": 503.1376953125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 4.0,
+      "train_cost": 475.79150390625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 4.25,
+      "train_cost": 457.664794921875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 4.5,
+      "train_cost": 446.958984375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 4.75,
+      "train_cost": 444.861328125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 5.0,
+      "train_cost": 446.710205078125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 5.25,
+      "train_cost": 449.326416015625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 5.5,
+      "train_cost": 455.4931640625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 5.75,
+      "train_cost": 463.544677734375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "capped_base_stock",
+      "multiplier": 6.0,
+      "train_cost": 473.731201171875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 1.0,
+      "train_cost": 1174.87890625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 1.25,
+      "train_cost": 1115.223876953125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 1.5,
+      "train_cost": 1054.3017578125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 1.75,
+      "train_cost": 994.9609375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 2.0,
+      "train_cost": 928.687744140625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 2.25,
+      "train_cost": 858.107666015625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "train_cost": 787.333740234375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 2.75,
+      "train_cost": 720.869140625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 3.0,
+      "train_cost": 650.6064453125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 3.25,
+      "train_cost": 593.4921875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 3.5,
+      "train_cost": 541.78759765625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 3.75,
+      "train_cost": 503.1376953125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 4.0,
+      "train_cost": 475.79150390625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 4.25,
+      "train_cost": 457.664794921875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 4.5,
+      "train_cost": 446.958984375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 4.75,
+      "train_cost": 444.861328125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 5.0,
+      "train_cost": 446.710205078125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 5.25,
+      "train_cost": 449.326416015625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 5.5,
+      "train_cost": 455.4931640625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 5.75,
+      "train_cost": 463.544677734375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "model": "perishable_cbs",
+      "multiplier": 6.0,
+      "train_cost": 473.731201171875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 1.0,
+      "train_cost": 1287.533203125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 1.25,
+      "train_cost": 1243.07958984375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 1.5,
+      "train_cost": 1193.675537109375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 1.75,
+      "train_cost": 1141.9638671875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 2.0,
+      "train_cost": 1089.30908203125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 2.25,
+      "train_cost": 1033.04833984375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 2.5,
+      "train_cost": 978.237548828125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 2.75,
+      "train_cost": 926.687255859375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "train_cost": 871.70947265625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 3.25,
+      "train_cost": 827.531494140625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 3.5,
+      "train_cost": 793.356201171875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 3.75,
+      "train_cost": 779.216552734375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 4.0,
+      "train_cost": 779.214111328125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 4.25,
+      "train_cost": 790.522216796875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 4.5,
+      "train_cost": 813.484619140625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 4.75,
+      "train_cost": 840.06201171875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 5.0,
+      "train_cost": 873.2587890625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 5.25,
+      "train_cost": 906.51708984375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 5.5,
+      "train_cost": 942.673828125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 5.75,
+      "train_cost": 978.799072265625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "capped_base_stock",
+      "multiplier": 6.0,
+      "train_cost": 1017.668701171875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 1.0,
+      "train_cost": 1287.533203125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 1.25,
+      "train_cost": 1238.967041015625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 1.5,
+      "train_cost": 1184.911865234375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 1.75,
+      "train_cost": 1131.29248046875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 2.0,
+      "train_cost": 1078.139404296875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 2.25,
+      "train_cost": 1021.325439453125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "train_cost": 964.60498046875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 2.75,
+      "train_cost": 914.385498046875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 3.0,
+      "train_cost": 859.562744140625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 3.25,
+      "train_cost": 813.903564453125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 3.5,
+      "train_cost": 780.07861328125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 3.75,
+      "train_cost": 765.734130859375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 4.0,
+      "train_cost": 766.916748046875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 4.25,
+      "train_cost": 781.205322265625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 4.5,
+      "train_cost": 809.001708984375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 4.75,
+      "train_cost": 842.96533203125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 5.0,
+      "train_cost": 882.70068359375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 5.25,
+      "train_cost": 923.0634765625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 5.5,
+      "train_cost": 965.47021484375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 5.75,
+      "train_cost": 1006.6748046875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "model": "perishable_cbs",
+      "multiplier": 6.0,
+      "train_cost": 1050.84619140625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 1.0,
+      "train_cost": 1287.533203125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 1.25,
+      "train_cost": 1243.07958984375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 1.5,
+      "train_cost": 1193.675537109375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 1.75,
+      "train_cost": 1141.9638671875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 2.0,
+      "train_cost": 1089.30908203125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 2.25,
+      "train_cost": 1033.04833984375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 2.5,
+      "train_cost": 978.237548828125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 2.75,
+      "train_cost": 926.687255859375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "train_cost": 871.70947265625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 3.25,
+      "train_cost": 827.531494140625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 3.5,
+      "train_cost": 793.356201171875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 3.75,
+      "train_cost": 779.216552734375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 4.0,
+      "train_cost": 779.214111328125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 4.25,
+      "train_cost": 790.522216796875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 4.5,
+      "train_cost": 813.484619140625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 4.75,
+      "train_cost": 840.06201171875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 5.0,
+      "train_cost": 873.2587890625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 5.25,
+      "train_cost": 906.51708984375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 5.5,
+      "train_cost": 942.673828125
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 5.75,
+      "train_cost": 978.799072265625
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "capped_base_stock",
+      "multiplier": 6.0,
+      "train_cost": 1017.668701171875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 1.0,
+      "train_cost": 1284.5162109374992
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 1.25,
+      "train_cost": 1236.039990234374
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 1.5,
+      "train_cost": 1182.1645019531238
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 1.75,
+      "train_cost": 1128.590185546875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 2.0,
+      "train_cost": 1075.2921630859394
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 2.25,
+      "train_cost": 1017.5826660156284
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "train_cost": 961.0953857421913
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 2.75,
+      "train_cost": 909.2107421875037
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 3.0,
+      "train_cost": 850.9204101562548
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 3.25,
+      "train_cost": 801.8838134765649
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 3.5,
+      "train_cost": 761.850903320317
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 3.75,
+      "train_cost": 741.153515625005
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 4.0,
+      "train_cost": 733.3935302734408
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 4.25,
+      "train_cost": 740.3512939453224
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 4.5,
+      "train_cost": 761.9252929687551
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 4.75,
+      "train_cost": 791.368481445322
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 5.0,
+      "train_cost": 830.9564453125004
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 5.25,
+      "train_cost": 869.115991210942
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 5.5,
+      "train_cost": 910.428076171875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 5.75,
+      "train_cost": 954.0595947265668
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "model": "perishable_cbs",
+      "multiplier": 6.0,
+      "train_cost": 1000.4147705078136
+    }
+  ],
+  "comparison": [
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "stage": "final",
+      "capped_base_stock": 750.0078125,
+      "perishable_cbs": 911.83203125,
+      "capped_base_stock_tuned": 474.181640625,
+      "perishable_cbs_tuned": 474.181640625,
+      "ml_gbdt_shelf_aware": {
+        "n": 5,
+        "mean": 437.9765625,
+        "ci_low": 428.1817354222345,
+        "ci_high": 447.7713895777655
+      },
+      "rl_rloo_ppo": {
+        "n": 5,
+        "mean": 435.865625,
+        "ci_low": 426.84159975075175,
+        "ci_high": 444.8896502492483
+      },
+      "rl_rloo_ppo_minus_capped_base_stock_tuned": {
+        "n": 5,
+        "mean": -38.316015625,
+        "ci_low": -47.340040874248274,
+        "ci_high": -29.29199037575172
+      },
+      "rl_rloo_ppo_minus_perishable_cbs_tuned": {
+        "n": 5,
+        "mean": -38.316015625,
+        "ci_low": -47.340040874248274,
+        "ci_high": -29.29199037575172
+      }
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "stage": "unseen",
+      "capped_base_stock": 731.486328125,
+      "perishable_cbs": 892.365234375,
+      "capped_base_stock_tuned": 475.93359375,
+      "perishable_cbs_tuned": 475.93359375,
+      "ml_gbdt_shelf_aware": {
+        "n": 5,
+        "mean": 428.846484375,
+        "ci_low": 420.4016389115298,
+        "ci_high": 437.2913298384702
+      },
+      "rl_rloo_ppo": {
+        "n": 5,
+        "mean": 433.16015625,
+        "ci_low": 426.35975311394645,
+        "ci_high": 439.96055938605355
+      },
+      "rl_rloo_ppo_minus_capped_base_stock_tuned": {
+        "n": 5,
+        "mean": -42.7734375,
+        "ci_low": -49.573840636053525,
+        "ci_high": -35.973034363946475
+      },
+      "rl_rloo_ppo_minus_perishable_cbs_tuned": {
+        "n": 5,
+        "mean": -42.7734375,
+        "ci_low": -49.573840636053525,
+        "ci_high": -35.973034363946475
+      }
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "stage": "final",
+      "capped_base_stock": 1006.4765625,
+      "perishable_cbs": 1119.623046875,
+      "capped_base_stock_tuned": 842.232421875,
+      "perishable_cbs_tuned": 849.80859375,
+      "ml_gbdt_shelf_aware": {
+        "n": 5,
+        "mean": 757.534375,
+        "ci_low": 745.7172142314304,
+        "ci_high": 769.3515357685695
+      },
+      "rl_rloo_ppo": {
+        "n": 5,
+        "mean": 735.298828125,
+        "ci_low": 727.9314877761456,
+        "ci_high": 742.6661684738544
+      },
+      "rl_rloo_ppo_minus_capped_base_stock_tuned": {
+        "n": 5,
+        "mean": -106.93359375,
+        "ci_low": -114.30093409885448,
+        "ci_high": -99.56625340114552
+      },
+      "rl_rloo_ppo_minus_perishable_cbs_tuned": {
+        "n": 5,
+        "mean": -114.509765625,
+        "ci_low": -121.87710597385448,
+        "ci_high": -107.14242527614552
+      }
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "stage": "unseen",
+      "capped_base_stock": 991.125,
+      "perishable_cbs": 1107.779296875,
+      "capped_base_stock_tuned": 855.197265625,
+      "perishable_cbs_tuned": 851.603515625,
+      "ml_gbdt_shelf_aware": {
+        "n": 5,
+        "mean": 766.7734375,
+        "ci_low": 755.3912362393152,
+        "ci_high": 778.1556387606848
+      },
+      "rl_rloo_ppo": {
+        "n": 5,
+        "mean": 740.573046875,
+        "ci_low": 736.1643135004641,
+        "ci_high": 744.981780249536
+      },
+      "rl_rloo_ppo_minus_capped_base_stock_tuned": {
+        "n": 5,
+        "mean": -114.62421875,
+        "ci_low": -119.03295212453595,
+        "ci_high": -110.21548537546404
+      },
+      "rl_rloo_ppo_minus_perishable_cbs_tuned": {
+        "n": 5,
+        "mean": -111.03046875,
+        "ci_low": -115.43920212453595,
+        "ci_high": -106.62173537546404
+      }
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "stage": "final",
+      "capped_base_stock": 1006.4765625,
+      "perishable_cbs": 1117.017773437499,
+      "capped_base_stock_tuned": 842.232421875,
+      "perishable_cbs_tuned": 802.9849609374996,
+      "ml_gbdt_shelf_aware": {
+        "n": 5,
+        "mean": 732.7660937499998,
+        "ci_low": 725.1688985760378,
+        "ci_high": 740.3632889239617
+      },
+      "rl_rloo_ppo": {
+        "n": 5,
+        "mean": 699.0390624999995,
+        "ci_low": 694.423359822462,
+        "ci_high": 703.6547651775371
+      },
+      "rl_rloo_ppo_minus_capped_base_stock_tuned": {
+        "n": 5,
+        "mean": -143.1933593750005,
+        "ci_low": -147.80906205253805,
+        "ci_high": -138.57765669746297
+      },
+      "rl_rloo_ppo_minus_perishable_cbs_tuned": {
+        "n": 5,
+        "mean": -103.94589843750013,
+        "ci_low": -108.56160111503767,
+        "ci_high": -99.33019575996259
+      }
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "stage": "unseen",
+      "capped_base_stock": 991.125,
+      "perishable_cbs": 1103.5296874999988,
+      "capped_base_stock_tuned": 855.197265625,
+      "perishable_cbs_tuned": 811.6326171874983,
+      "ml_gbdt_shelf_aware": {
+        "n": 5,
+        "mean": 744.7441406250001,
+        "ci_low": 736.5550239542032,
+        "ci_high": 752.9332572957968
+      },
+      "rl_rloo_ppo": {
+        "n": 5,
+        "mean": 701.0319140624995,
+        "ci_low": 695.5643309359214,
+        "ci_high": 706.4994971890776
+      },
+      "rl_rloo_ppo_minus_capped_base_stock_tuned": {
+        "n": 5,
+        "mean": -154.16535156250058,
+        "ci_low": -159.63293468907864,
+        "ci_high": -148.6977684359225
+      },
+      "rl_rloo_ppo_minus_perishable_cbs_tuned": {
+        "n": 5,
+        "mean": -110.6007031249989,
+        "ci_low": -116.06828625157696,
+        "ci_high": -105.13311999842084
+      }
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v0",
+      "stage": "validation",
+      "capped_base_stock": 616.4375,
+      "perishable_cbs": 757.986328125,
+      "capped_base_stock_tuned": 420.642578125,
+      "perishable_cbs_tuned": 420.642578125,
+      "ml_gbdt_shelf_aware": {
+        "n": 5,
+        "mean": 366.76953125,
+        "ci_low": 361.43321245374614,
+        "ci_high": 372.10585004625386
+      },
+      "rl_rloo_ppo": {
+        "n": 5,
+        "mean": 371.3234375,
+        "ci_low": 366.0818041193874,
+        "ci_high": 376.5650708806126
+      },
+      "rl_rloo_ppo_minus_capped_base_stock_tuned": {
+        "n": 5,
+        "mean": -49.319140625,
+        "ci_low": -54.560774005612615,
+        "ci_high": -44.07750724438739
+      },
+      "rl_rloo_ppo_minus_perishable_cbs_tuned": {
+        "n": 5,
+        "mean": -49.319140625,
+        "ci_low": -54.560774005612615,
+        "ci_high": -44.07750724438739
+      }
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v1",
+      "stage": "validation",
+      "capped_base_stock": 861.693359375,
+      "perishable_cbs": 966.4609375,
+      "capped_base_stock_tuned": 769.1796875,
+      "perishable_cbs_tuned": 753.89453125,
+      "ml_gbdt_shelf_aware": {
+        "n": 5,
+        "mean": 694.783984375,
+        "ci_low": 686.5637926207819,
+        "ci_high": 703.0041761292182
+      },
+      "rl_rloo_ppo": {
+        "n": 5,
+        "mean": 663.437890625,
+        "ci_low": 649.6295771437393,
+        "ci_high": 677.2462041062607
+      },
+      "rl_rloo_ppo_minus_capped_base_stock_tuned": {
+        "n": 5,
+        "mean": -105.741796875,
+        "ci_low": -119.55011035626069,
+        "ci_high": -91.93348339373932
+      },
+      "rl_rloo_ppo_minus_perishable_cbs_tuned": {
+        "n": 5,
+        "mean": -90.456640625,
+        "ci_low": -104.26495410626069,
+        "ci_high": -76.64832714373932
+      }
+    },
+    {
+      "phase": "validation_49",
+      "preset": "v2",
+      "stage": "validation",
+      "capped_base_stock": 861.693359375,
+      "perishable_cbs": 961.7894531249988,
+      "capped_base_stock_tuned": 769.1796875,
+      "perishable_cbs_tuned": 718.5039062499993,
+      "ml_gbdt_shelf_aware": {
+        "n": 5,
+        "mean": 669.8768749999998,
+        "ci_low": 663.8052562629603,
+        "ci_high": 675.9484937370391
+      },
+      "rl_rloo_ppo": {
+        "n": 5,
+        "mean": 627.2391796874999,
+        "ci_low": 619.2244761683467,
+        "ci_high": 635.2538832066532
+      },
+      "rl_rloo_ppo_minus_capped_base_stock_tuned": {
+        "n": 5,
+        "mean": -141.94050781250007,
+        "ci_low": -149.9552113316533,
+        "ci_high": -133.92580429334686
+      },
+      "rl_rloo_ppo_minus_perishable_cbs_tuned": {
+        "n": 5,
+        "mean": -91.26472656249939,
+        "ci_low": -99.2794300816526,
+        "ci_high": -83.25002304334618
+      }
+    }
+  ]
+}

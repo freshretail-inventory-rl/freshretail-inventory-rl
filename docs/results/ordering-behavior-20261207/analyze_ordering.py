@@ -28,7 +28,7 @@ from scripts.seed_confidence_intervals import welch_interval
 
 SEEDS = (42, 43, 44, 45, 46)
 EVAL = {"eval_cases": 512, "eval_seed": 43}  # run_local_campaign defaults
-GBDT_FIT = {"max_samples": 15000, "tune_cases": 48}  # run_local_campaign defaults
+GBDT_FIT = {"max_samples": 15000, "tune_cases": 256, "min_batch_grid": (1, 3, 5, 8, 12)}  # run_local_campaign defaults
 # period label -> (phase, replay file, fit days, GBDT training stage, evaluation stage)
 PERIODS = {
     "validation": ("validation_49", "inventory_replay_49.parquet", 49, "train", "validation"),
@@ -107,7 +107,7 @@ def print_tables(cases: pd.DataFrame) -> None:
     by_bin = per_seed(cases, ["bin"])
     means = by_bin.groupby(["period", "bin", "policy"], observed=True).mean()
     print("## Ordering by base-demand bin (seed mean; RL / GBDT Shelf-Aware)")
-    for period in PERIODS:
+    for period in cases.period.unique():
         print(f"\n### {period}\n| bin | n | orders/episode | units/order | position | overflow units "
               "| lost units | cost | RL - GBDT cost |")
         for b in BIN_LABELS:
@@ -119,7 +119,7 @@ def print_tables(cases: pd.DataFrame) -> None:
 
     overall = per_seed(cases, [])
     print("\n## Cost components per episode (seed mean, RL - GBDT Welch 95%)")
-    for period in PERIODS:
+    for period in cases.period.unique():
         print(f"\n### {period}\n| component | RL | GBDT | RL - GBDT |")
         for c in ["total_cost", *COSTS, "orders", "lost", "overflow"]:
             rl = overall.xs(("rl", period), level=("policy", "period"))[c].mean()
@@ -131,7 +131,7 @@ def print_tables(cases: pd.DataFrame) -> None:
     high = (contrib.index.get_level_values("bin") == ">30")
     parts = {">30": contrib[high], "<=30": contrib[~high]}
     print("\n## Contribution to the all-scenario RL - GBDT mean cost (Welch 95%)")
-    for period in PERIODS:
+    for period in cases.period.unique():
         share = (cases[cases.period == period].base_demand > 30).mean()
         cells = [f"{name}: {diff(part.groupby(['period', 'policy', 'seed']).sum().to_frame('cost'), period, 'cost')}"
                  for name, part in parts.items()]
@@ -143,9 +143,11 @@ def main() -> None:
     parser.add_argument("--models", type=Path, default=Path("runs/final_models_750/models"))
     parser.add_argument("--replay-dir", type=Path, default=Path("data/processed"))
     parser.add_argument("--workers", type=int, default=10)
+    # The GitHub Release holds only refit_70 models, which cover the future period.
+    parser.add_argument("--periods", nargs="+", choices=list(PERIODS), default=list(PERIODS))
     args = parser.parse_args()
 
-    jobs = [(period, seed) for period in PERIODS for seed in SEEDS]
+    jobs = [(period, seed) for period in args.periods for seed in SEEDS]
     with ProcessPoolExecutor(args.workers, initializer=_init_worker, initargs=(EVAL,)) as pool:
         frames = pool.map(evaluate_seed, *zip(*jobs), [args.models] * len(jobs), [args.replay_dir] * len(jobs))
         print_tables(pd.concat(list(frames), ignore_index=True))

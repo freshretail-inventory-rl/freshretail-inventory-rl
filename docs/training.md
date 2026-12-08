@@ -1,6 +1,6 @@
 # 재고 RL 학습과 평가
 
-이 문서는 이 저장소에서 제공하는 전체 학습·평가 파이프라인(휴리스틱 · GBDT 3종(Naive, Tuned, Shelf-Aware) · Hindsight Oracle(MILP) · 6종 RL 알고리즘)을 설명한다. 원격 초기 `v0` 스윕 기록과 최신 회귀 결과는 [실험 결과](experiments.md)에, 리플레이 준비·해시는 [데이터 안내](data.md)에 정리했다.
+이 문서는 이 저장소에서 제공하는 전체 학습·평가 파이프라인(휴리스틱 · GBDT 3종(Naive, Tuned, Shelf-Aware) · Hindsight Oracle(MILP) · 6종 RL 알고리즘)을 설명한다. 주 캠페인(2026-12-08) 결과는 [실험 결과](experiments.md)에, 리플레이 준비·해시는 [데이터 안내](data.md)에 정리했다.
 
 ## 초기 `v0` 확인: PPO-GAE 실행
 
@@ -85,7 +85,7 @@ python -m scripts.sync_ppo_wandb runs/ppo-gpu-sweep
 결과에는 반드시 "기본 CBS 대비"라고 표기한다.
 
 공식 기준선은 기본 CBS(×3)다. CBS·Perishable CBS의 배수를 학습 구간 사례로만 고르고 두 정책 중
-비용이 낮은 쪽을 택한 튜닝 휴리스틱은 결과표에 추가 비교 열로 보고한다([튜닝 상세](results/cbs-tuning-20261206/README.md)).
+비용이 낮은 쪽을 택한 튜닝 휴리스틱은 결과표에 추가 비교 열로 보고한다([튜닝 결과](results/main-20261208/cbs_tuned.json)).
 기존 실험 결과나 탐색 기록을 삭제하거나 덮어쓰지는 않는다.
 
 ## 알고리즘을 바꾸는 위치
@@ -99,43 +99,46 @@ python -m scripts.sync_ppo_wandb runs/ppo-gpu-sweep
 
 롤아웃 텐서의 첫 두 축은 에피소드와 발주 순서다. PPO-MC를 추가할 때는 타깃 계산을 바꾼다. Trajectory-GRPO를 붙일 때는 같은 시나리오 ID를 그룹마다 반복해 수집한 뒤, 각 그룹의 궤적 점수로 advantage를 계산한다. 같은 ID를 두 그룹에서 다시 뽑을 수 있으므로 그룹 경계는 수집 계획에서 보존한다. 별도 참조 정책에 대한 KL 항을 쓰는 변형은 업데이트 모듈에서 구현한다.
 
-`DecisionEnv`는 12일째의 발주를 실행한 뒤 13~14일을 발주 없이 진행하고 세 날의 보상을 합쳐 반환한다. 할인율 1에서 원래 14일의 총보상이 보존된다. 일별 비용을 진단할 때는 원래 환경을 쓴다. GAE는 12개의 발주 시점을 기준으로 계산하고, 종료 뒤 가치는 0으로 둔다. 학습에 사용하는 보상은 모든 시나리오에서 동일하게 100으로 나눈다. [PPO 논문](https://arxiv.org/abs/1707.06347) · [CleanRL PPO 구현](https://github.com/vwxyzjn/cleanrl/blob/master/cleanrl/ppo.py)
+`DecisionEnv`는 허용 action이 하나뿐인 날(`v0`·`v1`의 13~14일처럼 발주량 0만 허용되고 다른 선택이 없는 날)을 정책 호출 없이 진행하고 그 보상을 직전 결정의 보상에 더한다. `v0`·`v1`에서는 12일째의 발주를 실행한 뒤 13~14일을 발주 없이 진행하고 세 날의 보상을 합쳐 반환하므로 결정 시점이 12개다. `v2`에서는 13~14일에도 `promo_flag`를 고르므로 결정 시점이 14개다. 할인율 1에서 원래 14일의 총보상이 보존된다. 일별 비용을 진단할 때는 원래 환경을 쓴다. GAE는 이 결정 시점을 기준으로 계산하고, 종료 뒤 가치는 0으로 둔다. 환경의 reward는 `−c_t`(원래 비용 단위)이고, 학습에 사용하는 보상은 모든 시나리오에서 동일하게 100으로 나눈다. [PPO 논문](https://arxiv.org/abs/1707.06347) · [CleanRL PPO 구현](https://github.com/vwxyzjn/cleanrl/blob/master/cleanrl/ppo.py)
 
 
 ## 플러그앤플레이 레지스트리와 `v0–v2` 전체 파이프라인
 
-- **베이스라인 / Supervised ML / Oracle** (`inventory_sim/ml_baselines.py`, `inventory_sim/oracle.py`): `BASELINE_REGISTRY` (`@register_baseline`), `GBDTNewsvendorPolicy` (나이브 `tau=0.90`), `GBDTTunedNewsvendorPolicy` (학습 구간 튜닝), `GBDTShelfAwarePolicy.fit_tuned` (내부 전이식 미사용 블랙박스 튜닝), `evaluate_hindsight_oracle` (`scipy.optimize.milp` 기반 사후 하한)
+- **베이스라인 / Supervised ML / Oracle** (`inventory_sim/ml_baselines.py`, `inventory_sim/oracle.py`): `BASELINE_REGISTRY` (`@register_baseline`), `GBDTNewsvendorPolicy` (나이브 `tau=0.90`), `GBDTTunedNewsvendorPolicy` (학습 구간 튜닝), `GBDTShelfAwarePolicy.fit_tuned` (내부 전이식 미사용 블랙박스 튜닝. 캠페인에서는 학습 구간 시나리오 256개, 최소 발주량 후보 {1, 3, 5, 8, 12}), `evaluate_hindsight_oracle` (`scipy.optimize.milp` 기반 사후 하한)
 - **RL 구성요소** (`inventory_sim/rl/registry.py`): `POLICY_REGISTRY` (`mlp`, `res_mlp`, `factored_mlp`, `joint_mlp`, `hurdle_mlp`, `q_net`, `hurdle_q_net`), `ESTIMATOR_REGISTRY` (`gae`, `mc`, `grpo`, `rloo`), `UPDATER_REGISTRY` (`ppo`, `reinforce`, `dqn`), `build_experiment(...)`
 - **지원 알고리즘** (`--algo`): `rloo_ppo`, `grpo`, `ppo_mc`, `ppo_gae`, `dqn` (Double DQN), `a2c` (Huber Critic 미니배치), `rloo`, `reinforce`
 - **최적화 아키텍처 (`--arch hurdle_mlp`)**: `(s, S)` 발주 여부 게이트 + 스케일 앵커 이산화 가우시안·잔차 정책(`HurdleGaussianActorCritic`), 오목 이차 Q-네트워크(`HurdleQNetwork`), `apply_cosine_schedule` 감쇠 지원
 - **단계별 텔레메트리**: `PPO.update`, `VanillaPG.update`, `DoubleDQNTrainer.train`은 매 업데이트마다 `entropy`, `approx_kl`, `clip_fraction`, `grad_norm`, `actor_grad_norm`, `critic_grad_norm`, `critic_loss`, `explained_variance`, `rollout_promo_rate`, `epsilon`, `mean_q_value`를 반환한다.
 
 ```sh
-# 1) 최적화 RL 조합 학습 (hurdle_mlp + RLOO-PPO + group_size 8)
+# 1) RL 조합 학습 (hurdle_mlp + RLOO-PPO, 캠페인에서 고른 learning rate 3e-3 · group size 4)
 OMP_NUM_THREADS=1 PYTHONPATH=. .venv/bin/python -m scripts.train_inventory_ppo \
   data/processed/inventory_replay_49.parquet \
-  --preset v2 --algo rloo_ppo --arch hurdle_mlp --hidden-size 128 --group-size 8 \
+  --preset v2 --algo rloo_ppo --arch hurdle_mlp --hidden-size 128 --group-size 4 \
   --calibrate-promo-lifts --updates 250 --episodes-per-update 64 \
-  --learning-rate 1.5e-3 --output runs/v2-rloo-hurdle.pt
+  --learning-rate 3e-3 --output runs/v2-rloo-hurdle.pt
 
 # 2) 휴리스틱 + GBDT 3종(Naive, Tuned, Shelf-Aware) + Hindsight Oracle(MILP) 평가
 OMP_NUM_THREADS=1 PYTHONPATH=. .venv/bin/python -m scripts.eval_inventory_sim \
   data/processed/inventory_replay_49.parquet --stage validation --preset v2 --calibrate-promo-lifts --include-ml --limit 512
 
-# 3) 멀티코어 전체 최적화 캠페인 (.job_cache 재시작 복원 + 요인 분해 + 텔레메트리 그래프)
-#    요인 분해 S0~S4: v0에서 v2까지 환경 요소를 하나씩 더한 단계
+# 3) 멀티코어 전체 캠페인 (.job_cache 재시작 복원 + 요인 분해 + 텔레메트리 그래프)
+#    요인 분해: v0에서 v2까지 환경 요소를 더한 7단계 (고정 발주비만 / 용량만 단계 포함)
 #    --updates(정책 업데이트 횟수) 기본값은 1000이므로 결과표를 재현하려면 750을 지정한다
-PYTHONPATH=. .venv/bin/python scripts/run_local_campaign.py \
+#    --algo-settings: 알고리즘별 learning rate · group size · A2C epoch (아래 선택 절차로 고른 값)
+OMP_NUM_THREADS=1 PYTHONPATH=. .venv/bin/python -m scripts.run_local_campaign \
   --replay-49 data/processed/inventory_replay_49.parquet \
   --replay-70 data/processed/inventory_replay_70.parquet \
-  --updates 750 --include-ablation --output-dir runs/optimized_rl_campaign_20261204
-PYTHONPATH=. .venv/bin/python scripts/plot_campaign_diagnostics.py \
-  --campaign-dir runs/optimized_rl_campaign_20261204 --docs-assets-dir docs/assets
+  --updates 750 --include-ablation \
+  --algo-settings docs/results/main-20261208/algo_settings.json \
+  --workers 64 --output-dir runs/v3/campaign_750
+OMP_NUM_THREADS=1 PYTHONPATH=. .venv/bin/python -m scripts.plot_campaign_diagnostics \
+  --campaign-dir runs/v3/campaign_750 --docs-assets-dir docs/assets
 ```
 
 ## 6종 RL 알고리즘 비교
 
-최종 캠페인(`scripts/run_local_campaign.py`, `--arch hurdle_mlp`)에서 `build_experiment`가 조립하는 구성이다. 할인율은 모두 1이고, reward는 모두 100으로 나눠 쓴다. collection은 현재 policy로 episode 64개를 모은 뒤 policy를 한 번 업데이트하는 단위다.
+주 캠페인(`scripts/run_local_campaign.py`, `--arch hurdle_mlp`)에서 `build_experiment`가 조립하는 구성이다. 할인율은 모두 1이고, reward는 모두 100으로 나눠 쓴다. collection은 현재 policy로 episode 64개를 모은 뒤 policy를 한 번 업데이트하는 단위다.
 
 | 알고리즘 (`--algo`) | advantage·타깃 추정 | critic | 업데이트 규칙 | collection당 epoch | 코드 위치 |
 |---|---|---|---|---:|---|
@@ -146,20 +149,20 @@ PYTHONPATH=. .venv/bin/python scripts/plot_campaign_diagnostics.py \
 | A2C (`a2c`) | GAE(λ = 0.95) | 있음 | clip 없는 policy gradient | 2 | [`GAE`](../inventory_sim/rl/advantages.py) + [`VanillaPG`](../inventory_sim/rl/ppo.py) |
 | Double DQN (`dqn`) | online 네트워크가 고른 다음 action을 target 네트워크로 평가한 TD 타깃 | 없음(Q-network) | Double DQN, Huber TD loss | - (gradient step 8회) | [`DoubleDQNTrainer`](../inventory_sim/rl/dqn.py), `hurdle_q_net` |
 
-GRPO와 RLOO-PPO는 모두 같은 시나리오 ID와 같은 episode seed를 8번 반복해 모은 episode를 한 그룹으로 보고, 그룹 안의 비교로 critic을 대신한다. GRPO는 episode마다 총 reward 하나를 점수로 쓰므로, 한 episode의 12개 발주 시점이 모두 같은 advantage를 받는다. RLOO-PPO는 발주 시점마다 그 시점 이후의 reward-to-go를 그룹의 다른 episode와 비교하므로, 같은 episode 안에서도 시점별 advantage가 다르다.
+GRPO와 RLOO-PPO는 모두 같은 시나리오 ID와 같은 수요 노이즈 seed를 group size(4)만큼 반복해 모은 episode를 한 그룹으로 보고(common random numbers, CRN), 그룹 안의 비교로 critic을 대신한다. 나머지 알고리즘은 서로 독립인 episode를 모은다. GRPO는 episode마다 총 reward 하나를 점수로 쓰므로, 한 episode의 결정 시점(`v0`·`v1` 12개, `v2` 14개)이 모두 같은 advantage를 받는다. RLOO-PPO는 발주 시점마다 그 시점 이후의 reward-to-go를 그룹의 다른 episode와 비교하므로, 같은 episode 안에서도 시점별 advantage가 다르다.
 
-## 최종 캠페인 하이퍼파라미터
+## 주 캠페인 하이퍼파라미터
 
-아래 값은 `scripts/run_local_campaign.py`의 인자 기본값과 [`ppo.py`](../inventory_sim/rl/ppo.py)·[`dqn.py`](../inventory_sim/rl/dqn.py)·[`advantages.py`](../inventory_sim/rl/advantages.py)의 기본값이며, 결과표의 캠페인은 `--updates 750`으로 실행했다. 해당 알고리즘에서 쓰지 않는 값은 "-"로 표시한다.
+learning rate, group size, A2C epoch는 [`algo_settings.json`](results/main-20261208/algo_settings.json)의 알고리즘별 값이고(아래 선택 절차), 나머지는 `scripts/run_local_campaign.py`의 인자 기본값과 [`ppo.py`](../inventory_sim/rl/ppo.py)·[`dqn.py`](../inventory_sim/rl/dqn.py)·[`advantages.py`](../inventory_sim/rl/advantages.py)의 기본값이다. 결과표의 캠페인은 `--updates 750`으로 실행했다. 해당 알고리즘에서 쓰지 않는 값은 "-"로 표시한다.
 
 | 항목 | GRPO | RLOO-PPO | PPO-GAE | PPO-MC | A2C | Double DQN |
 |---|---|---|---|---|---|---|
 | 네트워크 | `hurdle_mlp` | `hurdle_mlp` | `hurdle_mlp` | `hurdle_mlp` | `hurdle_mlp` | `hurdle_q_net` |
 | hidden size | 128 | 128 | 128 | 128 | 128 | 128 |
 | 학습량 | 750 collections × 64 episodes | 750 × 64 | 750 × 64 | 750 × 64 | 750 × 64 | 750 × 64 |
-| group size | 8 | 8 | - | - | - | - |
-| learning rate (Adam, eps 1e-5) | 1.5e-3 | 1.5e-3 | 1.5e-3 | 1.5e-3 | 1.5e-3 | 1.5e-3 |
-| learning rate 스케줄 | cosine, 기본값의 8%까지 | 같음 | 같음 | 같음 | 같음 | cosine, 기본값의 10%까지 |
+| group size | 4 | 4 | - | - | - | - |
+| learning rate (Adam, eps 1e-5) | 3e-3 | 3e-3 | 6e-3 | 1.5e-3 | 5e-4 | 6e-3 |
+| learning rate 스케줄 | cosine, 초기값의 8%까지 | 같음 | 같음 | 같음 | 같음 | cosine, 초기값의 10%까지 |
 | entropy weight | 0.004 → 0.0006 선형 감소 | 같음 | 같음 | 같음 | 같음 | - |
 | minibatch | 256 | 256 | 256 | 256 | 256 | 256 |
 | PPO clip | 0.2 | 0.2 | 0.2 | 0.2 | - | - |
@@ -176,11 +179,47 @@ GRPO와 RLOO-PPO는 모두 같은 시나리오 ID와 같은 episode seed를 8번
 | collection당 gradient step | - | - | - | - | - | 8 |
 | TD loss | - | - | - | - | - | Huber (β = 5) |
 
-learning rate와 group size는 `v2` RLOO-PPO에서 검증 기간(57~70일)으로 비교했고([하이퍼파라미터 비교](results/hparam-sweep-20261206/README.md)), 나머지 알고리즘은 같은 공통 설정을 쓴다.
+## 알고리즘별 하이퍼파라미터 선택
+
+이전 캠페인은 여섯 알고리즘에 공통 설정(learning rate 1.5e-3, group size 8)을 썼다. 주 캠페인은 알고리즘마다 learning rate, GRPO·RLOO-PPO의 group size, A2C의 collection당 epoch 수를 따로 골랐다.
+
+- 선택 기준: `v2` 검증 기간(학습 매장, 57~70일)만 쓰고, 학습 seed 42~44, 750 collections로 학습한 뒤 평균 비용이 가장 낮은 설정을 고른다. 미래 기간·새 매장·val 매장은 선택에 쓰지 않는다.
+- 후보: learning rate {5e-4, 1.5e-3, 3e-3, 6e-3}, GRPO·RLOO-PPO의 group size {2, 4, 8, 16}(다른 알고리즘은 고정), A2C의 collection당 epoch {1, 2}.
+- 경계 확인: 최저값이 후보의 끝에 있으면 바깥 값을 하나 더 시험했다. PPO-GAE와 Double DQN의 learning rate 1.2e-2(677.10, 712.08), A2C의 learning rate 2.5e-4(epoch 1: 715.30, epoch 2: 698.77)는 모두 선택값보다 비용이 높아, 선택값은 탐색 범위 안에 있다.
+- 고른 설정은 `v0`·`v1`에도 그대로 쓴다.
+
+| 알고리즘 | 선택 설정 | `v2` 검증 비용 (seed 3개 평균) | 이전 공통 설정의 비용 |
+|---|---|---:|---:|
+| RLOO-PPO | learning rate 3e-3, group size 4 | 625.87 | 633.70 (1.5e-3, group size 8) |
+| GRPO | learning rate 3e-3, group size 4 | 633.78 | 643.55 |
+| PPO-GAE | learning rate 6e-3 | 651.10 | 652.29 |
+| PPO-MC | learning rate 1.5e-3 | 656.99 | 같음 |
+| Double DQN | learning rate 6e-3 | 687.21 | 695.19 |
+| A2C | learning rate 5e-4, epoch 2 | 691.04 | 1109.91 (1.5e-3, epoch 2) |
+
+전체 비교표는 [결과 요약](results/main-20261208/summary.md)의 "Hyperparameter sweep" 절에 있다. 아래 그림은 RLOO-PPO의 learning rate × group size 비교이며, 원으로 표시한 점이 캠페인 설정(3e-3, group size 4)이고 점선은 GBDT Shelf-Aware(669.88)다.
+
+![Hyperparameter 비교: learning rate 5e-4와 group size 16에서 비용 증가](assets/hparam_sweep_v2_rloo_ppo.png)
+
+```sh
+# 본 탐색 (v2 검증 기간, seed 42~44, 750 collections)
+OMP_NUM_THREADS=1 PYTHONPATH=. .venv/bin/python -m scripts.sweep_rl_hparams \
+  --replay-49 data/processed/inventory_replay_49.parquet \
+  --algos grpo rloo_ppo ppo_gae ppo_mc dqn a2c \
+  --learning-rates 5e-4 1.5e-3 3e-3 6e-3 --group-sizes 2 4 8 16 --a2c-epochs 1 2 \
+  --seeds 42 43 44 --updates 750 --workers 80 --output runs/v3/hparam_sweep_v2.json
+# 경계 확인
+OMP_NUM_THREADS=1 PYTHONPATH=. .venv/bin/python -m scripts.sweep_rl_hparams \
+  --replay-49 data/processed/inventory_replay_49.parquet --algos ppo_gae dqn \
+  --learning-rates 1.2e-2 --workers 6 --output runs/v3/hparam_sweep_edge_high.json
+OMP_NUM_THREADS=1 PYTHONPATH=. .venv/bin/python -m scripts.sweep_rl_hparams \
+  --replay-49 data/processed/inventory_replay_49.parquet --algos a2c \
+  --learning-rates 2.5e-4 --workers 6 --output runs/v3/hparam_sweep_edge_low.json
+```
 
 ## 구현과 참고 문헌
 
-`inventory_sim/rl`의 코드는 이 프로젝트를 위해 작성했고, `tests/`의 단위·회귀 테스트 58개로 RL 구성요소와 환경의 동작을 확인한다. 앞 절에 링크한 CleanRL PPO 구현은 구조를 참고한 자료다.
+`inventory_sim/rl`의 코드는 이 프로젝트를 위해 작성했고, `tests/`의 단위·회귀 테스트 59개(CUDA 전용 1개는 CPU에서 건너뜀, `OMP_NUM_THREADS=1 PYTHONPATH=. python -m unittest discover -s tests -v`)로 RL 구성요소와 환경의 동작을 확인한다. 앞 절에 링크한 CleanRL PPO 구현은 구조를 참고한 자료다.
 
 - PPO: Schulman et al., 2017. [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347).
 - GAE: Schulman et al., 2016. [High-Dimensional Continuous Control Using Generalized Advantage Estimation](https://arxiv.org/abs/1506.02438).
