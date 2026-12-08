@@ -8,3 +8,7 @@ __pycache__/
 /.pytest_cache/
 node_modules/
 /docs/report/.preview/
+
+# Released models downloaded by the README evaluation command
+/refit_70/
+/final-models-*.tar.gz

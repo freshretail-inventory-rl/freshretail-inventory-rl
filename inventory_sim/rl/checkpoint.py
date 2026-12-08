@@ -36,9 +36,12 @@ def save_policy(
     }, path)
 
 
-def load_policy(path: Path) -> tuple[torch.nn.Module, ObservationEncoder]:
+def load_policy(path: Path, *, expected_fit_days: int | None = None) -> tuple[torch.nn.Module, ObservationEncoder]:
     """Rebuild a saved policy in eval mode together with the encoder it was trained with."""
-    checkpoint = torch.load(path, weights_only=True)
+    checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+    fit_days = checkpoint.get("run", {}).get("fit_days")
+    if expected_fit_days is not None and fit_days is not None and fit_days != expected_fit_days:
+        raise ValueError(f"this stage requires day {expected_fit_days} (checkpoint fit day {fit_days})")
     config = EnvConfig(**checkpoint["env_config"])
     encoder = ObservationEncoder(checkpoint["categories"], config=config)
     policy = build_policy(
