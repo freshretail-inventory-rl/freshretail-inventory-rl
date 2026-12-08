@@ -97,7 +97,7 @@
 정책 경사 5종(RLOO-PPO, GRPO, PPO-GAE, PPO-MC, A2C)은 같은 `hurdle_mlp` 정책을 쓰고, advantage 계산·critic 유무·업데이트 규칙·learning rate가 다르다. 상위 두 알고리즘(RLOO-PPO, GRPO)만 같은 시나리오 ID와 같은 수요 노이즈를 group size(4)만큼 반복해 episode를 한 그룹으로 모으고(CRN), critic 없이 advantage를 계산한다. RLOO-PPO는 발주 시점별 reward-to-go − 같은 그룹 나머지 episode의 같은 시점 평균을 그룹 표준편차로 나누고, GRPO는 episode 총 reward − 같은 그룹 나머지 episode의 평균을 그룹 표준편차로 나눈다. PPO-GAE와 PPO-MC는 critic의 value 추정으로 advantage를 계산하며, `v2` 학습 마지막의 explained variance는 PPO-GAE 0.77, PPO-MC 0.74다([`telemetry_curves.json`](results/main-20261208/telemetry_curves.json)의 seed 평균). A2C는 PPO-GAE와 같은 GAE advantage를 쓰지만 clip 없이 collection당 2 epoch로 업데이트한다. Double DQN은 `hurdle_q_net`의 Q값으로 행동을 고르는 value 기반 방법이다.
 
 - CRN의 기여: 학습 중 그룹 안의 수요 노이즈를 서로 다르게 뽑으면(CRN 제거) `v2` 검증 기간 비용은 RLOO-PPO 640.06 vs 627.24(+12.8 [+4.9, +20.7]), GRPO 655.91 vs 631.32(+24.6 [+15.1, +34.1])로 높아진다. CRN 없이도 두 방법은 GBDT Shelf-Aware보다 낮고(−29.8 [−35.8, −23.8], −14.0 [−23.6, −4.3]), CRN 없는 RLOO-PPO(640.06)는 PPO-GAE 654.35·PPO-MC 654.46보다 낮다. CRN 없는 GRPO(655.91)는 두 방법과 비슷하다. 그룹 방법 우위의 일부는 CRN 표본 추출에서 온다.
-- 기준 재고 anchor 제거(`factored_mlp`): RLOO-PPO 630.98 vs 627.24, +3.7 [−6.2, +13.6]이고 GBDT Shelf-Aware 대비 −38.9 [−48.0, −29.8]이다. 비용 감소는 anchor에서 오지 않는다.
+- 발주 기준점이 없는 `factored_mlp`에서 RLOO-PPO의 비용은 630.98이었다. GBDT Shelf-Aware보다 38.9 낮았고 비용 차이의 95% 구간은 [−48.0, −29.8]이다. 기본 `hurdle_mlp` 대비 +3.7 [−6.2, +13.6]이었으며, 이 비교에는 정책 구조의 변경도 포함된다.
 - 판촉 가정 민감도(`v2` 검증 기간): lift 효과 ×0.5 / ×1.5(`lift' = 1 + s(lift − 1)`), 과거 행사일 감쇠 0 / 1(기본 0.35)에서 RLOO-PPO − GBDT Shelf-Aware는 −46.3부터 −37.2 사이이며 모든 구간의 상한이 0보다 작다([표](results/main-20261208/summary.md)).
 
 ---
