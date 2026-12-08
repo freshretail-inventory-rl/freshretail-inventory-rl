@@ -1,21 +1,19 @@
 """Validation learning curves of the four policy gradient algorithms for the report deck.
 
-Values come from optimized_rl_campaign_20261204/validation_49_results.json inside
-docs/results/campaigns/campaign_results_20261204.zip (training seeds 42-46, 512 scenarios).
+Values come from docs/results/main-20261208/validation_49_results.json (training seeds 42-46,
+512 scenarios).
 Run from the repository root:
     python docs/report/plot_learning_curves.py
 """
 
 import json
-import zipfile
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-ZIP = ROOT / "docs" / "results" / "campaigns" / "campaign_results_20261204.zip"
-MEMBER = "optimized_rl_campaign_20261204/validation_49_results.json"
+SOURCE = ROOT / "docs" / "results" / "main-20261208" / "validation_49_results.json"
 
 PANELS = {"v0": "v0 결정론적 수요", "v1": "v1 유통기한·고정 발주비·수요 노이즈", "v2": "v2 + promo_flag"}
 CURVES = {"rl_rloo_ppo": ("RLOO-PPO", "#D96C1E"), "rl_grpo": ("GRPO", "#F0A46A"),
@@ -26,7 +24,7 @@ REFERENCES = {"ml_gbdt_shelf_aware": ("GBDT Shelf-Aware", "#2F6FA8", "--"),
 
 
 def main() -> None:
-    results = json.loads(zipfile.ZipFile(ZIP).read(MEMBER))["results"]
+    results = json.loads(SOURCE.read_text(encoding="utf-8"))["results"]
     plt.rcParams.update({"font.family": "Noto Sans KR", "font.size": 12, "axes.unicode_minus": True})
     fig, axes = plt.subplots(1, 3, figsize=(13, 4.6))
     for ax, (preset, title) in zip(axes, PANELS.items()):

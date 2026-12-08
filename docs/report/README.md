@@ -1,11 +1,11 @@
 # 보고서 발표 자료
 
-과제 명세의 보고서(PPT 형태)를 두 가지 판으로 만든다. 두 판의 수치는 같다.
+과제 명세의 보고서(PPT 형태)를 두 가지 판으로 만든다. 두 판의 내용은 같다.
 
 | 판 | 결과물 | 생성 스크립트 | 용도 |
 |---|---|---|---|
-| HTML 슬라이드 26장 | `freshretail_inventory_rl.html`, `freshretail_inventory_rl_html.pdf` | `build_html_deck.py` | 발표, GitHub에서 보는 PDF |
-| PowerPoint 23장 | `freshretail_inventory_rl.pptx`, `freshretail_inventory_rl.pdf` | `build_deck.py` | 사이버캠퍼스 제출 |
+| HTML 슬라이드 27장 | `freshretail_inventory_rl.html`, `freshretail_inventory_rl_html.pdf` | `build_html_deck.py` | 과제 제출과 GitHub에 올리는 보고서(PDF), 발표 |
+| PowerPoint 24장 | `freshretail_inventory_rl.pptx`, `freshretail_inventory_rl.pdf` | `build_deck.py` | 같은 내용을 고칠 수 있는 편집본 |
 
 결과물은 모두 스크립트로 다시 만든다. 결과물 파일을 직접 고치면 다음 생성 때 덮어써지므로, 내용은 스크립트에서 고친다.
 
@@ -42,7 +42,7 @@ python -m pip install -r docs/report/requirements.txt
 (cd docs/report/tools && npm ci && npx playwright install chromium)
 ```
 
-이후 `python` 명령은 `.venv`를 활성화한 상태를 가정한다. 학습 곡선은 `docs/results/campaigns/campaign_results_20261204.zip`에서 읽으므로 데이터 다운로드나 학습은 필요 없다.
+이후 `python` 명령은 `.venv`를 활성화한 상태를 가정한다. 학습 곡선은 `docs/results/main-20261208/validation_49_results.json`, seed 신뢰구간은 같은 폴더의 `seed_ci_vs_gbdt_sa.json`에서 읽으므로 데이터 다운로드나 학습은 필요 없다.
 
 - Noto Sans KR을 설치하기 전에 matplotlib을 실행한 적이 있으면 그림의 한글이 네모로 나온다. 이때는 `rm -f "$(python -c 'import matplotlib; print(matplotlib.get_cachedir())')"/fontlist-*.json`으로 글꼴 캐시를 지운다.
 - `npx playwright install chromium`을 쓸 수 없는 환경에서는 `PW_EXE=/path/to/chrome`으로 설치된 Chrome·Chromium을 지정한다.
@@ -105,8 +105,8 @@ E 편집은 발표 직전 오타를 고치는 용도다. 다시 생성하면 사
 
 ```python
 def new_result():
-    rows = [["알고리즘", "검증 기간 비용"], ["RLOO-PPO", "630.54"], ["GRPO", "641.34"]]
-    marks = rank({(1, 1): 630.54, (2, 1): 641.34})  # 한 열 안의 순위: 1위 굵게(항목이 셋 이상이면 2위 밑줄)
+    rows = [["알고리즘", "검증 기간 비용"], ["RLOO-PPO", "627.24"], ["GRPO", "631.32"]]
+    marks = rank({(1, 1): 627.24, (2, 1): 631.32})  # 한 열 안의 순위: 1위 굵게(항목이 셋 이상이면 2위 밑줄)
     return (6, "주제: 핵심 내용", "측정 조건 한 줄",
             f'<div class="cols c55"><div>{table(rows, marks=marks)}</div><div>{ul(["해석 1", ("항목", "설명")])}</div></div>')
 ```
@@ -135,13 +135,13 @@ def new_result():
 
 ## 작성 규칙
 
-두 판에 같은 규칙을 적용한다. 수치나 문장을 바꿀 때는 `build_html_deck.py`와 `build_deck.py`를 함께 고친다. seed 신뢰구간 수치는 `plot_seed_ci.py`에도 있으므로 같이 고친다.
+두 판에 같은 규칙을 적용한다. 수치나 문장을 바꿀 때는 `build_html_deck.py`와 `build_deck.py`를 함께 고친다. `plot_seed_ci.py`와 `plot_learning_curves.py`는 `docs/results/main-20261208/`의 JSON을 직접 읽는다.
 
 - 제목은 `주제: 핵심` 형태의 명사구로 쓴다. 제목에 부연 설명을 붙이지 않는다.
-- 비교 수치는 양쪽을 모두 적는다(`RLOO-PPO vs GBDT Shelf-Aware: 630.54 vs 672.55`).
+- 비교 수치는 양쪽과 차이를 모두 적는다(`RLOO-PPO vs GBDT Shelf-Aware: 627.24 vs 669.88, 차이 −42.6 [−51.1, −34.2]`).
 - 굵은 글씨는 1위, 밑줄은 2위에만 쓰고, 한 열(또는 한 목록) 안에서 순위를 가릴 때만 쓴다. 행마다, 그래프 범주마다 표시하지 않는다. 예외로 한 지표의 2차원 격자인 hyperparameter 히트맵은 격자 전체에서 1·2위를 표시한다. 사후 최적 하한인 Hindsight Oracle은 순위에서 뺀다. 비교 대상이 둘이면 1위만 굵게 한다. 제목 외의 머리말, 표 머리행, 라벨은 굵게 하지 않는다.
 - 기술 용어는 공식 영어 표기를 그대로 쓰고(advantage, learning rate, collection), 내부 약어나 실험 ID는 쓰지 않는다.
-- 모든 수치는 저장소 루트의 `README.md`, `docs/experiments.md`, `docs/training.md`, `docs/results/*/README.md`에서 가져온다. 새 수치를 넣을 때는 출처 문서를 먼저 갱신한다.
+- 모든 수치는 [`docs/results/main-20261208/`](../results/main-20261208/README.md)의 `summary.md`, `ordering_analysis.md`와 CSV·JSON에서 가져온다. 이전 결과 폴더(판촉 lift 수정 전)의 수치는 쓰지 않는다. 새 수치를 넣을 때는 출처 문서를 먼저 갱신한다.
 
 ## 확인할 것
 
