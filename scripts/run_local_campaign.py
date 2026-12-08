@@ -14,6 +14,7 @@ for _env_var in (
     os.environ.setdefault(_env_var, "1")
 
 import argparse
+from dataclasses import replace
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import csv
 from functools import partial
@@ -71,16 +72,34 @@ TELEMETRY_KEYS = (
     "mean_q_value",
 )
 
-ABLATION_ALGOS = ("rloo_ppo", "ppo_gae", "grpo", "dqn")
+ABLATION_PRESETS = ("S1_noise", "S2a_fixed_cost", "S2b_capacity", "S2_batch_cap")
+# v2 variants for the promotion-assumption sensitivity check (scripts/run_supplementary.py).
+PROMO_SENSITIVITY = {
+    "v2_lift_x0.5": {"lift_scale": 0.5},
+    "v2_lift_x1.5": {"lift_scale": 1.5},
+    "v2_atten_0": {"historical_promo_attenuation": 0.0},
+    "v2_atten_1": {"historical_promo_attenuation": 1.0},
+}
 
 _WORKER_CTX: dict = {}
 
 
 def _build_preset_config(preset: str, replay_path: str, fit_days: int) -> EnvConfig:
+    if preset in PROMO_SENSITIVITY:
+        cfg = _build_preset_config("v2", replay_path, fit_days)
+        change = dict(PROMO_SENSITIVITY[preset])
+        scale = change.pop("lift_scale", 1.0)
+        lifts = {cat: 1.0 + scale * (lift - 1.0) for cat, lift in cfg.category_promo_lifts}
+        return replace(cfg, name=preset, promo_lift_mean=1.0 + scale * (cfg.promo_lift_mean - 1.0),
+                       **change).with_category_promo_lifts(lifts)
     if preset in ("v0", "v1", "v2"):
         cfg = EnvConfig.from_preset(preset)
     elif preset == "S1_noise":
         cfg = EnvConfig(name="S1_noise", demand_noise_std=0.15)
+    elif preset == "S2a_fixed_cost":
+        cfg = EnvConfig(name="S2a_fixed_cost", demand_noise_std=0.15, fixed_order_cost=12.0)
+    elif preset == "S2b_capacity":
+        cfg = EnvConfig(name="S2b_capacity", demand_noise_std=0.15, capacity=50, overflow_cost=12.0)
     elif preset == "S2_batch_cap":
         cfg = EnvConfig(
             name="S2_batch_cap",
@@ -279,6 +298,7 @@ def _run_ml_job(task: dict) -> dict:
     eval_seed = _WORKER_CTX["cfg"]["eval_seed"]
     ml_max_samples = _WORKER_CTX["cfg"]["ml_max_samples"]
     ml_tune_cases = _WORKER_CTX["cfg"]["ml_tune_cases"]
+    ml_min_batch_grid = tuple(_WORKER_CTX["cfg"]["ml_min_batch_grid"])
 
     env_cfg = _get_env_config(preset, replay_path, fit_days)
     train_source = _get_source(replay_path, train_stage)
@@ -294,7 +314,16 @@ def _run_ml_job(task: dict) -> dict:
         max_samples=ml_max_samples,
         tune_cases=ml_tune_cases,
         seed=seed,
+        min_batch_grid=ml_min_batch_grid,
     )
+    selected = {
+        "ml_gbdt_tuned": {"selected_tau": gbdt_tuned.quantile_tau, "selected_min_batch": gbdt_tuned.min_batch},
+        "ml_gbdt_shelf_aware": {
+            "selected_tau": gbdt_sa.quantile_tau,
+            "selected_min_batch": gbdt_sa.min_batch,
+            "selected_promo_threshold": gbdt_sa.promo_expiring_threshold,
+        },
+    }
     policies = {
         "ml_gbdt_newsvendor": gbdt_nv,
         "ml_gbdt_tuned": gbdt_tuned,
@@ -319,6 +348,7 @@ def _run_ml_job(task: dict) -> dict:
         for name, metrics in report.items():
             m = dict(metrics)
             m["case_ids_sha256"] = case_hash
+            m.update(selected.get(name, {}))
             rows.append({
                 "phase": phase,
                 "preset": preset,
@@ -351,10 +381,12 @@ def _run_rl_job(task: dict) -> dict:
     updates = cfg_dict["updates"]
     episodes_per_update = cfg_dict["episodes_per_update"]
     hidden_size = cfg_dict["hidden_size"]
-    # A task may override these two values; the hyperparameter sweep relies on it.
+    # A task may override these values: per-algorithm settings, the hyperparameter sweep and
+    # the supplementary ablations (architecture, CRN, A2C epochs) rely on it.
     learning_rate = task.get("learning_rate", cfg_dict["learning_rate"])
     group_size = task.get("group_size", cfg_dict["group_size"])
-    arch = cfg_dict["arch"]
+    arch = task.get("arch", cfg_dict["arch"])
+    epochs = task.get("epochs")
     minibatch_size = cfg_dict["minibatch_size"]
     telemetry_stride = cfg_dict["telemetry_stride"]
 
@@ -372,6 +404,8 @@ def _run_rl_job(task: dict) -> dict:
         learning_rate=learning_rate,
         group_size=group_size,
         minibatch_size=minibatch_size,
+        epochs=epochs,
+        crn=task.get("crn", True),
     )
     eval_fn = greedy_q_action if hasattr(policy, "q_values") else greedy_action
     checkpoint_set = set(checkpoints)
@@ -411,7 +445,7 @@ def _run_rl_job(task: dict) -> dict:
                 Path(cfg_dict["model_dir"]) / phase / preset / f"{algo}_seed{seed}.pt",
                 policy, encoder, arch=arch, algo=algo, hidden_size=hidden_size,
                 run={"phase": phase, "preset": preset, "seed": seed, "fit_days": fit_days, "updates": updates,
-                     "learning_rate": learning_rate, "group_size": group_size},
+                     "learning_rate": learning_rate, "group_size": group_size, "epochs": epochs},
             )
         if is_final and preset == "v2" and phase == "validation_49" and "validation" in eval_stages:
             val_source = _get_source(replay_path, "validation")
@@ -740,7 +774,12 @@ def main() -> None:
     parser.add_argument("--learning-rate", type=float, default=1.5e-3)
     parser.add_argument("--minibatch-size", type=int, default=256)
     parser.add_argument("--ml-max-samples", type=int, default=15000)
-    parser.add_argument("--ml-tune-cases", type=int, default=48)
+    parser.add_argument("--ml-tune-cases", type=int, default=256)
+    parser.add_argument("--ml-min-batch-grid", nargs="+", type=int, default=[1, 3, 5, 8, 12])
+    parser.add_argument(
+        "--algo-settings", type=Path, default=None,
+        help="JSON {algo: {learning_rate, group_size, epochs}} chosen on the validation period",
+    )
     parser.add_argument("--eval-cases", type=int, default=512)
     parser.add_argument("--eval-seed", type=int, default=43)
     parser.add_argument("--workers", type=int, default=8)
@@ -754,10 +793,13 @@ def main() -> None:
     replay_49_str = str(args.replay_49.resolve())
     replay_70_str = str(args.replay_70.resolve())
 
+    algo_settings = json.loads(args.algo_settings.read_text(encoding="utf-8")) if args.algo_settings else {}
+    if unknown := set(algo_settings) - set(DEFAULT_ALGOS):
+        parser.error(f"--algo-settings names unknown algorithms: {sorted(unknown)}")
     tasks: list[dict] = []
     phases = [
         ("validation_49", replay_49_str, "train", 49, ["validation"], val_checkpoints),
-        ("refit_70", replay_70_str, "refit", 70, ["final", "unseen"], [args.updates]),
+        ("refit_70", replay_70_str, "refit", 70, ["final", "unseen", "unseen_val"], [args.updates]),
     ]
     for phase, replay_path, train_stage, fit_days, eval_stages, cps in phases:
         collect_tel = phase == "validation_49"
@@ -802,11 +844,11 @@ def main() -> None:
                         "eval_stages": eval_stages,
                         "checkpoints": cps,
                         "collect_telemetry": collect_tel,
+                        **algo_settings.get(algo, {}),
                     })
 
     if args.include_ablation:
-        ablation_seeds = args.seeds[:3]
-        for ab_preset in ("S1_noise", "S2_batch_cap"):
+        for ab_preset in ABLATION_PRESETS:
             tasks.append({
                 "kind": "oracle",
                 "phase": "ablation_49",
@@ -823,7 +865,7 @@ def main() -> None:
                 "fit_days": 49,
                 "eval_stages": ["validation"],
             })
-            for seed in ablation_seeds:
+            for seed in args.seeds:
                 tasks.append({
                     "kind": "ml",
                     "phase": "ablation_49",
@@ -834,7 +876,7 @@ def main() -> None:
                     "fit_days": 49,
                     "eval_stages": ["validation"],
                 })
-                for algo in ABLATION_ALGOS:
+                for algo in args.algos:
                     tasks.append({
                         "kind": "rl",
                         "phase": "ablation_49",
@@ -847,6 +889,7 @@ def main() -> None:
                         "eval_stages": ["validation"],
                         "checkpoints": [args.updates],
                         "collect_telemetry": False,
+                        **algo_settings.get(algo, {}),
                     })
 
     cfg_dict = {
@@ -861,6 +904,7 @@ def main() -> None:
         "minibatch_size": args.minibatch_size,
         "ml_max_samples": args.ml_max_samples,
         "ml_tune_cases": args.ml_tune_cases,
+        "ml_min_batch_grid": list(args.ml_min_batch_grid),
         "telemetry_stride": args.telemetry_stride,
         "model_dir": str(args.output_dir / "models"),
     }
@@ -939,6 +983,9 @@ def main() -> None:
         "minibatch_size": args.minibatch_size,
         "group_size": args.group_size,
         "learning_rate": args.learning_rate,
+        "algo_settings": algo_settings,
+        "ml_tune_cases": args.ml_tune_cases,
+        "ml_min_batch_grid": list(args.ml_min_batch_grid),
         "seeds": list(args.seeds),
         "updates": args.updates,
         "episodes_per_update": args.episodes_per_update,
@@ -969,8 +1016,7 @@ def main() -> None:
         ab_raw = _aggregate_rows(all_rows, phase="ablation_49", updates=args.updates)
         ladder = {
             "S0_v0": val_summary["results"].get("v0", {}).get("validation", {}),
-            "S1_noise": ab_raw.get("S1_noise", {}).get("validation", {}),
-            "S2_batch_cap": ab_raw.get("S2_batch_cap", {}).get("validation", {}),
+            **{name: ab_raw.get(name, {}).get("validation", {}) for name in ABLATION_PRESETS},
             "S3_v1_perish": val_summary["results"].get("v1", {}).get("validation", {}),
             "S4_v2_promo": val_summary["results"].get("v2", {}).get("validation", {}),
         }
