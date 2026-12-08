@@ -1,6 +1,6 @@
 # 최종 캠페인: 판촉 lift 수정과 알고리즘별 hyperparameter (2026-12-08)
 
-판촉 수요 배수의 하한 오류를 고치고 RL 알고리즘마다 learning rate를 따로 고른 뒤, 전체 캠페인(`v0`·`v1`·`v2`, RL 6종, 요인 분해)을 처음부터 다시 실행했다. 저장소의 현재 결과표, 보고서, 학습된 모델은 모두 이 실행에서 나온다. 이전 결과 폴더(`reproduction-20261206`, `budget-1500-20261207`, `hparam-sweep-20261206`, `cbs-tuning-20261206`, `ordering-behavior-20261207`, `campaigns`)는 수정 전 기록이다.
+판촉 수요 배수의 하한 오류를 고치고 RL 알고리즘마다 learning rate를 따로 고른 뒤, 전체 캠페인(`v0`·`v1`·`v2`, RL 6종, 요인 분해)을 처음부터 다시 실행했다. 대표 결과표와 배포 모델은 이 실행에서 나왔다. 이전 결과 폴더(`reproduction-20261206`, `budget-1500-20261207`, `hparam-sweep-20261206`, `cbs-tuning-20261206`, `ordering-behavior-20261207`, `campaigns`)는 수정 전 기록이다.
 
 ## 바뀐 점
 
@@ -11,7 +11,7 @@
 | GBDT Shelf-Aware 튜닝 | 학습 구간 시나리오 48개, 최소 발주량 {1, 3, 5} | 학습 구간 시나리오 256개, 최소 발주량 {1, 3, 5, 8, 12}. 여전히 학습 구간 시나리오로만 고른다. |
 | 요인 분해 | 고정 발주비와 용량을 한 단계로 추가, 중간 단계 seed 3개 | 고정 발주비만, 용량만, 둘 다 추가한 단계를 따로 실행. 모든 단계 seed 5개, RL 6종 |
 | 평가 구간 | 검증 기간, 미래 기간, 새 매장 | + val 매장(`val` 분할 136개 매장, 78~91일, 1~70일로 재학습). 학습과 선택에 한 번도 쓰지 않은 매장이다. 튜닝 휴리스틱은 val 매장 값이 없다. |
-| 추가 확인 | - | `v2` 검증 기간에서 판촉 가정 민감도, 기준 재고 anchor 제거, 학습 CRN 제거(각 seed 5개) |
+| 추가 확인 | - | `v2` 검증 기간에서 판촉 가정 민감도, anchor가 없는 `factored_mlp`와의 비교, 학습 CRN 제거(각 seed 5개) |
 
 `v2`의 과거 판촉 감쇠 0.35(`historical_promo_attenuation`)는 그대로다. 과거 기록에 이미 판촉(행사 또는 할인)이 있던 날에 판촉을 켜면, 추가 수요(판촉 수요 − 기본 수요)에 0.35를 곱한다.
 
@@ -78,7 +78,7 @@ python scripts/seed_confidence_intervals.py runs/v3/campaign_750 \
   --models rl_rloo_ppo rl_grpo rl_ppo_gae rl_ppo_mc rl_dqn rl_a2c \
   --output runs/v3/campaign_750/seed_ci_vs_gbdt_sa.json
 
-# 3) 추가 확인: 판촉 가정, anchor 제거, CRN 제거
+# 3) 추가 확인: 판촉 가정, 정책 구조, CRN
 python -m scripts.run_supplementary --replay-49 R49 --algo-settings S --workers 24 \
   --output-dir runs/v3/supplementary
 
@@ -276,11 +276,11 @@ seed 47~56은 처음 5개 seed의 결과를 본 뒤에 추가했다. 주요 결�
 
 | 변형 | 변형 비용 (SD) | 캠페인 설정 비용 (SD) | 변형 − 캠페인 설정 | 변형 − GBDT Shelf-Aware |
 |---|---:|---:|---|---|
-| RLOO-PPO, anchor 제거(`factored_mlp`) | 630.98 (7.08) | 627.24 (6.45) | +3.7 [−6.2, +13.6] | −38.9 [−48.0, −29.8] |
+| RLOO-PPO, `factored_mlp` | 630.98 (7.08) | 627.24 (6.45) | +3.7 [−6.2, +13.6] | −38.9 [−48.0, −29.8] |
 | RLOO-PPO, 학습 CRN 제거 | 640.06 (2.11) | 627.24 (6.45) | +12.8 [+4.9, +20.7] | −29.8 [−35.8, −23.8] |
 | GRPO, 학습 CRN 제거 | 655.91 (7.67) | 631.32 (4.34) | +24.6 [+15.1, +34.1] | −14.0 [−23.6, −4.3] |
 
-- `hurdle_mlp`의 기준 재고 anchor를 빼도 캠페인 설정과의 차이 구간이 0을 포함하고 GBDT Shelf-Aware보다 낮으므로, anchor는 이득의 원인이 아니다.
+- 발주 기준점이 없는 `factored_mlp`에서도 RLOO-PPO의 비용이 GBDT Shelf-Aware보다 낮았다. 기본 `hurdle_mlp`과의 비용 차이 구간은 0을 포함한다. 두 설정은 발주 기준점과 정책 구조가 함께 다르다.
 - group 안에서 수요 노이즈를 독립으로 뽑으면 RLOO-PPO와 GRPO의 비용이 높아진다. group 방식의 이득 일부는 CRN 표본 추출에서 온다. CRN이 없어도 RLOO-PPO(640.06)는 PPO-GAE(654.35)·PPO-MC(654.46)보다 낮고, 두 변형 모두 GBDT Shelf-Aware보다 낮다.
 
 ## 해석
@@ -313,7 +313,7 @@ seed 47~56은 처음 5개 seed의 결과를 본 뒤에 추가했다. 주요 결�
 | [`hparam_sweep_summary.json`](hparam_sweep_summary.json) | hyperparameter 격자와 바깥 값 확인의 checkpoint별 검증 비용 |
 | [`budget_1500_trials.csv`](budget_1500_trials.csv) | 1500 collections 캠페인의 모든 작업 지표 |
 | [`extra_seeds_v2_trials.csv`](extra_seeds_v2_trials.csv) | 추가 seed 47~56의 `v2` 지표 |
-| [`supplementary_trials.csv`](supplementary_trials.csv) | 판촉 가정 민감도, anchor 제거, CRN 제거 지표 |
+| [`supplementary_trials.csv`](supplementary_trials.csv) | 판촉 가정 민감도, 정책 구조, CRN 추가 확인 지표 |
 | [`cbs_tuned.json`](cbs_tuned.json), [`cbs_tuned_tuneseed8.json`](cbs_tuned_tuneseed8.json) | 튜닝 휴리스틱(튜닝 seed 7, 8) |
 
 학습된 모델 90개(6개 알고리즘 × 3개 프리셋 × 학습 seed 42~46, 1~70일 학습)는 [GitHub Release `final-models-20261208`](https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/tag/final-models-20261208)에 있다.

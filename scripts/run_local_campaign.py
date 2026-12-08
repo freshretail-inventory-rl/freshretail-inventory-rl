@@ -406,6 +406,7 @@ def _run_rl_job(task: dict) -> dict:
         minibatch_size=minibatch_size,
         epochs=epochs,
         crn=task.get("crn", True),
+        grouped_collection=task.get("grouped_collection", False),
     )
     eval_fn = greedy_q_action if hasattr(policy, "q_values") else greedy_action
     checkpoint_set = set(checkpoints)

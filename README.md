@@ -6,7 +6,7 @@
 
 FreshRetailNet-50K · Gymnasium · PyTorch · 강화학습개론 팀 프로젝트
 
-[빠른 시작](#quickstart) · [실험 결과](#results) · [보고서 PDF](docs/report/freshretail_inventory_rl_html.pdf) · [보고서 PowerPoint 편집본](docs/report/freshretail_inventory_rl.pptx) · [환경 설정](docs/environment.md) · [실험 결과와 해석](docs/experiments.md) · [W&B](https://forge.coreweave.com/wandb/shtmdgur-sogang-university/freshretail-inventory-rl)
+[빠른 시작](#quickstart) · [학습 모델 다운로드](https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/tag/final-models-20261208) · [실험 결과](#results) · [보고서 PDF](docs/report/freshretail_inventory_rl.pdf) · [보고서 PowerPoint 편집본](docs/report/freshretail_inventory_rl.pptx) · [환경 설정](docs/environment.md) · [실험 결과와 해석](docs/experiments.md) · [W&B](https://forge.coreweave.com/wandb/shtmdgur-sogang-university/freshretail-inventory-rl)
 
 </div>
 
@@ -82,18 +82,20 @@ flowchart LR
 
 | 추가 분석 | 요약 |
 |---|---|
-| [최종 캠페인 결과 (2026-12-08)](docs/results/main-20261208/README.md) | 현재 결과. 판촉 lift 수정, 알고리즘별 hyperparameter 선택, 모든 표·Welch 95% 구간, 요인 분해, 학습량 1500 collections, 학습 seed 15개, 판촉 가정 민감도, anchor·CRN 제거 확인, 실행 명령 |
+| [최종 캠페인 결과 (2026-12-08)](docs/results/main-20261208/README.md) | 현재 결과. 판촉 lift 수정, 알고리즘별 hyperparameter 선택, 모든 표·Welch 95% 구간, 요인 분해, 학습량 1500 collections, 학습 seed 15개, 판촉 가정 민감도, 정책 구조·CRN 점검, 실행 명령 |
 | [발주 방식 분석](docs/results/main-20261208/ordering_analysis.md) | `v2` RLOO-PPO와 GBDT Shelf-Aware의 수요 구간별 발주 횟수·1회 발주량·비용 항목. 검증 기간 RLOO-PPO vs GBDT Shelf-Aware 용량 초과 비용 9.7 vs 26.2(차이 −16.5 [−26.1, −6.9]), 폐기 비용 44.9 vs 59.4(−14.5 [−24.1, −4.8]), 고정 발주 비용 94.3 vs 103.2(−8.9 [−11.7, −6.2]) |
+| [`v1` 추가 대조 실험](docs/results/v1-controls-20261208/README.md) | 같은 묶음 수집을 적용한 PPO 비교와 43~56일 추가 평가. 시행별 원자료, 실행 명령(`scripts/run_v1_controls.py`), 신뢰구간 재계산 명령 포함 |
 | [실험 결과와 해석](docs/experiments.md) | 알고리즘 비교, 요인 분해(환경 요소를 하나씩 더한 비교), 학습 텔레메트리, 일별 행동 분석, 토의 |
 
 이전 실행 기록(판촉 lift 수정과 알고리즘별 튜닝 이전): [재현 캠페인과 seed 구간](docs/results/reproduction-20261206/README.md) · [학습량 비교](docs/results/budget-1500-20261207/README.md) · [하이퍼파라미터 비교](docs/results/hparam-sweep-20261206/README.md) · [튜닝 휴리스틱](docs/results/cbs-tuning-20261206/README.md) · [발주 방식 비교](docs/results/ordering-behavior-20261207/README.md) · [캠페인 원자료](docs/results/campaigns/README.md)
 
 ## 토의 및 결론
 
-- RL의 이점은 보관 용량 제약에서 시작한다. 요인 분해(검증 기간, 최고 RL vs GBDT Shelf-Aware)에서 고정 발주비만 더한 단계는 GRPO vs GBDT Shelf-Aware 490.95 vs 490.26(차이 +0.7 [−8.4, +9.8])으로 차이가 없고, 용량만 더한 단계는 GRPO 421.40 vs 444.18(−22.8 [−26.2, −19.4])이다. 유통기한·LIFO를 더한 `v1`은 RLOO-PPO 663.44 vs 694.78(−31.3 [−45.2, −17.5]), 판촉을 더한 `v2`는 627.24 vs 669.88(−42.6 [−51.1, −34.2])로 차이가 커진다([요인 분해](docs/results/main-20261208/README.md#요인-분해)).
+- 요인 분해에서 보관 상한만 더한 단계의 GRPO − GBDT Shelf-Aware 비용 차이는 −22.8 [−26.2, −19.4]였다. 고정 발주비만 더한 단계는 +0.7 [−8.4, +9.8]로 구간에 0이 포함됐다. 이후 `v1`과 `v2`에서 RLOO-PPO의 GBDT Shelf-Aware 대비 검증 비용 차이는 각각 −31.3, −42.6이었다. [요인 분해](docs/results/main-20261208/README.md#요인-분해)
 - RLOO-PPO는 GBDT Shelf-Aware보다 발주를 묶어 용량 초과·폐기·고정 발주 비용을 줄이고, 품절 비용은 같은 수준이다(`v2` 검증 기간 품절 비용 384.8 vs 386.0, 차이 −1.2 [−17.2, +14.9]).
 - RL 6종 중 RLOO-PPO와 GRPO가 모든 프리셋의 검증 기간에서 1·2위다. 두 알고리즘은 같은 시나리오에서 모은 episode끼리 비교해 advantage를 구한다. 이 이득의 일부는 학습 CRN에서 오며, CRN을 빼면 RLOO-PPO의 `v2` 검증 비용이 627.24에서 640.06으로 높아진다(+12.8 [+4.9, +20.7]). 그래도 PPO-GAE 654.35, PPO-MC 654.46보다 낮다.
-- 개선 방향은 일평균 수요가 30을 넘는 시나리오의 발주와 더 긴 학습이다. `v2` 미래 기간 RLOO-PPO vs GBDT Shelf-Aware 699.04 vs 732.77, 전체 차이 −33.7 중 이 시나리오의 기여가 +8.5 [+3.2, +13.8]이다. 1500 collections에서는 PPO 계열 4종(GRPO · RLOO-PPO · PPO-GAE · PPO-MC)의 검증 비용이 3개 프리셋 모두에서 750 collections보다 낮다(12개 비교 평균 −1.7%). 상세 토의는 [실험 결과와 해석](docs/experiments.md)에 있다.
+- `v2` 미래 기간에서 일평균 기본 수요가 30을 넘는 사례 41개(8.0%)는 GBDT Shelf-Aware의 평균 비용이 더 낮았다. 이 구간의 RLOO-PPO − GBDT Shelf-Aware 비용 차이는 +106.5 [+40.1, +172.9]이고, 미래 기간 전체 차이 −33.7에 +8.5를 더했다. [수요 구간별 발주 분석](docs/results/main-20261208/ordering_analysis.md#future)
+- 더 긴 학습도 확인했다. 1500 collections에서는 PPO 계열 4종(GRPO · RLOO-PPO · PPO-GAE · PPO-MC)의 검증 비용이 3개 프리셋 모두에서 750 collections보다 낮았다(12개 비교 평균 −1.7%). [실험 결과와 해석](docs/experiments.md)
 
 <a id="quickstart"></a>
 
@@ -109,7 +111,7 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-rl.txt
 
-# 단위·회귀 테스트 59개 실행 (CUDA 전용 1개는 CPU 환경에서 건너뜀)
+# 단위·회귀 테스트 60개 실행 (CUDA 전용 1개는 CPU 환경에서 건너뜀)
 OMP_NUM_THREADS=1 PYTHONPATH=. python -m unittest discover -s tests -v
 ```
 
@@ -126,6 +128,8 @@ PYTHONPATH=. python -m scripts.build_processed_dataset
 PYTHONPATH=. python -m scripts.build_inventory_replay --fit-days 49
 PYTHONPATH=. python -m scripts.build_inventory_replay --fit-days 70
 ```
+
+[배포 모델 평가](#model-evaluation)는 70일 리플레이에서 바로 실행할 수 있다.
 
 ```bash
 # 1) 휴리스틱 + GBDT + Hindsight Oracle 평가
@@ -149,7 +153,7 @@ OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.run_local_campaign \
 PYTHONPATH=. python -m scripts.plot_campaign_diagnostics \
   --campaign-dir runs/v3/campaign_750 --docs-assets-dir docs/assets
 
-# 4) 튜닝 휴리스틱, 추가 확인(판촉 가정 민감도, anchor·CRN 제거), 결과표(summary.md) 생성
+# 4) 튜닝 휴리스틱, 추가 확인(판촉 가정, 정책 구조, CRN), 결과표(summary.md) 생성
 OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.tune_cbs \
   --replay-49 data/processed/inventory_replay_49.parquet \
   --replay-70 data/processed/inventory_replay_70.parquet \
@@ -160,20 +164,24 @@ OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.run_supplementary \
 PYTHONPATH=. python docs/results/main-20261208/summarize.py > docs/results/main-20261208/summary.md
 ```
 
-### 학습된 모델
+<a id="model-evaluation"></a>
 
-최종 모델 90개(6개 알고리즘 × 3개 프리셋 × 학습 seed 5개, 1~70일 학습)를 [GitHub Release `final-models-20261208`](https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/tag/final-models-20261208)에 올렸다. 이 모델은 [최종 캠페인](docs/results/main-20261208/README.md)의 미래 기간·새 매장·val 매장 결과를 낸 모델이다. 캠페인을 실행하면 `<output-dir>/models/<단계>/<프리셋>/<알고리즘>_seed<seed>.pt` 형식으로 모델이 저장된다. 단일 학습 스크립트 `scripts/train_inventory_ppo.py`도 같은 형식(`save_policy`)으로 저장하므로 `load_policy`로 읽을 수 있다.
+### 배포 모델 평가
+
+1~70일 자료로 학습한 최종 모델 90개(알고리즘 6종 × 프리셋 3개 × 학습 seed 5개)를 공개했다. 이 모델로 최종 캠페인의 미래 기간·새 매장·val 매장 결과를 냈다. [모델 릴리즈 `final-models-20261208`](https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/tag/final-models-20261208)
+
+위 데이터 준비를 마친 뒤, 저장소 루트에서 `v2` RLOO-PPO의 seed 42 체크포인트를 미래 기간(78~91일)의 512개 사례에 평가한다. 체크포인트에 저장된 환경 설정과 인코더를 사용한다.
 
 ```bash
-curl -LO https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/download/final-models-20261208/final-models-refit70.tar.gz
+curl -fLO https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/download/final-models-20261208/final-models-refit70.tar.gz
 tar xzf final-models-refit70.tar.gz
+
+OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.eval_inventory_sim \
+  data/processed/inventory_replay_70.parquet --stage final \
+  --checkpoint refit_70/v2/rloo_ppo_seed42.pt --limit 512 --seed 43
 ```
 
-```python
-from inventory_sim.rl.checkpoint import load_policy
-
-policy, encoder = load_policy("refit_70/v2/rloo_ppo_seed42.pt")  # 평가 모드 정책 + 학습 때의 관측 인코더
-```
+`results.checkpoint.mean_cost`의 기준값은 **698.92**이고, 대표 결과표의 **699.04**는 학습 seed 5개의 평균이다. 출력의 `case_ids_sha256`으로 캠페인과 같은 사례를 썼는지 확인할 수 있다. [시행별 결과 CSV](docs/results/main-20261208/all_trials.csv#L525)
 
 ## 문서 구성
 

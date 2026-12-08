@@ -219,7 +219,7 @@ OMP_NUM_THREADS=1 PYTHONPATH=. .venv/bin/python -m scripts.sweep_rl_hparams \
 
 ## 구현과 참고 문헌
 
-`inventory_sim/rl`의 코드는 이 프로젝트를 위해 작성했고, `tests/`의 단위·회귀 테스트 59개(CUDA 전용 1개는 CPU에서 건너뜀, `OMP_NUM_THREADS=1 PYTHONPATH=. python -m unittest discover -s tests -v`)로 RL 구성요소와 환경의 동작을 확인한다. 앞 절에 링크한 CleanRL PPO 구현은 구조를 참고한 자료다.
+`inventory_sim/rl`의 코드는 이 프로젝트를 위해 작성했고, `tests/`의 단위·회귀 테스트 60개(CUDA 전용 1개는 CPU에서 건너뜀, `OMP_NUM_THREADS=1 PYTHONPATH=. python -m unittest discover -s tests -v`)로 RL 구성요소와 환경의 동작을 확인한다. 앞 절에 링크한 CleanRL PPO 구현은 구조를 참고한 자료다.
 
 - PPO: Schulman et al., 2017. [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347).
 - GAE: Schulman et al., 2016. [High-Dimensional Continuous Control Using Generalized Advantage Estimation](https://arxiv.org/abs/1506.02438).
