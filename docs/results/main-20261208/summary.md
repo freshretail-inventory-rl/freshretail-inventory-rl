@@ -3,15 +3,15 @@
 | v0 | validation | 174.55 | rl_grpo | 368.29 (3.37) | 366.77 (4.30) | 420.64 | 616.44 | -0.4% | 12.4% |
 | v0 | final | 226.08 | rl_grpo | 431.76 (3.15) | 437.98 (7.89) | 474.18 | 750.01 | 1.4% | 8.9% |
 | v0 | unseen | 218.97 | rl_grpo | 428.64 (5.31) | 428.85 (6.80) | 475.93 | 731.49 | 0.0% | 9.9% |
-| v0 | unseen_val | 210.95 | rl_grpo | 414.51 (3.74) | 418.01 (6.69) | - | 705.28 | 0.8% | - |
+| v0 | unseen_val | 210.95 | rl_grpo | 414.51 (3.74) | 418.01 (6.69) | 456.83 | 705.28 | 0.8% | 9.3% |
 | v1 | validation | 333.57 | rl_rloo_ppo | 663.44 (11.12) | 694.78 (6.62) | 753.89 | 861.69 | 4.5% | 12.0% |
 | v1 | final | 374.56 | rl_rloo_ppo | 735.30 (5.93) | 757.53 (9.52) | 849.81 | 1006.48 | 2.9% | 13.5% |
 | v1 | unseen | 377.95 | rl_rloo_ppo | 740.57 (3.55) | 766.77 (9.17) | 851.60 | 991.12 | 3.4% | 13.0% |
-| v1 | unseen_val | 357.60 | rl_rloo_ppo | 709.01 (2.41) | 733.20 (3.96) | - | 936.61 | 3.3% | - |
+| v1 | unseen_val | 357.60 | rl_rloo_ppo | 709.01 (2.41) | 733.20 (3.96) | 808.03 | 936.61 | 3.3% | 12.3% |
 | v2 | validation | 326.45 | rl_rloo_ppo | 627.24 (6.45) | 669.88 (4.89) | 718.50 | 861.69 | 6.4% | 12.7% |
 | v2 | final | 369.41 | rl_rloo_ppo | 699.04 (3.72) | 732.77 (6.12) | 802.98 | 1006.48 | 4.6% | 12.9% |
 | v2 | unseen | 371.05 | rl_rloo_ppo | 701.03 (4.40) | 744.74 (6.60) | 811.63 | 991.12 | 5.9% | 13.6% |
-| v2 | unseen_val | 350.73 | rl_rloo_ppo | 671.97 (5.46) | 712.12 (3.73) | - | 936.61 | 5.6% | - |
+| v2 | unseen_val | 350.73 | rl_rloo_ppo | 671.97 (5.46) | 712.12 (3.73) | 767.88 | 936.61 | 5.6% | 12.5% |
 
 ## Every policy: mean (SD); RL - GBDT SA (Welch 95%, no multiplicity correction)
 
@@ -285,11 +285,9 @@ policy gradient mean change: -1.7%, decreases 12/12
 | v2_atten_0 | 326.56 | 861.69 | 669.35 (5.53) | 632.13 (1.55) | -37.2 [-44.0, -30.5] |
 | v2_atten_1 | 326.21 | 861.69 | 672.22 (4.04) | 628.68 (5.37) | -43.5 [-50.6, -36.5] |
 
-## Architecture and CRN checks (v2 validation, 5 seeds; variant - campaign setting)
+## Policy architecture comparison (v2 validation, 5 training seeds)
 | variant | variant mean (SD) | campaign mean (SD) | variant - campaign | variant - GBDT SA |
 | rl_rloo_ppo_no_anchor | 630.98 (7.08) | 627.24 (6.45) | +3.7 [-6.2, +13.6] | -38.9 [-48.0, -29.8] |
-| rl_rloo_ppo_no_crn | 640.06 (2.11) | 627.24 (6.45) | +12.8 [+4.9, +20.7] | -29.8 [-35.8, -23.8] |
-| rl_grpo_no_crn | 655.91 (7.67) | 631.32 (4.34) | +24.6 [+15.1, +34.1] | -14.0 [-23.6, -4.3] |
 
 ## Hyperparameter sweep (v2 validation, 750 collections, seeds 42-44)
 | algo | lr | group | epochs | mean | SD |

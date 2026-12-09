@@ -19,7 +19,7 @@
 
 ## 개요
 
-이 프로젝트는 FreshRetailNet-50K의 판매·품절 기록으로 신선식품 재고 환경을 직접 구축하고, 그 환경에서 일별 발주량과 판촉 여부를 정하는 강화학습(RL) 정책 6종을 학습한 팀 프로젝트다. 이 정책을 gradient boosting 트리(GBDT)로 수요를 먼저 예측한 뒤 발주 규칙을 적용하는 예측 후 최적화 방식과 14일 총비용으로 비교했다. 판촉을 포함한 최종 환경(`v2`)의 미래 기간(78~91일)에서 RL 정책 중 검증 기간 비용이 가장 낮았던 RLOO-PPO의 평균 비용은 주 비교 대상인 GBDT Shelf-Aware보다 4.6% 낮았다(차이 −33.7 [−41.4, −26.1], Welch 95% 구간). 일평균 기본 수요가 30을 넘는 고수요 사례(8.0%)에서는 이 관계가 역전됐다([토의](#토의-및-결론)).
+이 프로젝트는 FreshRetailNet-50K의 판매·품절 기록으로 신선식품 재고 환경을 직접 구축하고, 그 환경에서 일별 발주량과 판촉 여부를 정하는 강화학습(RL) 정책 6종을 학습한 팀 프로젝트다. 이 정책을 gradient boosting 트리(GBDT)로 수요를 먼저 예측한 뒤 발주 규칙을 적용하는 예측 후 최적화 방식과 14일 총비용으로 비교했다. 최종 정책 설계와 튜닝에 쓰지 않은 보류 매장(`val`)의 `v2` 78~91일에서 RL 정책 중 검증 기간 비용이 가장 낮았던 RLOO-PPO의 평균 비용은 주 비교 대상인 GBDT Shelf-Aware보다 5.6% 낮았다(671.97 대 712.12, 차이 −40.1 [−47.1, −33.2], Welch 95% 구간). 같은 기간 학습 매장에서는 4.6%, 새 매장(`eval`)에서는 5.9% 낮았다. 미래 기간에서 일평균 기본 수요가 30을 넘는 고수요 사례(8.0%)에서는 이 관계가 역전됐다([토의](#토의-및-결론)).
 
 ## 목차
 
@@ -80,7 +80,7 @@ flowchart LR
 - **평가**(evaluation): 78~91일에서 두 가지로 평가한다.
   - 미래 기간: 학습 매장 627개
   - 새 매장: 학습에 쓰지 않은 eval 매장 135개
-- **val 매장**(추가 최종 확인): 데이터 분할상 이름은 `val`이며, 학습과 설정 선택에 전혀 쓰지 않은 매장 136개의 78~91일이다.
+- **보류 매장**(`val`, 추가 최종 확인): 최종 설계와 설정 선택에 전혀 쓰지 않은 매장 136개의 78~91일이다.
 
 구성 요소별 구현 위치는 다음과 같다.
 
@@ -125,6 +125,7 @@ flowchart LR
 
 **RL 알고리즘 6종** ([`inventory_sim/rl/`](inventory_sim/rl/registry.py), [학습과 평가](docs/training.md))
 - 알고리즘: RLOO-PPO, GRPO, PPO-MC, PPO-GAE, Double DQN, A2C
+- A2C 변형: 한 수집 배치를 2에포크 동안 재사용하며 정책 간 행동확률 비율로 보정하지 않는다
 - 정책 구조: 발주 여부와 발주량을 나누어 고르는 hurdle 구조를 공통으로 쓰며(hidden 128), 정책 경사 5종은 actor-critic 신경망(`hurdle_mlp`), Double DQN은 Q-네트워크(`hurdle_q_net`)를 사용한다
 
 **비교 정책**
@@ -140,12 +141,12 @@ flowchart LR
 |---|---|
 | 평가 지표 | 14일 총비용 (낮을수록 좋음) |
 | 평가 시나리오 | 512개를 seed 43으로 한 번 추출. 모든 정책이 같은 시나리오와 같은 수요 노이즈(common random numbers, CRN)로 평가 |
-| 평가 구간 | 검증 기간, 미래 기간, 새 매장, val 매장 ([분할 기준](#split)) |
+| 평가 구간 | 검증 기간, 미래 기간, 새 매장, 보류 매장 ([분할 기준](#split)) |
 | 학습 조건 | `hurdle_mlp` / `hurdle_q_net` (hidden 128), 750 collections × 64 episodes(collection은 episode 64개를 모아 한 번 업데이트하는 단위), 알고리즘별 learning rate와 cosine 스케줄, GRPO·RLOO-PPO group size 4 ([알고리즘별 설정](docs/results/main-20261208/README.md#알고리즘별-hyperparameter)) |
 | 통계 | 학습 seed 5개(42~46)의 평균과 Welch 95% 구간(비교마다 개별 구간, 다중 비교 보정 없음) |
 | 추가 실험 | 요인 분해<br>학습량 1500 collections<br>학습 seed 15개<br>판촉 가정 민감도<br>정책 구조·CRN 점검<br>([최종 캠페인 결과](docs/results/main-20261208/README.md)) |
 
-환경 정의는 [환경과 평가 설정](docs/environment.md), 알고리즘별 설정은 [학습과 평가](docs/training.md)에 있다.
+`v2`의 `fill_rate`는 판촉 판매를 포함한 판매량과 기본 수요의 미충족량으로 계산하므로, 품절은 기본 수요의 미충족 수량과 품절비를 함께 본다. 환경 정의는 [환경과 평가 설정](docs/environment.md), 알고리즘별 설정은 [학습과 평가](docs/training.md)에 있다.
 
 <a id="results"></a>
 
@@ -154,17 +155,17 @@ flowchart LR
 값은 [최종 캠페인(2026-12-08)](docs/results/main-20261208/README.md)의 결과이고, 괄호는 학습 seed 표준편차다.
 
 **최고 RL 정책은 유통기한·고정 발주비·보관 용량이 있는 환경(`v1`·`v2`)에서 GBDT Shelf-Aware보다 비용이 낮았고, 수요가 결정론적인 환경(`v0`)에서는 차이가 없었다.** 근거는 다음과 같다.
-- `v1`·`v2`에서 RLOO-PPO의 평균 비용은 검증 기간, 미래 기간, 새 매장, val 매장 모두에서 GBDT Shelf-Aware보다 낮았고, 8개 비교의 Welch 95% 구간 상한이 모두 0 미만이다.
-- `v2` RLOO-PPO vs GBDT Shelf-Aware는 검증 기간 627.24 vs 669.88(차이 −42.6 [−51.1, −34.2]), 미래 기간 699.04 vs 732.77(−33.7 [−41.4, −26.1]), 새 매장 701.03 vs 744.74(−43.7 [−52.1, −35.3]), val 매장 671.97 vs 712.12(−40.1 [−47.1, −33.2])다.
-- 결정론적 수요의 `v0`에서는 최고 RL(GRPO)과 GBDT Shelf-Aware의 비용 차이가 1.5% 이내이고, 구간이 모두 0을 포함한다.
-
+- `v1`·`v2`의 최종 평가 6개 비교(미래 기간, 새 매장, 보류 매장)에서 RLOO-PPO의 평균 비용은 GBDT Shelf-Aware보다 낮았고, 비용 차이의 Welch 95% 구간 상한이 모두 0 미만이다. 구간은 고정 평가 시나리오에서 학습 시드별 변동을 반영하며 다중 비교 보정을 적용하지 않았다.
+- `v2` RLOO-PPO vs GBDT Shelf-Aware는 미래 기간 699.04 vs 732.77(차이 −33.7 [−41.4, −26.1]), 새 매장 701.03 vs 744.74(−43.7 [−52.1, −35.3]), 보류 매장 671.97 vs 712.12(−40.1 [−47.1, −33.2])다. 설정 선택에 쓴 검증 기간은 627.24 vs 669.88이다.
+- 결정론적 수요의 `v0` 최종 평가에서 GRPO의 절감률은 최대 1.4%였고 비용 차이의 구간은 모두 0을 포함했다.
+- 1\~35일로 학습한 `v1` 추가 기간 평가(43\~56일)에서 RLOO-PPO의 평균 비용은 GBDT Shelf-Aware보다 11.3 낮았지만, 학습 시드와 매장별 변동을 반영한 95% 구간 [−25.7, +3.1]은 0을 포함했다. [`v1` 추가 기간 평가](docs/results/v1-controls-20261208/README.md)
 
 | 프리셋 · 평가 구간 | Hindsight Oracle (MILP) | 최고 RL | GBDT Shelf-Aware | 기본 CBS | 튜닝 휴리스틱 | 기본 CBS 대비 절감 | 튜닝 휴리스틱 대비 절감 | GBDT Shelf-Aware 대비 절감 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `v2` 검증 기간 | 326.45 | RLOO-PPO 627.24 (6.45) | 669.88 (4.89) | 861.69 | 718.50 | 27.2% | 12.7% | 6.4% |
 | `v2` 미래 기간 | 369.41 | RLOO-PPO 699.04 (3.72) | 732.77 (6.12) | 1006.48 | 802.98 | 30.5% | 12.9% | 4.6% |
 | `v2` 새 매장 | 371.05 | RLOO-PPO 701.03 (4.40) | 744.74 (6.60) | 991.12 | 811.63 | 29.3% | 13.6% | 5.9% |
-| `v2` val 매장 | 350.73 | RLOO-PPO 671.97 (5.46) | 712.12 (3.73) | 936.61 | - | 28.3% | - | 5.6% |
+| `v2` 보류 매장 | 350.73 | RLOO-PPO 671.97 (5.46) | 712.12 (3.73) | 936.61 | 767.88 | 28.3% | 12.5% | 5.6% |
 
 <details>
 <summary><code>v0</code> · <code>v1</code> 결과표</summary>
@@ -174,17 +175,19 @@ flowchart LR
 | `v0` 검증 기간 | 174.55 | GRPO 368.29 (3.37) | 366.77 (4.30) | 616.44 | 420.64 | 40.3% | 12.4% | −0.4% |
 | `v0` 미래 기간 | 226.08 | GRPO 431.76 (3.15) | 437.98 (7.89) | 750.01 | 474.18 | 42.4% | 8.9% | 1.4% |
 | `v0` 새 매장 | 218.97 | GRPO 428.64 (5.31) | 428.85 (6.80) | 731.49 | 475.93 | 41.4% | 9.9% | 0.0% |
-| `v0` val 매장 | 210.95 | GRPO 414.51 (3.74) | 418.01 (6.69) | 705.28 | - | 41.2% | - | 0.8% |
+| `v0` 보류 매장 | 210.95 | GRPO 414.51 (3.74) | 418.01 (6.69) | 705.28 | 456.83 | 41.2% | 9.3% | 0.8% |
 | `v1` 검증 기간 | 333.57 | RLOO-PPO 663.44 (11.12) | 694.78 (6.62) | 861.69 | 753.89 | 23.0% | 12.0% | 4.5% |
 | `v1` 미래 기간 | 374.56 | RLOO-PPO 735.30 (5.93) | 757.53 (9.52) | 1006.48 | 849.81 | 26.9% | 13.5% | 2.9% |
 | `v1` 새 매장 | 377.95 | RLOO-PPO 740.57 (3.55) | 766.77 (9.17) | 991.12 | 851.60 | 25.3% | 13.0% | 3.4% |
-| `v1` val 매장 | 357.60 | RLOO-PPO 709.01 (2.41) | 733.20 (3.96) | 936.61 | - | 24.3% | - | 3.3% |
+| `v1` 보류 매장 | 357.60 | RLOO-PPO 709.01 (2.41) | 733.20 (3.96) | 936.61 | 808.03 | 24.3% | 12.3% | 3.3% |
 
 </details>
 
-최고 RL은 프리셋마다 검증 기간 비용이 가장 낮은 알고리즘이다. 튜닝 휴리스틱은 CBS·Perishable CBS의 배수를 학습 구간 사례로만 골랐을 때 둘 중 비용이 낮은 정책이다(`v0` CBS ×4.75, `v1` Perishable CBS ×3.75, `v2` Perishable CBS ×4, [`cbs_tuned.json`](docs/results/main-20261208/cbs_tuned.json)). val 매장은 튜닝 휴리스틱을 평가하지 않았다. Hindsight Oracle 값은 MILP 계획을 시뮬레이터로 재생한 비용이다. 절감률은 (비교 정책 비용 − 최고 RL 비용) / 비교 정책 비용이다.
+최고 RL은 프리셋마다 검증 기간 비용이 가장 낮은 알고리즘이다.
 
+개발 중 학습 매장의 미래 기간과 새 매장(`eval`) 결과를 본 뒤 정책 구조와 학습 설정을 조정했다. 최종 실험에서는 학습 매장의 검증 기간(57~70일)에서 RL 설정과 프리셋별 대표 알고리즘을 골랐다. 보류 매장(`val`)은 최종 설계와 설정 선택에 쓰지 않았다. [개발 단계의 평가 기록](docs/results/campaigns/README.md)
 
+튜닝 휴리스틱 열은 학습 구간에서 CBS와 Perishable CBS의 배수를 각각 고정한 뒤, 평가 구간별로 두 정책의 평균 비용 중 작은 값을 실었다. Hindsight Oracle 열은 미래 수요를 아는 MILP 계획을 재고 시뮬레이터에서 재생한 비용이다. 일부 사례에서 MILP 목적값보다 커서 사후 비교 기준으로 사용한다. 절감률은 (비교 정책 비용 − 최고 RL 비용) / 비교 정책 비용이다. [튜닝 배수와 정책별 비용](docs/results/main-20261208/cbs_tuned.json)
 
 **정책 경사 5종(RLOO-PPO, GRPO, PPO-GAE, PPO-MC, A2C)은 모든 프리셋에서 마지막 750 collections 시점의 검증 기간 비용이 가장 낮았다.** 학습이 진행되며 비용이 내려가(`v2` RLOO-PPO 50 collections 733.9, 750 collections 627.2), Double DQN만 `v0`(500: 396.0, 750: 398.8)과 `v1`(500: 699.4, 750: 705.7)에서 500 collections가 더 낮았다.
 
@@ -208,11 +211,12 @@ flowchart LR
 
 ## 토의 및 결론
 
-- **RL의 이득은 보관 용량 제약을 더한 단계부터 분명해진다.** 요인 분해에서 보관 상한만 더한 단계의 GRPO − GBDT Shelf-Aware 비용 차이는 −22.8 [−26.2, −19.4]였고, 고정 발주비만 더한 단계는 +0.7 [−8.4, +9.8]로 구간에 0이 포함됐다. 이후 `v1`과 `v2`에서 RLOO-PPO의 GBDT Shelf-Aware 대비 검증 비용 차이는 각각 −31.3, −42.6이었다. [요인 분해](docs/results/main-20261208/README.md#요인-분해)
-- **RLOO-PPO는 용량 초과·폐기·고정 발주 비용을 줄이면서도 품절 비용은 GBDT Shelf-Aware와 같은 수준으로 유지했다.** `v2` 검증 기간에서 용량 초과 비용은 9.7 vs 26.2(차이 −16.5 [−26.1, −6.9]), 폐기 비용은 44.9 vs 59.4(−14.5 [−24.1, −4.8]), 고정 발주 비용은 94.3 vs 103.2(−8.9 [−11.7, −6.2])로 낮았고, 품절 비용은 384.8 vs 386.0(−1.2 [−17.2, +14.9])으로 차이가 없었다. [수요 구간별 발주 분석](docs/results/main-20261208/ordering_analysis.md)
+- **RL의 이득은 보관 용량 제약을 더한 단계부터 분명해진다.** 검증 기간의 요인 분해에서 보관 상한만 더한 단계의 GRPO − GBDT Shelf-Aware 비용 차이는 −22.8 [−26.2, −19.4]였고, 고정 발주비만 더한 단계는 +0.7 [−8.4, +9.8]로 구간에 0이 포함됐다. 이후 `v1`과 `v2`에서 RLOO-PPO의 GBDT Shelf-Aware 대비 검증 비용 차이는 각각 −31.3, −42.6이었다. [요인 분해](docs/results/main-20261208/README.md#요인-분해)
+- **RLOO-PPO는 용량 초과·고정 발주·폐기 비용을 줄였고, 품절 비용은 차이의 구간이 0을 포함했다.** `v2` 미래 기간에서 GBDT Shelf-Aware 대비 비용 차이는 용량 초과비 −16.8, 고정 발주비 −10.1, 폐기비 −8.9였고, 품절비 차이 +2.8의 95% 구간 [−13.9, +19.6]은 0을 포함한다. [비용 항목별 비교](docs/results/main-20261208/ordering_analysis.md#future-1)
 - **RL 6종 중 RLOO-PPO와 GRPO가 가장 낮은 비용을 보였고, 이 이득의 일부는 학습 CRN에서 온다.** 두 알고리즘은 모든 프리셋의 검증 기간에서 1·2위이며, 같은 시나리오에서 모은 episode끼리 비교해 advantage를 구한다. CRN을 빼면 RLOO-PPO의 `v2` 검증 비용이 627.24에서 640.06으로 높아진다(+12.8 [+4.9, +20.7]). 그래도 PPO-GAE 654.35, PPO-MC 654.46보다 낮다.
-- **수요가 매우 큰 사례에서는 GBDT Shelf-Aware가 더 낮은 비용을 보였다.** `v2` 미래 기간에서 일평균 기본 수요가 30을 넘는 사례 41개(8.0%)의 RLOO-PPO − GBDT Shelf-Aware 비용 차이는 +106.5 [+40.1, +172.9]이고, 미래 기간 전체 차이 −33.7에 +8.5를 더했다. [수요 구간별 발주 분석](docs/results/main-20261208/ordering_analysis.md#future)
+- **수요가 매우 큰 사례에서는 GBDT Shelf-Aware가 더 낮은 비용을 보였다.** `v2` 미래 기간에서 일평균 기본 수요가 30을 넘는 사례 41개(8.0%)의 RLOO-PPO − GBDT Shelf-Aware 비용 차이는 +106.5 [+40.1, +172.9]이고, 미래 기간 전체 차이 −33.7에 +8.5를 더했다. 발주 가능일 중 상한 40개를 선택한 비율은 RLOO-PPO 44.6%, GBDT 65.7%였다. [수요 구간별 발주 분석](docs/results/main-20261208/ordering_analysis.md#future)
 - **학습량을 늘리면 PPO 계열의 검증 비용이 소폭 더 낮아진다.** 1500 collections에서는 PPO 계열 4종(GRPO · RLOO-PPO · PPO-GAE · PPO-MC)의 검증 비용이 3개 프리셋 모두에서 750 collections보다 낮았다(12개 비교 평균 −1.7%). [학습량 1500 collections](docs/results/main-20261208/README.md#학습량-1500-collections)
+- **평가는 복원 수요를 재생한 시뮬레이터 결과이므로 실제 매장의 절감 폭은 현장 데이터로 확인해야 한다.** 최종 평가의 절감률은 78~91일의 수요와 비용 설정에서 얻은 값이며, `v2`의 다른 시기 성능은 추가 기간 자료로 확인해야 한다. [환경과 평가 설정](docs/environment.md)
 
 ## 검증 방법과 한계
 
@@ -236,11 +240,11 @@ python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-rl.txt
 
-# 단위·회귀 테스트 60개 실행 (CUDA 전용 1개는 CPU 환경에서 건너뜀)
+# 단위·회귀 테스트 61개 실행 (CUDA 전용 1개는 CPU 환경에서 건너뜀)
 OMP_NUM_THREADS=1 PYTHONPATH=. python -m unittest discover -s tests -v
 ```
 
-데이터 준비: 원본을 내려받아 처리본, 매장 분할, 49일·70일 경계 리플레이를 만든다([데이터 준비](docs/data.md)).
+원본을 내려받아 처리본과 매장 분할을 만든다. **배포 모델을 평가할 때는 70일 리플레이만 준비하면 된다.** 검증 기간(설정 선택)과 짧은 학습 예제에는 49일 리플레이를 쓴다. [데이터 준비](docs/data.md)
 
 ```bash
 mkdir -p data/raw/freshretailnet-50k/data
@@ -250,26 +254,28 @@ for f in train eval; do
     --output data/raw/freshretailnet-50k/data/$f.parquet
 done
 PYTHONPATH=. python -m scripts.build_processed_dataset
-PYTHONPATH=. python -m scripts.build_inventory_replay --fit-days 49
 PYTHONPATH=. python -m scripts.build_inventory_replay --fit-days 70
 ```
 
-[배포 모델 평가](#model-evaluation)는 70일 리플레이에서 바로 실행할 수 있다.
+70일 리플레이 준비가 끝나면 바로 [배포 모델 평가](#model-evaluation)로 이동한다. 1차 학습이나 전체 캠페인을 재현하는 경우에는 아래 49일 리플레이도 만든다.
 
 ```bash
+PYTHONPATH=. python -m scripts.build_inventory_replay --fit-days 49
+
 # 1) 휴리스틱 + GBDT + Hindsight Oracle 평가
 OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.eval_inventory_sim \
   data/processed/inventory_replay_49.parquet \
   --stage validation --preset v2 --calibrate-promo-lifts --include-ml --limit 512 --seed 43
 
-# 2) RLOO-PPO 단일 학습 (짧은 확인용, 250 collections)
+# 2) RLOO-PPO 단일 학습 (짧은 확인용, 수집 회차 250회)
+# 이 예제는 학습률·엔트로피 계수를 고정한다. 대표 결과는 수집 750회 동안 학습률을 코사인 곡선으로, 엔트로피 계수를 선형으로 줄였다.
 OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.train_inventory_ppo \
   data/processed/inventory_replay_49.parquet \
   --preset v2 --algo rloo_ppo --arch hurdle_mlp --hidden-size 128 --group-size 4 \
   --calibrate-promo-lifts --updates 250 --episodes-per-update 64 --learning-rate 3e-3 \
   --output runs/v2-rloo-hurdle-seed42.pt
 
-# 3) 결과표와 같은 설정(750 collections, 알고리즘별 hyperparameter)의 전체 캠페인 + 요인 분해 + 그래프 생성
+# 3) 결과표와 같은 설정(수집 회차 750회)의 전체 캠페인과 그래프 생성
 OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.run_local_campaign \
   --replay-49 data/processed/inventory_replay_49.parquet \
   --replay-70 data/processed/inventory_replay_70.parquet \
@@ -278,7 +284,7 @@ OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.run_local_campaign \
 PYTHONPATH=. python -m scripts.plot_campaign_diagnostics \
   --campaign-dir runs/v3/campaign_750 --docs-assets-dir docs/assets
 
-# 4) 튜닝 휴리스틱, 추가 확인(판촉 가정, 정책 구조, CRN), 결과표(summary.md) 생성
+# 4) 새 실행의 휴리스틱 튜닝과 보조 진단
 OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.tune_cbs \
   --replay-49 data/processed/inventory_replay_49.parquet \
   --replay-70 data/processed/inventory_replay_70.parquet \
@@ -286,6 +292,11 @@ OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.tune_cbs \
 OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.run_supplementary \
   --replay-49 data/processed/inventory_replay_49.parquet \
   --algo-settings docs/results/main-20261208/algo_settings.json --output-dir runs/v3/supplementary
+```
+
+배포한 결과표만 다시 만들려면 아래 명령을 쓴다. `summarize.py`는 [최종 캠페인 폴더](docs/results/main-20261208/)에 보관한 CSV·JSON을 읽는다. 위 명령으로 생성한 새 실행의 결과는 지정한 `runs/v3/` 하위 폴더에 저장된다.
+
+```bash
 PYTHONPATH=. python docs/results/main-20261208/summarize.py > docs/results/main-20261208/summary.md
 ```
 
@@ -293,9 +304,9 @@ PYTHONPATH=. python docs/results/main-20261208/summarize.py > docs/results/main-
 
 ### 배포 모델 평가
 
-1~70일 자료로 학습한 최종 모델 90개(알고리즘 6종 × 프리셋 3개 × 학습 seed 5개)를 공개했다. 이 모델로 최종 캠페인의 미래 기간·새 매장·val 매장 결과를 냈다. [모델 릴리즈 `final-models-20261208`](https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/tag/final-models-20261208)
+1~70일 자료로 학습한 최종 모델 90개(알고리즘 6종 × 프리셋 3개 × 학습 시드 5개)를 공개했다. 이 모델로 미래 기간(학습 매장)·새 매장(`eval`)·보류 매장(`val`)을 평가했다. [모델 릴리즈 `final-models-20261208`](https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/tag/final-models-20261208)
 
-위 데이터 준비를 마친 뒤, 저장소 루트에서 `v2` RLOO-PPO의 seed 42 체크포인트를 미래 기간(78~91일)의 512개 사례에 평가한다. 체크포인트에 저장된 환경 설정과 인코더를 사용한다.
+70일 리플레이를 준비한 뒤 저장소 루트에서 릴리즈 아카이브를 내려받는다. 아래 명령은 `v2` RLOO-PPO의 학습 시드 42 체크포인트에 저장된 환경 설정과 인코더로 미래 기간(78~91일)의 시나리오 512개를 평가한다.
 
 ```bash
 curl -fLO https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/download/final-models-20261208/final-models-refit70.tar.gz
@@ -306,7 +317,7 @@ OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.eval_inventory_sim \
   --checkpoint refit_70/v2/rloo_ppo_seed42.pt --limit 512 --seed 43
 ```
 
-`results.checkpoint.mean_cost`의 기준값은 **698.92**이고, 대표 결과표의 **699.04**는 학습 seed 5개의 평균이다. 출력의 `case_ids_sha256`으로 캠페인과 같은 사례를 썼는지 확인할 수 있다. [시행별 결과 CSV](docs/results/main-20261208/all_trials.csv#L525)
+`results.checkpoint.mean_cost`의 기준값은 **698.92**이고, 대표 결과표의 **699.04**는 학습 시드 5개의 평균이다. 출력의 `case_ids_sha256`으로 캠페인과 같은 평가 시나리오를 썼는지 확인한다. [시행별 결과 CSV](docs/results/main-20261208/all_trials.csv#L525)
 
 ### 폴더 구조
 
@@ -333,9 +344,8 @@ OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.eval_inventory_sim \
 | state·action·reward, 프리셋, 학습·평가 구간 | [환경과 평가 설정](docs/environment.md) |
 | RL 알고리즘, hyperparameter, 실행 명령 | [학습과 평가](docs/training.md) |
 | 결과, 알고리즘 비교, 요인 분해, 행동 분석, 토의 | [실험 결과와 해석](docs/experiments.md) |
-| 최종 캠페인의 모든 결과표, 바뀐 점, 실행 명령 | [최종 캠페인 결과](docs/results/main-20261208/README.md) |
-| 언어 모델 Kev-4B를 발주 정책으로 호출하는 연결 점검(성능 비교 제외) | [Kev 연결](docs/kev.md) |
-| 보고서 발표 자료(HTML·PPTX·PDF)와 생성·편집 방법 | [보고서 발표 자료](docs/report/README.md) |
+| 최종 캠페인의 정책별 결과표, 신뢰구간, 실행 명령 | [최종 캠페인 결과](docs/results/main-20261208/README.md) |
+| 제출용 PPTX·PDF와 생성·편집 방법 | [보고서 발표 자료](docs/report/README.md) |
 
 ## 참고 문헌
 

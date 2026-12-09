@@ -3,7 +3,7 @@
 The official baseline stays CappedBaseStock(multiplier=3.0) (docs/training.md); this script
 adds train-tuned CBS and Perishable CBS as separate reference rows. For each preset the
 multiplier is chosen on cases from the training stage only (train, days 1-49, before the
-validation evaluation; refit, days 1-70, before the final/unseen evaluation) and then
+validation evaluation; refit, days 1-70, before evaluation on training, new and held-out stores) and then
 evaluated once on the campaign's fixed evaluation cases.
 """
 
@@ -25,7 +25,7 @@ from scripts import run_local_campaign as campaign
 from scripts.seed_confidence_intervals import load_final_costs, seed_interval
 
 # phase -> (training stage, fit days, evaluation stages), as in run_local_campaign.main
-PHASES = {"validation_49": ("train", 49, ["validation"]), "refit_70": ("refit", 70, ["final", "unseen"])}
+PHASES = {"validation_49": ("train", 49, ["validation"]), "refit_70": ("refit", 70, ["final", "unseen", "unseen_val"])}
 DEFAULT_MULTIPLIERS = {"capped_base_stock": 3.0, "perishable_cbs": 2.5}
 TUNED_MODELS = tuple(f"{name}_tuned" for name in DEFAULT_MULTIPLIERS)
 

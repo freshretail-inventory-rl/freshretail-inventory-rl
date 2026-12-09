@@ -1,4 +1,9 @@
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -26,6 +31,19 @@ def panel():
 
 
 class InventoryDataTest(unittest.TestCase):
+    def test_preprocessing_help_exits_before_creating_data(self):
+        script = Path(__file__).resolve().parents[1] / "scripts" / "build_processed_dataset.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scripts").mkdir()
+            isolated_script = shutil.copy(script, root / "scripts")
+            result = subprocess.run(
+                [sys.executable, "-B", isolated_script, "--help"], cwd=root,
+                capture_output=True, text=True, check=True,
+            )
+            self.assertIn("usage:", result.stdout)
+            self.assertFalse((root / "data").exists())
+
     def test_fit_uses_training_stores_and_cutoff(self):
         df = panel()
         prior = fit_priors(df, 49)
