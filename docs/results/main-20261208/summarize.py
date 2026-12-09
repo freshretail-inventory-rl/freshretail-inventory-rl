@@ -152,14 +152,13 @@ def supplementary(base: dict) -> None:
         oracle, cbs, gbdt, rl = (costs(table, preset, "validation", m, phase=phase)
                                  for m in ("hindsight_oracle", "capped_base_stock", GBDT, "rl_rloo_ppo"))
         print(f"| {label} | {oracle[0]:.2f} | {cbs[0]:.2f} | {msd(gbdt)} | {msd(rl)} | {fmt(welch_interval(rl, gbdt))} |")
-    print("\n## Architecture and CRN checks (v2 validation, 5 seeds; variant - campaign setting)")
+    print("\n## Policy architecture comparison (v2 validation, 5 training seeds)")
     print("| variant | variant mean (SD) | campaign mean (SD) | variant - campaign | variant - GBDT SA |")
     sa = costs(base, "v2", "validation", GBDT)
-    for phase, model, ref in (("arch_ablation_49", "rl_rloo_ppo_no_anchor", "rl_rloo_ppo"),
-                              ("crn_ablation_49", "rl_rloo_ppo_no_crn", "rl_rloo_ppo"),
-                              ("crn_ablation_49", "rl_grpo_no_crn", "rl_grpo")):
-        var, camp = costs(supp, "v2", "validation", model, phase=phase), costs(base, "v2", "validation", ref)
-        print(f"| {model} | {msd(var)} | {msd(camp)} | {fmt(welch_interval(var, camp))} | {fmt(welch_interval(var, sa))} |")
+    model = "rl_rloo_ppo_no_anchor"
+    var = costs(supp, "v2", "validation", model, phase="arch_ablation_49")
+    camp = costs(base, "v2", "validation", "rl_rloo_ppo")
+    print(f"| {model} | {msd(var)} | {msd(camp)} | {fmt(welch_interval(var, camp))} | {fmt(welch_interval(var, sa))} |")
 
 
 def hparams() -> None:
