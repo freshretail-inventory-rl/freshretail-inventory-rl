@@ -41,6 +41,7 @@
     - [배포 모델 평가](#model-evaluation)
     - [폴더 구조](#폴더-구조)
 12. [➤ 문서 구성](#문서-구성)
+13. [➤ 참고 문헌](#참고-문헌)
 
 </details>
 
@@ -310,3 +311,32 @@ OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.eval_inventory_sim \
 | 최종 캠페인의 모든 결과표, 바뀐 점, 실행 명령 | [최종 캠페인 결과](docs/results/main-20261208/README.md) |
 | 언어 모델 Kev-4B를 발주 정책으로 호출하는 연결 점검(성능 비교 제외) | [Kev 연결](docs/kev.md) |
 | 보고서 발표 자료(HTML·PPTX·PDF)와 생성·편집 방법 | [보고서 발표 자료](docs/report/README.md) |
+
+## 참고 문헌
+
+시뮬레이터의 구조와 비용·보상 식, 기준선 정책, 강화학습 알고리즘을 설계하고 검토하는 과정에서 아래 문헌을 참고했다. 알고리즘별 구현과 원문헌은 [학습과 평가](docs/training.md)에, 환경의 비용·보상 식은 [환경과 평가 설정](docs/environment.md)에, 수요 복원과 판촉 lift 추정 식은 [데이터 준비](docs/data.md)에 있다.
+
+**데이터와 수요 복원**
+- Wang et al., 2025. [FreshRetailNet-50K: A Stockout-Annotated Censored Demand Dataset for Latent Demand Recovery and Forecasting in Fresh Retail](https://arxiv.org/abs/2505.16319).
+- Huh et al., 2011. [Adaptive Data-Driven Inventory Control with Censored Demand Based on Kaplan-Meier Estimator](https://econpapers.repec.org/RePEc:inm:oropre:v:59:y:2011:i:4:p:929-941). Operations Research 59(4).
+- Jain et al., 2015. [Demand Estimation and Ordering Under Censoring: Stock-Out Timing Is (Almost) All You Need](https://econpapers.repec.org/RePEc:inm:oropre:v:63:y:2015:i:1:p:134-150). Operations Research 63(1).
+
+**재고 환경과 기준선 정책(판매 손실, 입고 지연, capped base-stock)**
+- Zipkin, 2008. [Old and New Methods for Lost-Sales Inventory Systems](https://econpapers.repec.org/RePEc:inm:oropre:v:56:y:2008:i:5:p:1256-1263). Operations Research 56(5).
+- Huh et al., 2009. [Asymptotic Optimality of Order-Up-To Policies in Lost Sales Inventory Systems](https://econpapers.repec.org/RePEc:inm:ormnsc:v:55:y:2009:i:3:p:404-420). Management Science 55(3).
+- Goldberg et al., 2016. [Asymptotic Optimality of Constant-Order Policies for Lost Sales Inventory Models with Large Lead Times](https://arxiv.org/abs/1211.4063). Mathematics of Operations Research 41(3).
+- Xin, 2021. [Understanding the Performance of Capped Base-Stock Policies in Lost-Sales Inventory Models](https://econpapers.repec.org/RePEc:inm:oropre:v:69:y:2021:i:1:p:61-70). Operations Research 69(1).
+
+**재고 관리에 대한 강화학습 적용**
+- Gijsbrechts et al., 2022. [Can Deep Reinforcement Learning Improve Inventory Management? Performance on Lost Sales, Dual-Sourcing, and Multi-Echelon Problems](https://ideas.repec.org/a/inm/ormsom/v24y2022i3p1349-1368.html) Manufacturing & Service Operations Management 24(3).
+- De Moor et al., 2022. [Reward Shaping to Improve the Performance of Deep Reinforcement Learning in Perishable Inventory Management](https://econpapers.repec.org/RePEc:eee:ejores:v:301:y:2022:i:2:p:535-545). European Journal of Operational Research 301(2).
+- Temizöz et al., 2020. [Deep Controlled Learning for Inventory Control](https://arxiv.org/abs/2011.15122).
+
+**강화학습 알고리즘과 학습 설계**
+- Schulman et al., 2017. [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347) (PPO).
+- Schulman et al., 2016. [High-Dimensional Continuous Control Using Generalized Advantage Estimation](https://arxiv.org/abs/1506.02438). ICLR 2016 (GAE).
+- van Hasselt et al., 2016. [Deep Reinforcement Learning with Double Q-Learning](https://arxiv.org/abs/1509.06461). AAAI 2016 (Double DQN).
+- Kool et al., 2019. Buy 4 REINFORCE Samples, Get a Baseline for Free! ICLR 2019 Workshop; Ahmadian et al., 2024. [Back to Basics: Revisiting REINFORCE Style Optimization for Learning from Human Feedback in LLMs](https://arxiv.org/abs/2402.14740) (RLOO).
+- Shao et al., 2024. [DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models](https://arxiv.org/abs/2402.03300) (GRPO).
+- Mao et al., 2019. [Variance Reduction for Reinforcement Learning in Input-Driven Environments](https://arxiv.org/abs/1807.02264). ICLR 2019 (외생 입력 경로에 따른 분산을 줄이는 기준선, 같은 수요 경로 그룹의 leave-one-out 평균 기준선에 참고).
+- Pardo et al., 2018. [Time Limits in Reinforcement Learning](https://arxiv.org/abs/1712.00378). ICML 2018 (고정 길이 에피소드의 남은 일수 입력과 종료 가치).
