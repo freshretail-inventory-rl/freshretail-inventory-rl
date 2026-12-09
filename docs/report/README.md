@@ -1,11 +1,11 @@
 # 보고서 발표 자료
 
-제출용 보고서는 PowerPoint 편집본과 같은 파일에서 변환한 PDF다. HTML판은 이전 발표 자료로 보관한다.
+공식 제출본은 아래 PowerPoint 편집본과 여기서 변환한 PDF다. 보관용 HTML과 그 PDF에는 비용 차이를 학습 시 공통 난수(CRN) 제거 효과로 해석한 예전 수치가 남아 있다. 당시 실행은 에피소드별 수요 난수 시드도 고정하지 않았다. 최종 보고서는 같은 방식으로 묶어 수집한 정책끼리의 대조 결과를 제시한다. [최종 캠페인](../results/main-20261208/README.md) · [묶음 수집 대조 실험](../results/v1-controls-20261208/README.md)
 
 | 판 | 결과물 | 생성 스크립트 | 용도 |
 |---|---|---|---|
-| PowerPoint 25장 | [`freshretail_inventory_rl.pptx`](freshretail_inventory_rl.pptx), [`freshretail_inventory_rl.pdf`](freshretail_inventory_rl.pdf) | `build_deck.py` | 제출용 편집본과 GitHub 열람용 PDF |
-| HTML 슬라이드 27장 | `freshretail_inventory_rl.html`, `freshretail_inventory_rl_html.pdf` | `build_html_deck.py` | 이전 발표 자료 |
+| PowerPoint 26장 | [`freshretail_inventory_rl.pptx`](freshretail_inventory_rl.pptx), [`freshretail_inventory_rl.pdf`](freshretail_inventory_rl.pdf) | `build_deck.py` | 제출용 편집본과 GitHub 열람용 PDF |
+| HTML 슬라이드 27장 | [HTML](freshretail_inventory_rl.html), [HTML에서 변환한 PDF](freshretail_inventory_rl_html.pdf) | `build_html_deck.py` | 이전 발표 자료 보관용 |
 
 결과물은 모두 스크립트로 다시 만든다. 결과물 파일을 직접 고치면 다음 생성 때 덮어써지므로, 내용은 스크립트에서 고친다.
 
@@ -22,14 +22,14 @@
 | `tools/html_to_pdf.js` | HTML 판을 1920×1080 PDF로 저장한다 |
 | `tools/pptx_to_pdf.py` | PowerPoint 판을 LibreOffice로 PDF 저장한다. 한글과 영문·숫자 사이에 LibreOffice가 넣는 간격을 끈다 |
 | `tools/package.json`, `tools/package-lock.json` | Node 의존성(playwright 1.57.0)과 `npm run check`, `npm run pdf` 정의 |
-| `requirements.txt` | 생성에 필요한 Python 패키지(python-pptx, matplotlib) |
+| `requirements.txt` | 제출본 생성에 쓰는 Python 패키지(python-pptx, Matplotlib, SciPy) |
 
 ## 준비
 
 한 번만 하면 된다. 명령은 모두 저장소 루트에서 실행한다.
 
-- Python 3.12와 Node.js 18 이상이 필요하다(macOS: `brew install python@3.12 node`).
-- PowerPoint 판과 그림은 Noto Sans KR 글꼴을 쓴다(macOS: `brew install --cask font-noto-sans-kr`). HTML 판은 Pretendard와 JetBrains Mono를 CDN에서 불러오므로 인터넷 연결이 필요하다.
+- 제출본은 Python 3.12로 생성한다. 보관용 HTML을 점검하거나 PDF로 변환할 때는 Node.js 18 이상도 필요하다.
+- PowerPoint 판은 Noto Sans KR 글꼴을 쓴다(macOS에서는 `brew install --cask font-noto-sans-kr`). 그림 생성 스크립트는 Noto Sans KR을 우선 사용하고, 설치돼 있지 않으면 NanumGothic을 사용한다. HTML 판은 Pretendard와 JetBrains Mono를 CDN에서 불러오므로 인터넷 연결이 필요하다.
 - PowerPoint 판의 PDF를 만들 때만 [LibreOffice](https://www.libreoffice.org/)가 필요하다.
 
 ```bash
@@ -38,13 +38,15 @@ source .venv/bin/activate
 python -m pip install -r docs/report/requirements.txt
 ```
 
+이후 `python` 명령은 `.venv`를 활성화한 상태를 가정한다. 학습 곡선은 `validation_49_results.json`, 학습 시드에 따른 신뢰구간 그림은 `seed_ci_vs_gbdt_sa.json`에서 읽는다. PowerPoint 16·20쪽의 Welch 구간은 보고서 생성 시 보관된 시행별 CSV에서 계산한다. 해당 CSV·JSON은 [최종 캠페인 폴더](../results/main-20261208/)에 있다.
+
+보관용 HTML의 화면 점검·PDF 변환 도구는 아래 명령으로 설치한다.
+
 ```bash
 (cd docs/report/tools && npm ci && npx playwright install chromium)
 ```
 
-이후 `python` 명령은 `.venv`를 활성화한 상태를 가정한다. 학습 곡선은 `docs/results/main-20261208/validation_49_results.json`, seed 신뢰구간은 같은 폴더의 `seed_ci_vs_gbdt_sa.json`에서 읽으므로 데이터 다운로드나 학습은 필요 없다.
-
-- Noto Sans KR을 설치하기 전에 matplotlib을 실행한 적이 있으면 그림의 한글이 네모로 나온다. 이때는 `rm -f "$(python -c 'import matplotlib; print(matplotlib.get_cachedir())')"/fontlist-*.json`으로 글꼴 캐시를 지운다.
+- 글꼴을 설치한 뒤에도 그림에 한글이 네모로 나오면 `rm -f "$(python -c 'import matplotlib; print(matplotlib.get_cachedir())')"/fontlist-*.json`으로 Matplotlib 글꼴 캐시를 지우고 그림을 다시 만든다.
 - `npx playwright install chromium`을 쓸 수 없는 환경에서는 `PW_EXE=/path/to/chrome`으로 설치된 Chrome·Chromium을 지정한다.
 
 ## 다시 만들기
@@ -145,11 +147,12 @@ def new_result():
 
 - 제목은 `주제: 핵심` 형태의 명사구로 쓴다. 제목에 부연 설명을 붙이지 않는다.
 - 비교 수치는 양쪽과 차이를 모두 적는다(`RLOO-PPO vs GBDT Shelf-Aware: 627.24 vs 669.88, 차이 −42.6 [−51.1, −34.2]`).
-- 굵은 글씨는 1위, 밑줄은 2위에만 쓰고, 한 열(또는 한 목록) 안에서 순위를 가릴 때만 쓴다. 행마다, 그래프 범주마다 표시하지 않는다. 예외로 한 지표의 2차원 격자인 hyperparameter 히트맵은 격자 전체에서 1·2위를 표시한다. 사후 최적 하한인 Hindsight Oracle은 순위에서 뺀다. 비교 대상이 둘이면 1위만 굵게 한다. 제목 외의 머리말, 표 머리행, 라벨은 굵게 하지 않는다.
-- 기술 용어는 공식 영어 표기를 그대로 쓰고(advantage, learning rate, collection), 내부 약어나 실험 ID는 쓰지 않는다.
-- 대표 표는 [최종 캠페인](../results/main-20261208/README.md)의 `summary.md`, `ordering_analysis.md`와 CSV·JSON을 사용한다. `v1` 보조 검증은 [별도 대조 실험](../results/v1-controls-20261208/README.md)의 설정과 시행별 원자료를 따른다.
+- 굵은 글씨는 1위, 밑줄은 2위에만 쓰고, 한 열(또는 한 목록) 안에서 순위를 가릴 때만 쓴다. 행마다, 그래프 범주마다 표시하지 않는다. 예외로 한 지표의 2차원 격자인 hyperparameter 히트맵은 격자 전체에서 1·2위를 표시한다. Hindsight Oracle은 미래 수요를 아는 MILP 계획의 재생 비용이므로 정책 순위에서 뺀다. 비교 대상이 둘이면 1위만 굵게 한다. 제목 외의 머리말, 표 머리행, 라벨은 굵게 하지 않는다.
+- 평가 구간은 검증 기간(설정 선택), 미래 기간(학습 매장), 새 매장(`eval`), 보류 매장(`val`), `v1` 추가 기간 평가로 구분한다. 시나리오, 에피소드, 수집 회차(collection), 학습 시드, 평균 14일 총비용, 비용 차이, 절감률 표기를 사용한다.
+- 비용 항목은 재고 보유비·품절비·폐기비·고정 발주비·용량 초과비·판촉비로 표기한다.
+- 대표 표와 결론은 [최종 캠페인](../results/main-20261208/README.md)의 `summary.md`, `ordering_analysis.md`와 CSV·JSON을 사용한다. `v1` 추가 기간 평가는 [별도 대조 실험](../results/v1-controls-20261208/README.md)의 설정과 시행별 원자료를 따른다.
 
 ## 확인할 것
 
-- 제출 전 표지, 팀원 기여 슬라이드의 학번·이름과 팀원별 기여 내용을 채운다(현재 일부가 비어 있다).
-- 생성 후 `npm run check`로 넘침이 없는지 확인하고, PDF를 열어 표지와 그래프를 눈으로 확인한다.
+- 1쪽 표지에 팀명·팀원 3명의 학번과 이름·GitHub 저장소 링크가 있고, 25쪽에 팀원별 기여와 공개 자료, 26쪽에 참고문헌이 있는지 확인한다.
+- 제출용 PDF를 열어 PPTX와 페이지 수와 내용이 일치하는지 확인한다. 표와 그래프의 글자, 줄바꿈, 링크도 확인한다. `npm run check`는 보관 중인 HTML판에 사용한다.

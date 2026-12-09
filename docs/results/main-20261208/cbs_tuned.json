@@ -316,6 +316,102 @@
       "model": "perishable_cbs_tuned",
       "multiplier": 4.0,
       "mean_cost": 811.6326171874983
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "stage": "unseen_val",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "mean_cost": 705.27734375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "stage": "unseen_val",
+      "model": "capped_base_stock_tuned",
+      "multiplier": 4.75,
+      "mean_cost": 456.826171875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "stage": "unseen_val",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "mean_cost": 853.2421875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v0",
+      "stage": "unseen_val",
+      "model": "perishable_cbs_tuned",
+      "multiplier": 4.75,
+      "mean_cost": 456.826171875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "stage": "unseen_val",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "mean_cost": 936.60546875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "stage": "unseen_val",
+      "model": "capped_base_stock_tuned",
+      "multiplier": 3.75,
+      "mean_cost": 822.841796875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "stage": "unseen_val",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "mean_cost": 1046.484375
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v1",
+      "stage": "unseen_val",
+      "model": "perishable_cbs_tuned",
+      "multiplier": 3.75,
+      "mean_cost": 808.029296875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "stage": "unseen_val",
+      "model": "capped_base_stock",
+      "multiplier": 3.0,
+      "mean_cost": 936.60546875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "stage": "unseen_val",
+      "model": "capped_base_stock_tuned",
+      "multiplier": 3.75,
+      "mean_cost": 822.841796875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "stage": "unseen_val",
+      "model": "perishable_cbs",
+      "multiplier": 2.5,
+      "mean_cost": 1040.8576171875
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "stage": "unseen_val",
+      "model": "perishable_cbs_tuned",
+      "multiplier": 4.0,
+      "mean_cost": 767.8775390624994
     }
   ],
   "tune_curve": [
@@ -2153,6 +2249,39 @@
     },
     {
       "phase": "refit_70",
+      "preset": "v0",
+      "stage": "unseen_val",
+      "capped_base_stock": 705.27734375,
+      "perishable_cbs": 853.2421875,
+      "capped_base_stock_tuned": 456.826171875,
+      "perishable_cbs_tuned": 456.826171875,
+      "ml_gbdt_shelf_aware": {
+        "n": 5,
+        "mean": 418.014453125,
+        "ci_low": 409.7107577451586,
+        "ci_high": 426.31814850484136
+      },
+      "rl_rloo_ppo": {
+        "n": 5,
+        "mean": 416.923828125,
+        "ci_low": 411.8210631533188,
+        "ci_high": 422.0265930966812
+      },
+      "rl_rloo_ppo_minus_capped_base_stock_tuned": {
+        "n": 5,
+        "mean": -39.90234375,
+        "ci_low": -45.0051087216812,
+        "ci_high": -34.7995787783188
+      },
+      "rl_rloo_ppo_minus_perishable_cbs_tuned": {
+        "n": 5,
+        "mean": -39.90234375,
+        "ci_low": -45.0051087216812,
+        "ci_high": -34.7995787783188
+      }
+    },
+    {
+      "phase": "refit_70",
       "preset": "v1",
       "stage": "final",
       "capped_base_stock": 1006.4765625,
@@ -2219,6 +2348,39 @@
     },
     {
       "phase": "refit_70",
+      "preset": "v1",
+      "stage": "unseen_val",
+      "capped_base_stock": 936.60546875,
+      "perishable_cbs": 1046.484375,
+      "capped_base_stock_tuned": 822.841796875,
+      "perishable_cbs_tuned": 808.029296875,
+      "ml_gbdt_shelf_aware": {
+        "n": 5,
+        "mean": 733.19609375,
+        "ci_low": 728.2771520948537,
+        "ci_high": 738.1150354051464
+      },
+      "rl_rloo_ppo": {
+        "n": 5,
+        "mean": 709.006640625,
+        "ci_low": 706.0187495302307,
+        "ci_high": 711.9945317197694
+      },
+      "rl_rloo_ppo_minus_capped_base_stock_tuned": {
+        "n": 5,
+        "mean": -113.83515625,
+        "ci_low": -116.8230473447693,
+        "ci_high": -110.8472651552307
+      },
+      "rl_rloo_ppo_minus_perishable_cbs_tuned": {
+        "n": 5,
+        "mean": -99.02265625,
+        "ci_low": -102.0105473447693,
+        "ci_high": -96.0347651552307
+      }
+    },
+    {
+      "phase": "refit_70",
       "preset": "v2",
       "stage": "final",
       "capped_base_stock": 1006.4765625,
@@ -2281,6 +2443,39 @@
         "mean": -110.6007031249989,
         "ci_low": -116.06828625157696,
         "ci_high": -105.13311999842084
+      }
+    },
+    {
+      "phase": "refit_70",
+      "preset": "v2",
+      "stage": "unseen_val",
+      "capped_base_stock": 936.60546875,
+      "perishable_cbs": 1040.8576171875,
+      "capped_base_stock_tuned": 822.841796875,
+      "perishable_cbs_tuned": 767.8775390624994,
+      "ml_gbdt_shelf_aware": {
+        "n": 5,
+        "mean": 712.1155859374994,
+        "ci_low": 707.4837395982063,
+        "ci_high": 716.7474322767926
+      },
+      "rl_rloo_ppo": {
+        "n": 5,
+        "mean": 671.9687890624998,
+        "ci_low": 665.1855589632064,
+        "ci_high": 678.7520191617932
+      },
+      "rl_rloo_ppo_minus_capped_base_stock_tuned": {
+        "n": 5,
+        "mean": -150.87300781250016,
+        "ci_low": -157.65623791179354,
+        "ci_high": -144.0897777132068
+      },
+      "rl_rloo_ppo_minus_perishable_cbs_tuned": {
+        "n": 5,
+        "mean": -95.90874999999957,
+        "ci_low": -102.69198009929295,
+        "ci_high": -89.1255199007062
       }
     },
     {
