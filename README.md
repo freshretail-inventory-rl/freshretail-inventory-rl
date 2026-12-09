@@ -70,6 +70,9 @@ flowchart LR
     B --> C["시뮬레이터<br/>v0 · v1 · v2"]
     C --> D["정책 비교<br/>Oracle · CBS<br/>GBDT · RL"]
     D --> E["평가<br/>4개 구간"]
+    E ~~~ G["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
+    classDef ghost fill:none,stroke:none,color:none
+    class G ghost
 ```
 
 그림의 평가 4개 구간은 검증 기간, 미래 기간, 새 매장(eval), val 매장이다. Oracle은 미래 수요를 아는 사후 하한, CBS는 목표 재고 수준을 따르는 휴리스틱(capped base-stock) 기준선이며, eval·val 매장은 학습에 쓰지 않은 평가용 매장 분할이다(val 매장은 추가 최종 확인용). 구성 요소별 구현 위치는 다음과 같다.
