@@ -24,7 +24,9 @@ Outputs saved to `data/processed/`:
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -332,4 +334,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description="Build the FreshRetailNet-50K panel, store splits, and intraday profiles in data/processed/."
+    )
+    parser.parse_args()
     main()
