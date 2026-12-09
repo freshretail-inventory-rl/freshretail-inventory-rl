@@ -4,7 +4,7 @@
   "description": "HTML deck checks and PDF export with headless Chromium",
   "scripts": {
     "check": "node check_slides.js ../freshretail_inventory_rl.html ../.preview",
-    "pdf": "node html_to_pdf.js ../freshretail_inventory_rl.html ../freshretail_inventory_rl_html.pdf"
+    "pdf": "node html_to_pdf.js ../freshretail_inventory_rl.html ../freshretail-inventory-rl_발표자료.pdf"
   },
   "dependencies": {
     "playwright": "1.57.0"
