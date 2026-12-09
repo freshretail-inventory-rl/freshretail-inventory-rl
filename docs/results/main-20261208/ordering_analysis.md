@@ -1,7 +1,9 @@
 ## Ordering by base-demand bin (seed mean; RL / GBDT Shelf-Aware)
 
 ### validation
+
 | bin | n | orders/episode | units/order | position | overflow units | lost units | cost | RL - GBDT cost |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | <=6 | 149 | 5.55 / 6.71 | 11.0 / 8.2 | 19.3 / 17.4 | 0.00 / 0.00 | 9.7 / 13.3 | 305.1 / 346.7 | -41.6 [-48.9, -34.4] |
 | 6-9 | 152 | 7.11 / 8.09 | 11.5 / 9.6 | 24.4 / 23.6 | 0.00 / 0.11 | 17.9 / 20.9 | 372.3 / 424.8 | -52.5 [-60.8, -44.2] |
 | 9-14 | 101 | 9.09 / 9.46 | 13.2 / 12.9 | 34.5 / 35.8 | 0.13 / 0.95 | 29.2 / 28.8 | 518.9 / 557.2 | -38.3 [-63.2, -13.4] |
@@ -9,7 +11,9 @@
 | >30 | 37 | 11.85 / 11.94 | 33.1 / 35.7 | 96.9 / 105.9 | 7.03 / 16.57 | 306.1 / 284.3 | 3043.8 / 2990.0 | +53.7 [-47.9, +155.4] |
 
 ### future
+
 | bin | n | orders/episode | units/order | position | overflow units | lost units | cost | RL - GBDT cost |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | <=6 | 98 | 5.60 / 7.18 | 11.1 / 7.8 | 19.3 / 17.3 | 0.00 / 0.00 | 9.8 / 13.3 | 306.5 / 345.0 | -38.5 [-45.8, -31.2] |
 | 6-9 | 145 | 7.28 / 8.59 | 11.3 / 9.4 | 23.9 / 23.6 | 0.00 / 0.08 | 20.0 / 21.1 | 380.7 / 418.6 | -37.9 [-48.6, -27.3] |
 | 9-14 | 142 | 9.11 / 9.56 | 12.7 / 12.1 | 32.6 / 32.9 | 0.06 / 0.62 | 31.1 / 31.8 | 508.5 / 539.8 | -31.4 [-50.3, -12.4] |
@@ -19,7 +23,9 @@
 ## Cost components per episode (seed mean, RL - GBDT Welch 95%)
 
 ### validation
+
 | component | RL | GBDT | RL - GBDT |
+| --- | --- | --- | --- |
 | total_cost | 627.2 | 669.9 | -42.6 [-51.1, -34.2] |
 | shortage_cost | 384.8 | 386.0 | -1.2 [-17.2, +14.9] |
 | holding_cost | 69.2 | 68.3 | +0.9 [-3.9, +5.7] |
@@ -32,7 +38,9 @@
 | overflow | 0.8 | 2.2 | -1.4 [-2.2, -0.6] |
 
 ### future
+
 | component | RL | GBDT | RL - GBDT |
+| --- | --- | --- | --- |
 | total_cost | 699.0 | 732.8 | -33.7 [-41.4, -26.1] |
 | shortage_cost | 465.2 | 462.4 | +2.8 [-13.9, +19.6] |
 | holding_cost | 63.8 | 63.3 | +0.5 [-4.5, +5.5] |
@@ -47,3 +55,11 @@
 ## Contribution to the all-scenario RL - GBDT mean cost (Welch 95%)
 validation (share of scenarios > 30: 0.072) >30: +3.9 [-3.5, +11.2], <=30: -46.5 [-56.6, -36.5]
 future (share of scenarios > 30: 0.080) >30: +8.5 [+3.2, +13.8], <=30: -42.3 [-53.0, -31.5]
+
+
+## High-demand order cap (future, base demand > 30)
+
+| Policy | Orders of 40 | Eligible decision days | Share at cap | Nonzero orders |
+| --- | ---: | ---: | ---: | ---: |
+| RLOO-PPO | 1096 | 2460 | 44.6% | 2449 |
+| GBDT Shelf-Aware | 1615 | 2460 | 65.7% | 2446 |

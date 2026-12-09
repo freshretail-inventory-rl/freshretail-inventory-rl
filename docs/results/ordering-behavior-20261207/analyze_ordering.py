@@ -3,6 +3,7 @@
 Replays the saved RLOO-PPO policies (750 collections, seeds 42-46) and refits GBDT Shelf-Aware
 with the campaign settings on the same 512 evaluation scenarios of the validation (days 57-70)
 and future (days 78-91, training stores) periods, then prints the README tables.
+Use --periods heldout for the refit policies on stores reserved for final evaluation.
 
 Run from the repository root (CPU only, about 2 minutes with 10 workers):
     PYTHONPATH=. OMP_NUM_THREADS=1 python docs/results/ordering-behavior-20261207/analyze_ordering.py \
@@ -12,6 +13,7 @@ Run from the repository root (CPU only, about 2 minutes with 10 workers):
 from __future__ import annotations
 
 import argparse
+import json
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
@@ -23,6 +25,7 @@ from inventory_sim.env import InventoryEnv
 from inventory_sim.ml_baselines import GBDTShelfAwarePolicy
 from inventory_sim.rl.checkpoint import load_policy
 from inventory_sim.rl.policy import greedy_action
+from scripts.evaluate_store_clusters import fit_selected_gbdt
 from scripts.run_local_campaign import _get_env_config, _get_eval_keys, _get_source, _init_worker
 from scripts.seed_confidence_intervals import welch_interval
 
@@ -32,6 +35,7 @@ GBDT_FIT = {"max_samples": 15000, "tune_cases": 256, "min_batch_grid": (1, 3, 5,
 # period label -> (phase, replay file, fit days, GBDT training stage, evaluation stage)
 PERIODS = {
     "validation": ("validation_49", "inventory_replay_49.parquet", 49, "train", "validation"),
+    "heldout": ("refit_70", "inventory_replay_70.parquet", 70, "refit", "unseen_val"),
     "future": ("refit_70", "inventory_replay_70.parquet", 70, "refit", "final"),
 }
 BIN_EDGES = [0, 6, 9, 14, 30, np.inf]
@@ -46,7 +50,8 @@ def rollout(env, source, keys, policy, eval_seed: int) -> list[dict]:
         seed = int(np.random.SeedSequence([eval_seed, idx, *(int(x) for x in key)]).generate_state(1)[0])
         obs, _ = env.reset(seed=seed, options={"scenario_id": key})
         row = dict.fromkeys(["total_cost", *COSTS, "orders", "order_units", "lost", "overflow",
-                             "position_sum", "decision_days"], 0.0)
+                             "position_sum", "decision_days", "max_orders"], 0.0)
+        row["store_id"], row["product_id"], row["start_day"] = map(int, key)
         done = False
         while not done:
             action = policy(obs)
@@ -58,6 +63,7 @@ def rollout(env, source, keys, policy, eval_seed: int) -> list[dict]:
             for name in ("total_cost", *COSTS):
                 row[name] += float(info[name])
             row["orders"] += info["order"] > 0
+            row["max_orders"] += info["order"] == env.config.max_order
             row["order_units"] += info["order"]
             row["lost"] += info["lost_sales"]
             row["overflow"] += info["overflow"]
@@ -67,11 +73,17 @@ def rollout(env, source, keys, policy, eval_seed: int) -> list[dict]:
     return rows
 
 
-def evaluate_seed(period: str, seed: int, models: Path, replay_dir: Path) -> pd.DataFrame:
+def evaluate_seed(period: str, seed: int, models: Path, replay_dir: Path, settings: Path | None) -> pd.DataFrame:
     phase, replay_file, fit_days, train_stage, stage = PERIODS[period]
     replay = str(replay_dir / replay_file)
     cfg = _get_env_config("v2", replay, fit_days)
-    _, gbdt = GBDTShelfAwarePolicy.fit_tuned(_get_source(replay, train_stage), cfg, seed=seed, **GBDT_FIT)
+    train_source = _get_source(replay, train_stage)
+    if settings is None:
+        _, gbdt = GBDTShelfAwarePolicy.fit_tuned(train_source, cfg, seed=seed, **GBDT_FIT)
+    else:
+        recorded = json.loads(settings.read_text())["results"]["v2"][stage]["per_seed_final"]
+        row, = (r for r in recorded if r["model"] == "ml_gbdt_shelf_aware" and r["seed"] == seed)
+        gbdt = fit_selected_gbdt(train_source, cfg, seed, row)
     rl = partial(greedy_action, *load_policy(models / phase / "v2" / f"rloo_ppo_seed{seed}.pt"))
     source = _get_source(replay, stage)
     env = InventoryEnv(source, config=cfg, diagnostics=True)
@@ -108,8 +120,9 @@ def print_tables(cases: pd.DataFrame) -> None:
     means = by_bin.groupby(["period", "bin", "policy"], observed=True).mean()
     print("## Ordering by base-demand bin (seed mean; RL / GBDT Shelf-Aware)")
     for period in cases.period.unique():
-        print(f"\n### {period}\n| bin | n | orders/episode | units/order | position | overflow units "
+        print(f"\n### {period}\n\n| bin | n | orders/episode | units/order | position | overflow units "
               "| lost units | cost | RL - GBDT cost |")
+        print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
         for b in BIN_LABELS:
             rl, gb = means.loc[(period, b, "rl")], means.loc[(period, b, "gbdt")]
             cells = [f"{rl[c]:.{d}f} / {gb[c]:.{d}f}" for c, d in
@@ -120,7 +133,8 @@ def print_tables(cases: pd.DataFrame) -> None:
     overall = per_seed(cases, [])
     print("\n## Cost components per episode (seed mean, RL - GBDT Welch 95%)")
     for period in cases.period.unique():
-        print(f"\n### {period}\n| component | RL | GBDT | RL - GBDT |")
+        print(f"\n### {period}\n\n| component | RL | GBDT | RL - GBDT |")
+        print("| --- | --- | --- | --- |")
         for c in ["total_cost", *COSTS, "orders", "lost", "overflow"]:
             rl = overall.xs(("rl", period), level=("policy", "period"))[c].mean()
             gb = overall.xs(("gbdt", period), level=("policy", "period"))[c].mean()
@@ -137,6 +151,17 @@ def print_tables(cases: pd.DataFrame) -> None:
                  for name, part in parts.items()]
         print(f"{period} (share of scenarios > 30: {share:.3f}) " + ", ".join(cells))
 
+    if "future" in set(cases.period):
+        high = cases[(cases.period == "future") & (cases.base_demand > 30)]
+        totals = high.groupby("policy")[["max_orders", "decision_days", "orders"]].sum()
+        print("\n## High-demand order cap (future, base demand > 30)\n")
+        print("| Policy | Orders of 40 | Eligible decision days | Share at cap | Nonzero orders |")
+        print("| --- | ---: | ---: | ---: | ---: |")
+        for key, name in (("rl", "RLOO-PPO"), ("gbdt", "GBDT Shelf-Aware")):
+            row = totals.loc[key]
+            print(f"| {name} | {row.max_orders:.0f} | {row.decision_days:.0f} | "
+                  f"{row.max_orders / row.decision_days:.1%} | {row.orders:.0f} |")
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -144,13 +169,21 @@ def main() -> None:
     parser.add_argument("--replay-dir", type=Path, default=Path("data/processed"))
     parser.add_argument("--workers", type=int, default=10)
     # The GitHub Release holds only refit_70 models, which cover the future period.
-    parser.add_argument("--periods", nargs="+", choices=list(PERIODS), default=list(PERIODS))
+    parser.add_argument("--periods", nargs="+", choices=list(PERIODS), default=["validation", "future"])
+    parser.add_argument("--selected-settings", type=Path, help="Campaign results JSON with selected GBDT settings for the requested periods")
+    parser.add_argument("--case-output", type=Path, help="Optional per-scenario CSV (.csv.gz for gzip)")
     args = parser.parse_args()
 
     jobs = [(period, seed) for period in args.periods for seed in SEEDS]
     with ProcessPoolExecutor(args.workers, initializer=_init_worker, initargs=(EVAL,)) as pool:
-        frames = pool.map(evaluate_seed, *zip(*jobs), [args.models] * len(jobs), [args.replay_dir] * len(jobs))
-        print_tables(pd.concat(list(frames), ignore_index=True))
+        frames = pool.map(evaluate_seed, *zip(*jobs), [args.models] * len(jobs), [args.replay_dir] * len(jobs),
+                          [args.selected_settings] * len(jobs))
+        cases = pd.concat(list(frames), ignore_index=True)
+    if args.case_output:
+        columns = ["period", "policy", "seed", "store_id", "product_id", "start_day", "total_cost",
+                   "base_demand", "decision_days", "orders", "max_orders"]
+        cases[columns].to_csv(args.case_output, index=False)
+    print_tables(cases)
 
 
 if __name__ == "__main__":
