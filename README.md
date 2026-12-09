@@ -6,10 +6,10 @@
 
 예측 후 최적화(GBDT)와 정책 직접 학습(강화학습)의 비교 연구 · 강화학습개론 팀 프로젝트(너굴맨)
 
-![Python](https://img.shields.io/badge/python-3.12-4C9A5E)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.5%2B-1E4D3A)
-![Gymnasium](https://img.shields.io/badge/Gymnasium-1.x-4C9A5E)
-[![models](https://img.shields.io/badge/models-90%20checkpoints-1E4D3A)](https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/tag/final-models-20261208)
+![Python](https://img.shields.io/badge/python-3.12-3FA06A)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.5%2B-3FA06A)
+![Gymnasium](https://img.shields.io/badge/Gymnasium-1.x-3FA06A)
+[![models](https://img.shields.io/badge/models-90%20checkpoints-3FA06A)](https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/tag/final-models-20261208)
 
 [보고서 PDF](docs/report/freshretail_inventory_rl.pdf) · [발표 자료 PPTX](docs/report/freshretail_inventory_rl.pptx) · [빠른 시작](#quickstart)
 
@@ -21,21 +21,23 @@
 
 `v2` 미래 기간(78~91일) 기준이다. 평가 시나리오 512개, 학습 seed 5개 평균이다.
 
-| 기본 CBS 대비 | 튜닝 휴리스틱 대비 | GBDT Shelf-Aware 대비 |
-|---:|---:|---:|
-| 비용 30.5% 절감 | 비용 12.9% 절감 | 비용 4.6% 절감<br>(차이 −33.7 [−41.4, −26.1]) |
+<table>
+<tr>
+<td align="center" width="33%"><sub>기본 CBS 대비</sub><h3>30.5%</h3><sub>비용 절감</sub></td>
+<td align="center" width="33%"><sub>튜닝 휴리스틱 대비</sub><h3>12.9%</h3><sub>비용 절감</sub></td>
+<td align="center" width="33%"><sub>GBDT Shelf-Aware 대비</sub><h3>4.6%</h3><sub>비용 절감 (차이 −33.7 [−41.4, −26.1])</sub></td>
+</tr>
+</table>
 
 RLOO-PPO는 주 비교 대상인 GBDT Shelf-Aware보다 낮은 비용을 보였다. 일평균 기본 수요가 30을 넘는 사례(8.0%)에서는 비용이 역전된다([토의](#토의-및-결론)).
 
 ![알고리즘별 단계별 검증 학습 곡선](docs/assets/fig1_step_learning_curves.png)
 
----
-
 ## 목차
 
-[팀원과 역할](#팀원과-역할) · [프로젝트 주제와 목표](#프로젝트-주제와-목표) · [자체 구축 시뮬레이터](#자체-구축-시뮬레이터) · [진행 순서](#진행-순서) · [최종 설정 `v2`](#최종-설정-v2) · [방법](#방법) · [실험 설정](#실험-설정) · [실험 결과](#results) · [토의 및 결론](#토의-및-결론) · [검증 방법과 한계](#검증-방법과-한계) · [빠른 시작](#quickstart) · [문서 구성](#문서-구성)
-
----
+| 소개 | 설계 | 실험 | 사용 |
+|---|---|---|---|
+| [팀원과 역할](#팀원과-역할)<br>[프로젝트 주제와 목표](#프로젝트-주제와-목표) | [자체 구축 시뮬레이터](#자체-구축-시뮬레이터)<br>[진행 순서](#진행-순서)<br>[최종 설정 `v2`](#최종-설정-v2)<br>[방법](#방법) | [실험 설정](#실험-설정)<br>[실험 결과](#results)<br>[토의 및 결론](#토의-및-결론)<br>[검증 방법과 한계](#검증-방법과-한계) | [빠른 시작](#quickstart)<br>[문서 구성](#문서-구성) |
 
 ## 팀원과 역할
 
@@ -53,8 +55,6 @@ RLOO-PPO는 주 비교 대상인 GBDT Shelf-Aware보다 낮은 비용을 보였�
 
 이 문제는 순차 의사결정 문제다. 오늘 발주한 상품은 2일 뒤 입고되고, 유통기한이 있는 `v1`·`v2`에서는 입고 후 3일 안에 팔지 못하면 폐기된다. 발주마다 고정 비용이 들고 보관 용량을 넘으면 비용이 추가된다. 따라서 오늘의 발주량과 판촉 여부가 며칠 뒤의 재고와 비용을 바꾼다. 강화학습 정책은 14일 누적 비용을 직접 최적화한다. 주 비교 대상인 GBDT Shelf-Aware는 수요를 예측한 뒤 발주 규칙을 정하는 predict-then-optimize 방식이다.
 
----
-
 ## 자체 구축 시뮬레이터
 
 공개 데이터에는 매장의 재고 상태와 발주 기록이 없다. 판매·품절 기록으로 수요를 복원하고, 이를 재생하는 Gymnasium 환경을 직접 구현했다.
@@ -63,10 +63,10 @@ RLOO-PPO는 주 비교 대상인 GBDT Shelf-Aware보다 낮은 비용을 보였�
 
 ```mermaid
 flowchart LR
-    A[실제 판매 · 품절 기록] --> B[학습 기간 내 수요 복원 · 판촉 lift 추정]
-    B --> C[v0 / v1 / v2 재고 시뮬레이터]
-    C --> D[Hindsight Oracle · CBS · GBDT · RL 6종]
-    D --> E[검증 기간 · 미래 기간 · 새 매장 · val 매장 평가]
+    A["판매·품절<br/>기록"] --> B["수요 복원<br/>판촉 lift 추정"]
+    B --> C["재고<br/>시뮬레이터<br/>v0 · v1 · v2"]
+    C --> D["정책 비교<br/>Oracle · CBS<br/>GBDT · RL 6종"]
+    D --> E["4개 평가 구간<br/>검증 · 미래<br/>새 매장 · val"]
 ```
 
 | 구성 요소 | 구현 내용 | 코드 |
@@ -76,8 +76,6 @@ flowchart LR
 | 재고 동역학 | 입고 지연 2일, 유통기한 3일, LIFO·FIFO 혼합 출고, 보관 용량 | [`dynamics.py`](inventory_sim/dynamics.py) |
 | 환경 | state·action·reward 정의, 프리셋 `v0`·`v1`·`v2` | [`env.py`](inventory_sim/env.py) · [`config.py`](inventory_sim/config.py) |
 | 시나리오 | 매장·SKU 단위 연속 14일 사례 추출과 구간 분할 | [`scenarios.py`](inventory_sim/scenarios.py) |
-
----
 
 ## 진행 순서
 
@@ -90,8 +88,6 @@ flowchart LR
 | `v2` 판촉 추가 | `promo_flag` 행동, 판촉 비용, 판촉 시 수요 증가 | 발주와 판촉을 함께 제어하는 정책 학습 |
 
 최종 평가와 결론은 `v2`를 기준으로 한다.
-
----
 
 ## 최종 설정 `v2`
 
@@ -117,8 +113,6 @@ flowchart LR
 
 상세 정의는 [환경과 평가 설정](docs/environment.md)에 있다.
 
----
-
 ## 방법
 
 | 구성 | 내용 | 코드 |
@@ -140,8 +134,6 @@ flowchart LR
 | 추가 실험 | 요인 분해, 학습량 1500 collections, 학습 seed 15개, 판촉 가정 민감도, 정책 구조·CRN 점검 ([최종 캠페인 결과](docs/results/main-20261208/README.md)) |
 
 환경 정의는 [환경과 평가 설정](docs/environment.md), 알고리즘별 설정은 [학습과 평가](docs/training.md)에 있다.
-
----
 
 <a id="results"></a>
 
@@ -187,8 +179,6 @@ flowchart LR
 
 이전 실행 기록(판촉 lift 수정과 알고리즘별 튜닝 이전): [재현 캠페인과 seed 구간](docs/results/reproduction-20261206/README.md) · [학습량 비교](docs/results/budget-1500-20261207/README.md) · [하이퍼파라미터 비교](docs/results/hparam-sweep-20261206/README.md) · [튜닝 휴리스틱](docs/results/cbs-tuning-20261206/README.md) · [발주 방식 비교](docs/results/ordering-behavior-20261207/README.md) · [캠페인 원자료](docs/results/campaigns/README.md)
 
----
-
 ## 토의 및 결론
 
 - 요인 분해에서 보관 상한만 더한 단계의 GRPO − GBDT Shelf-Aware 비용 차이는 −22.8 [−26.2, −19.4]였다. 고정 발주비만 더한 단계는 +0.7 [−8.4, +9.8]로 구간에 0이 포함됐다. 이후 `v1`과 `v2`에서 RLOO-PPO의 GBDT Shelf-Aware 대비 검증 비용 차이는 각각 −31.3, −42.6이었다. [요인 분해](docs/results/main-20261208/README.md#요인-분해)
@@ -196,8 +186,6 @@ flowchart LR
 - RL 6종 중 RLOO-PPO와 GRPO가 모든 프리셋의 검증 기간에서 1·2위다. 두 알고리즘은 같은 시나리오에서 모은 episode끼리 비교해 advantage를 구한다. 이 이득의 일부는 학습 CRN에서 오며, CRN을 빼면 RLOO-PPO의 `v2` 검증 비용이 627.24에서 640.06으로 높아진다(+12.8 [+4.9, +20.7]). 그래도 PPO-GAE 654.35, PPO-MC 654.46보다 낮다.
 - `v2` 미래 기간에서 일평균 기본 수요가 30을 넘는 사례 41개(8.0%)는 GBDT Shelf-Aware의 평균 비용이 더 낮았다. 이 구간의 RLOO-PPO − GBDT Shelf-Aware 비용 차이는 +106.5 [+40.1, +172.9]이고, 미래 기간 전체 차이 −33.7에 +8.5를 더했다. [수요 구간별 발주 분석](docs/results/main-20261208/ordering_analysis.md#future)
 - 더 긴 학습도 확인했다. 1500 collections에서는 PPO 계열 4종(GRPO · RLOO-PPO · PPO-GAE · PPO-MC)의 검증 비용이 3개 프리셋 모두에서 750 collections보다 낮았다(12개 비교 평균 −1.7%). [실험 결과와 해석](docs/experiments.md)
-
----
 
 ## 검증 방법과 한계
 
@@ -309,8 +297,6 @@ OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.eval_inventory_sim \
 │   └── report/             발표 자료(PPTX·PDF)와 생성 스크립트
 └── data/                   원본·처리본 데이터 (저장소에 포함되지 않음)
 ```
-
----
 
 ## 문서 구성
 
