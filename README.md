@@ -153,6 +153,12 @@ flowchart LR
 
 값은 [최종 캠페인(2026-12-08)](docs/results/main-20261208/README.md)의 결과이고, 괄호는 학습 seed 표준편차다.
 
+**최고 RL 정책은 유통기한·고정 발주비·보관 용량이 있는 환경(`v1`·`v2`)에서 GBDT Shelf-Aware보다 비용이 낮았고, 수요가 결정론적인 환경(`v0`)에서는 차이가 없었다.** 근거는 다음과 같다.
+- `v1`·`v2`에서 RLOO-PPO의 평균 비용은 검증 기간, 미래 기간, 새 매장, val 매장 모두에서 GBDT Shelf-Aware보다 낮았고, 8개 비교의 Welch 95% 구간 상한이 모두 0 미만이다.
+- `v2` RLOO-PPO vs GBDT Shelf-Aware는 검증 기간 627.24 vs 669.88(차이 −42.6 [−51.1, −34.2]), 미래 기간 699.04 vs 732.77(−33.7 [−41.4, −26.1]), 새 매장 701.03 vs 744.74(−43.7 [−52.1, −35.3]), val 매장 671.97 vs 712.12(−40.1 [−47.1, −33.2])다.
+- 결정론적 수요의 `v0`에서는 최고 RL(GRPO)과 GBDT Shelf-Aware의 비용 차이가 1.5% 이내이고, 구간이 모두 0을 포함한다.
+
+
 | 프리셋 · 평가 구간 | Hindsight Oracle (MILP) | 최고 RL | GBDT Shelf-Aware | 기본 CBS | 튜닝 휴리스틱 | 기본 CBS 대비 절감 | 튜닝 휴리스틱 대비 절감 | GBDT Shelf-Aware 대비 절감 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | `v2` 검증 기간 | 326.45 | RLOO-PPO 627.24 (6.45) | 669.88 (4.89) | 861.69 | 718.50 | 27.2% | 12.7% | 6.4% |
@@ -178,36 +184,35 @@ flowchart LR
 
 최고 RL은 프리셋마다 검증 기간 비용이 가장 낮은 알고리즘이다. 튜닝 휴리스틱은 CBS·Perishable CBS의 배수를 학습 구간 사례로만 골랐을 때 둘 중 비용이 낮은 정책이다(`v0` CBS ×4.75, `v1` Perishable CBS ×3.75, `v2` Perishable CBS ×4, [`cbs_tuned.json`](docs/results/main-20261208/cbs_tuned.json)). val 매장은 튜닝 휴리스틱을 평가하지 않았다. Hindsight Oracle 값은 MILP 계획을 시뮬레이터로 재생한 비용이다. 절감률은 (비교 정책 비용 − 최고 RL 비용) / 비교 정책 비용이다.
 
-> 핵심 결론: 유통기한·고정 발주비·보관 용량이 있는 `v1`·`v2`에서는 RLOO-PPO의 평균 비용이 검증 기간·미래 기간·새 매장·val 매장 모두에서 GBDT Shelf-Aware보다 낮고, 8개 비교의 Welch 95% 구간 상한이 모두 0 미만이다. `v2` RLOO-PPO vs GBDT Shelf-Aware는 검증 기간 627.24 vs 669.88(차이 −42.6 [−51.1, −34.2]), 미래 기간 699.04 vs 732.77(−33.7 [−41.4, −26.1]), 새 매장 701.03 vs 744.74(−43.7 [−52.1, −35.3]), val 매장 671.97 vs 712.12(−40.1 [−47.1, −33.2])다. 결정론적 수요의 `v0`에서는 최고 RL(GRPO)과 GBDT Shelf-Aware의 비용 차이가 1.5% 이내이고, 구간이 모두 0을 포함한다.
 
-학습 곡선은 `v0`·`v1`·`v2`에서 50~750 collections의 검증 기간 비용 추이를 보여 준다. 정책 경사 5종(RLOO-PPO, GRPO, PPO-GAE, PPO-MC, A2C)은 모든 프리셋에서 750 collections 체크포인트의 비용이 가장 낮았다.
+
+**정책 경사 5종(RLOO-PPO, GRPO, PPO-GAE, PPO-MC, A2C)은 모든 프리셋에서 마지막 750 collections 시점의 검증 기간 비용이 가장 낮았다.** 학습이 진행되며 비용이 내려가(`v2` RLOO-PPO 50 collections 733.9, 750 collections 627.2), Double DQN만 `v0`(500: 396.0, 750: 398.8)과 `v1`(500: 699.4, 750: 705.7)에서 500 collections가 더 낮았다.
 
 ![알고리즘별 단계별 검증 학습 곡선](docs/assets/fig1_step_learning_curves.png)
 
-`v2` 학습 중 정책 경사 계열의 업데이트 폭과 탐색 수렴은 학습 진단 지표로 확인했다. PPO 계열 4종(GRPO, RLOO-PPO, PPO-GAE, PPO-MC)은 `approx_kl`이 최대 0.0375\~0.1563에서 마지막 0.0016\~0.0030으로, `clip_fraction`이 최대 24.9\~41.0%에서 마지막 1.5\~3.2%로 줄었다. `entropy`는 RLOO-PPO가 2.14에서 0.47로, GRPO가 2.14에서 0.46으로 낮아졌고, A2C는 2.18에서 1.75로 비교적 높게 남았다([해석](docs/experiments.md#3-단계별-학습-곡선-및-rl-최적화-텔레메트리)).
+**학습 후반에는 PPO 계열의 업데이트 폭과 탐색이 줄어 정책이 수렴했고, A2C는 탐색이 상대적으로 높게 남았다.** `v2`에서 PPO 계열 4종(GRPO, RLOO-PPO, PPO-GAE, PPO-MC)의 `approx_kl`은 최대 0.0375\~0.1563에서 마지막 0.0016\~0.0030으로, `clip_fraction`은 최대 24.9\~41.0%에서 마지막 1.5\~3.2%로 줄었다. `entropy`는 RLOO-PPO가 2.14에서 0.47로, GRPO가 2.14에서 0.46으로 낮아졌고(PPO-GAE 0.88, PPO-MC 1.07), A2C는 2.18에서 1.75로 비교적 높게 남았다([해석](docs/experiments.md#3-단계별-학습-곡선-및-rl-최적화-텔레메트리)).
 
 ![v2 학습 진단 (entropy, KL, clip fraction, 판촉 비율)](docs/assets/fig2_ppo_policy_diagnostics.png)
 
-`v2` 검증 기간에서 정책이 하루 단위로 어떻게 행동하는지도 비교했다. 2~14일 평균 판촉 실행 비율은 임박 재고가 있는 날 RLOO-PPO 53.1%, GBDT Shelf-Aware 52.4%로 비슷했다. 임박 재고가 없는 날에는 판촉 기준에 따라 판촉하지 않는 GBDT Shelf-Aware가 0.0%였고, 학습된 RLOO-PPO도 0.2%로 거의 판촉하지 않았다([해석](docs/experiments.md#4-요인-분해-사다리와-일별-행동-프로파일)).
+**RLOO-PPO는 GBDT Shelf-Aware와 비슷한 시점에 판촉했고, 임박 재고가 없는 날에는 규칙 없이도 거의 판촉하지 않았다.** `v2` 검증 기간의 2\~14일 평균 판촉 실행 비율은 임박 재고가 있는 날 RLOO-PPO 53.1%, GBDT Shelf-Aware 52.4%였다. 임박 재고가 없는 날에는 판촉 기준에 따라 판촉하지 않는 GBDT Shelf-Aware가 0.0%였고, 학습된 RLOO-PPO도 0.2%였다([해석](docs/experiments.md#4-요인-분해-사다리와-일별-행동-프로파일)).
 
 ![v2 일별 발주량, 판촉률, 임박 재고 조건부 판촉, 폐기 수량](docs/assets/fig6_episode_day_behavior_v2.png)
 
-| 추가 분석 | 요약 |
-|---|---|
-| [최종 캠페인 결과 (2026-12-08)](docs/results/main-20261208/README.md) | 현재 결과. 판촉 lift 수정, 알고리즘별 hyperparameter 선택, 모든 표·Welch 95% 구간, 요인 분해, 학습량 1500 collections, 학습 seed 15개, 판촉 가정 민감도, 정책 구조·CRN 점검, 실행 명령 |
-| [발주 방식 분석](docs/results/main-20261208/ordering_analysis.md) | `v2` RLOO-PPO와 GBDT Shelf-Aware의 수요 구간별 발주 횟수·1회 발주량·비용 항목. 검증 기간 RLOO-PPO vs GBDT Shelf-Aware 용량 초과 비용 9.7 vs 26.2(차이 −16.5 [−26.1, −6.9]), 폐기 비용 44.9 vs 59.4(−14.5 [−24.1, −4.8]), 고정 발주 비용 94.3 vs 103.2(−8.9 [−11.7, −6.2]) |
-| [`v1` 추가 대조 실험](docs/results/v1-controls-20261208/README.md) | 같은 묶음 수집을 적용한 PPO 비교와 43~56일 추가 평가. 시행별 원자료, 실행 명령(`scripts/run_v1_controls.py`), 신뢰구간 재계산 명령 포함 |
-| [실험 결과와 해석](docs/experiments.md) | 알고리즘 비교, 요인 분해(환경 요소를 하나씩 더한 비교), 학습 텔레메트리, 일별 행동 분석, 토의 |
+추가 분석 문서는 다음과 같다.
+- [최종 캠페인 결과 (2026-12-08)](docs/results/main-20261208/README.md): 전체 결과표와 Welch 95% 구간, 요인 분해, 학습량 1500 collections, 학습 seed 15개, 판촉 가정 민감도, 정책 구조·CRN 점검, 알고리즘별 hyperparameter 선택, 판촉 lift 수정, 실행 명령을 담았다.
+- [발주 방식 분석](docs/results/main-20261208/ordering_analysis.md): `v2` RLOO-PPO와 GBDT Shelf-Aware의 비용 항목별 차이, 수요 구간별 발주 횟수와 1회 발주량을 분석했다.
+- [`v1` 추가 대조 실험](docs/results/v1-controls-20261208/README.md): 같은 묶음 수집을 적용한 PPO 비교와 43\~56일 추가 평가이며, 시행별 원자료와 실행·신뢰구간 재계산 명령을 포함한다.
+- [실험 결과와 해석](docs/experiments.md): 알고리즘 비교, 요인 분해(환경 요소를 하나씩 더한 비교), 학습 텔레메트리, 일별 행동 분석, 토의를 담았다.
 
 이전 실행 기록(판촉 lift 수정과 알고리즘별 튜닝 이전): [재현 캠페인과 seed 구간](docs/results/reproduction-20261206/README.md) · [학습량 비교](docs/results/budget-1500-20261207/README.md) · [하이퍼파라미터 비교](docs/results/hparam-sweep-20261206/README.md) · [튜닝 휴리스틱](docs/results/cbs-tuning-20261206/README.md) · [발주 방식 비교](docs/results/ordering-behavior-20261207/README.md) · [캠페인 원자료](docs/results/campaigns/README.md)
 
 ## 토의 및 결론
 
-- 요인 분해에서 보관 상한만 더한 단계의 GRPO − GBDT Shelf-Aware 비용 차이는 −22.8 [−26.2, −19.4]였다. 고정 발주비만 더한 단계는 +0.7 [−8.4, +9.8]로 구간에 0이 포함됐다. 이후 `v1`과 `v2`에서 RLOO-PPO의 GBDT Shelf-Aware 대비 검증 비용 차이는 각각 −31.3, −42.6이었다. [요인 분해](docs/results/main-20261208/README.md#요인-분해)
-- RLOO-PPO는 GBDT Shelf-Aware보다 발주를 묶어 용량 초과·폐기·고정 발주 비용을 줄이고, 품절 비용은 같은 수준이다(`v2` 검증 기간 품절 비용 384.8 vs 386.0, 차이 −1.2 [−17.2, +14.9]).
-- RL 6종 중 RLOO-PPO와 GRPO가 모든 프리셋의 검증 기간에서 1·2위다. 두 알고리즘은 같은 시나리오에서 모은 episode끼리 비교해 advantage를 구한다. 이 이득의 일부는 학습 CRN에서 오며, CRN을 빼면 RLOO-PPO의 `v2` 검증 비용이 627.24에서 640.06으로 높아진다(+12.8 [+4.9, +20.7]). 그래도 PPO-GAE 654.35, PPO-MC 654.46보다 낮다.
-- `v2` 미래 기간에서 일평균 기본 수요가 30을 넘는 사례 41개(8.0%)는 GBDT Shelf-Aware의 평균 비용이 더 낮았다. 이 구간의 RLOO-PPO − GBDT Shelf-Aware 비용 차이는 +106.5 [+40.1, +172.9]이고, 미래 기간 전체 차이 −33.7에 +8.5를 더했다. [수요 구간별 발주 분석](docs/results/main-20261208/ordering_analysis.md#future)
-- 더 긴 학습도 확인했다. 1500 collections에서는 PPO 계열 4종(GRPO · RLOO-PPO · PPO-GAE · PPO-MC)의 검증 비용이 3개 프리셋 모두에서 750 collections보다 낮았다(12개 비교 평균 −1.7%). [실험 결과와 해석](docs/experiments.md)
+- **RL의 이득은 보관 용량 제약을 더한 단계부터 분명해진다.** 요인 분해에서 보관 상한만 더한 단계의 GRPO − GBDT Shelf-Aware 비용 차이는 −22.8 [−26.2, −19.4]였고, 고정 발주비만 더한 단계는 +0.7 [−8.4, +9.8]로 구간에 0이 포함됐다. 이후 `v1`과 `v2`에서 RLOO-PPO의 GBDT Shelf-Aware 대비 검증 비용 차이는 각각 −31.3, −42.6이었다. [요인 분해](docs/results/main-20261208/README.md#요인-분해)
+- **RLOO-PPO는 용량 초과·폐기·고정 발주 비용을 줄이면서도 품절 비용은 GBDT Shelf-Aware와 같은 수준으로 유지했다.** `v2` 검증 기간에서 용량 초과 비용은 9.7 vs 26.2(차이 −16.5 [−26.1, −6.9]), 폐기 비용은 44.9 vs 59.4(−14.5 [−24.1, −4.8]), 고정 발주 비용은 94.3 vs 103.2(−8.9 [−11.7, −6.2])로 낮았고, 품절 비용은 384.8 vs 386.0(−1.2 [−17.2, +14.9])으로 차이가 없었다. [수요 구간별 발주 분석](docs/results/main-20261208/ordering_analysis.md)
+- **RL 6종 중 RLOO-PPO와 GRPO가 가장 낮은 비용을 보였고, 이 이득의 일부는 학습 CRN에서 온다.** 두 알고리즘은 모든 프리셋의 검증 기간에서 1·2위이며, 같은 시나리오에서 모은 episode끼리 비교해 advantage를 구한다. CRN을 빼면 RLOO-PPO의 `v2` 검증 비용이 627.24에서 640.06으로 높아진다(+12.8 [+4.9, +20.7]). 그래도 PPO-GAE 654.35, PPO-MC 654.46보다 낮다.
+- **수요가 매우 큰 사례에서는 GBDT Shelf-Aware가 더 낮은 비용을 보였다.** `v2` 미래 기간에서 일평균 기본 수요가 30을 넘는 사례 41개(8.0%)의 RLOO-PPO − GBDT Shelf-Aware 비용 차이는 +106.5 [+40.1, +172.9]이고, 미래 기간 전체 차이 −33.7에 +8.5를 더했다. [수요 구간별 발주 분석](docs/results/main-20261208/ordering_analysis.md#future)
+- **학습량을 늘리면 PPO 계열의 검증 비용이 소폭 더 낮아진다.** 1500 collections에서는 PPO 계열 4종(GRPO · RLOO-PPO · PPO-GAE · PPO-MC)의 검증 비용이 3개 프리셋 모두에서 750 collections보다 낮았다(12개 비교 평균 −1.7%). [학습량 1500 collections](docs/results/main-20261208/README.md#학습량-1500-collections)
 
 ## 검증 방법과 한계
 
