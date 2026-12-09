@@ -20,7 +20,9 @@ FreshRetailNet-50K · Gymnasium · PyTorch · 강화학습개론 팀 프로젝�
 
 신선식품 매장에서 매일 얼마나 발주하고, 유통기한이 임박한 재고가 있을 때 판촉(`promo_flag`)을 실행할지 정하는 정책을 강화학습으로 학습한다. 목표는 14일 총비용을 최소화하는 것이다. 총비용은 재고 보유비·품절비·폐기비·고정 발주비·용량 초과비·판촉비의 합이다.
 
-데이터는 딩동(Dingdong)이 공개한 [FreshRetailNet-50K](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K)의 실제 판매·품절 기록이다. 품절로 관측되지 않은 수요를 경험적 베이즈 방법으로 복원하고, 이를 재생하는 재고 시뮬레이터를 만들었다([데이터 준비](docs/data.md)).
+팀은 딩동(Dingdong)의 FreshRetailNet-50K 판매·품절 기록에서 수요를 복원하고, 이를 재생하는 **Gymnasium 재고 시뮬레이터를 직접 구현했다.** 매일 정책이 선택한 발주량과 판촉 여부에 따라 환경이 입고·판매·폐기·비용을 계산한다. [시뮬레이터 구현](inventory_sim/env.py) · [수요 복원 방법](docs/data.md)
+
+공개 원본의 학습·평가 파일을 결합한 뒤, 프로젝트의 학습·검증·최종 평가에 사용할 매장과 날짜를 나눴다. [데이터셋 페이지](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K) · [학습 데이터](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K/resolve/main/data/train.parquet) · [평가 데이터](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K/resolve/main/data/eval.parquet)
 
 이 문제는 순차 의사결정 문제다. 오늘 발주한 상품은 2일 뒤 입고되고, 유통기한이 있는 `v1`·`v2`에서는 입고 후 3일 안에 팔지 못하면 폐기된다. 발주마다 고정 비용이 들고 보관 용량을 넘으면 비용이 추가된다. 따라서 오늘의 발주량과 판촉 여부가 며칠 뒤의 재고와 비용을 바꾼다. 강화학습 정책은 14일 누적 비용을 직접 최적화한다. 주 비교 대상인 GBDT Shelf-Aware는 수요를 예측한 뒤 발주 규칙을 정하는 predict-then-optimize 방식이다.
 
@@ -34,7 +36,7 @@ flowchart LR
 
 ## 문제 설정 (`v0` / `v1` / `v2`)
 
-시나리오는 매장 하나와 SKU 하나의 연속 14일이다. 한 에피소드는 이 시나리오에서 정책을 한 번 실행한 기록이다. 여러 매장과 SKU에서 정책 하나를 공유해 학습한다. `v0`에서 시작해 신선식품의 특성을 단계적으로 더했다.
+시나리오는 매장 하나와 SKU 하나의 연속 14일이다. 한 에피소드는 이 시나리오에서 정책을 한 번 실행한 기록이다. 여러 매장과 SKU에서 정책 하나를 공유해 학습한다. 기본 발주 환경 `v0`에 유통기한·용량·고정 발주비를 더해 `v1`을 만들고, 발주와 판촉을 함께 결정하는 `v2`를 최종 환경으로 삼았다.
 
 | 항목 | `v0` (결정론적 수요) | `v1` (신선식품 조건) | `v2` (판촉 추가) |
 |---|---|---|---|
@@ -46,13 +48,13 @@ flowchart LR
 
 - 입고 지연(lead time)은 2일이며, 마지막 2일은 발주가 0으로 고정된다(`v2`에서 판촉은 선택 가능).
 - 주 지표는 평균 14일 총비용이다. 평가 구간마다 시드 43으로 시나리오 512개를 추출하고, 모든 정책을 같은 시나리오와 수요 노이즈(common random numbers)로 평가한다. 비용은 낮을수록 좋다.
-- 상세 정의는 [환경과 평가 설정](docs/environment.md)에 있다.
+- `v2`의 `fill_rate`는 판촉 판매를 포함한 판매량과 기본 수요의 미충족량으로 계산한다. 품절을 비교할 때는 기본 수요의 미충족 수량과 품절비를 함께 본다. [환경과 평가 설정](docs/environment.md)
 
 ## 방법
 
 | 구성 | 내용 | 코드 |
 |---|---|---|
-| RL 알고리즘 6종 | RLOO-PPO, GRPO, PPO-MC, PPO-GAE, Double DQN, A2C. 발주 여부와 발주량을 나누어 고르는 hurdle 정책(`hurdle_mlp`, `hurdle_q_net`) | [`inventory_sim/rl/`](inventory_sim/rl/registry.py) · [학습과 평가](docs/training.md) |
+| RL 알고리즘 6종 | RLOO-PPO, GRPO, PPO-MC, PPO-GAE, Double DQN, A2C 변형. 발주 여부와 발주량을 나누어 고르는 hurdle 정책을 쓴다. A2C는 한 수집 배치를 2에포크 동안 재사용하며 정책 간 행동확률 비율로 보정하지 않는다 | [`inventory_sim/rl/`](inventory_sim/rl/registry.py) · [학습과 평가](docs/training.md) |
 | 비교 정책 | 기본 CBS(capped base-stock), Perishable CBS, GBDT 3종(Naive, Tuned, Shelf-Aware), 미래 수요를 아는 Hindsight Oracle(MILP) | [`baselines.py`](inventory_sim/baselines.py) · [`ml_baselines.py`](inventory_sim/ml_baselines.py) · [`oracle.py`](inventory_sim/oracle.py) |
 | 평가 구간 | 1~49일로 학습해 검증 기간(설정 선택, 57~70일)을 평가한다. 1~70일로 재학습한 뒤 미래 기간(학습 매장), 새 매장(`eval`), 보류 매장(`val`)의 78~91일을 최종 평가한다 | [환경과 평가 설정](docs/environment.md) |
 | 통계 | 학습 시드 5개(42~46)의 평균과 Welch 95% 구간(비교마다 개별 구간, 다중 비교 보정 없음) | [`seed_confidence_intervals.py`](scripts/seed_confidence_intervals.py) |
@@ -80,7 +82,7 @@ flowchart LR
 
 개발 중 학습 매장의 미래 기간과 새 매장(`eval`) 결과를 본 뒤 정책 구조와 학습 설정을 조정했다. 최종 실험에서는 학습 매장의 검증 기간(57~70일)에서 RL 설정과 프리셋별 대표 알고리즘을 골랐다. 보류 매장(`val`)은 최종 설계와 설정 선택에 쓰지 않았다. [개발 단계의 평가 기록](docs/results/campaigns/README.md)
 
-튜닝 휴리스틱 열은 학습 구간에서 CBS와 Perishable CBS의 배수를 각각 고정한 뒤, 평가 구간별로 두 정책의 평균 비용 중 작은 값을 실었다. Hindsight Oracle 값은 미래 수요를 아는 MILP 계획을 시뮬레이터로 재생한 비용이다. 절감률은 (비교 정책 비용 − 최고 RL 비용) / 비교 정책 비용이다. [튜닝 배수와 정책별 비용](docs/results/main-20261208/cbs_tuned.json)
+튜닝 휴리스틱 열은 학습 구간에서 CBS와 Perishable CBS의 배수를 각각 고정한 뒤, 평가 구간별로 두 정책의 평균 비용 중 작은 값을 실었다. Hindsight Oracle 열은 미래 수요를 아는 MILP 계획을 재고 시뮬레이터에서 재생한 비용이다. 일부 사례에서 MILP 목적값보다 커서 사후 비교 기준으로 사용한다. 절감률은 (비교 정책 비용 − 최고 RL 비용) / 비교 정책 비용이다. [튜닝 배수와 정책별 비용](docs/results/main-20261208/cbs_tuned.json)
 
 > `v1`·`v2`의 최종 평가 6개 비교에서 RLOO-PPO의 평균 14일 총비용은 GBDT Shelf-Aware보다 낮았으며, 비용 차이의 Welch 95% 구간은 모두 0 미만이다. 최종 평가의 구간은 고정 평가 시나리오에서 학습 시드별 변동을 반영하며, 다중 비교 보정을 적용하지 않았다. `v0` 최종 평가에서 GRPO의 절감률은 최대 1.4%였고 비용 차이의 구간은 모두 0을 포함했다.
 >
@@ -99,7 +101,7 @@ flowchart LR
 
 - `v2` 미래 기간에서 GBDT Shelf-Aware 대비 RLOO-PPO의 비용 차이는 용량 초과비 −16.8, 고정 발주비 −10.1, 폐기비 −8.9였다. 품절비 차이 +2.8의 95% 구간 [−13.9, +19.6]은 0을 포함한다. [비용 항목별 비교](docs/results/main-20261208/ordering_analysis.md#future-1)
 - `v2` 미래 기간에서 일평균 기본 수요가 30을 넘는 41개 시나리오(8.0%)에서는 RLOO-PPO의 평균 14일 총비용이 GBDT Shelf-Aware보다 106.5 높았다(95% 구간 [+40.1, +172.9]). 발주 가능일 중 상한 40개를 선택한 비율은 RLOO-PPO 44.6%, GBDT 65.7%였다. [수요 구간별 발주 분석](docs/results/main-20261208/ordering_analysis.md#future)
-- 평가는 과거 판매·품절 기록에서 복원한 수요와 추정한 판촉 효과를 시뮬레이터에서 재생했다. 비용 절감률은 이 수요·비용 설정에서 얻은 값이며, 실제 매장의 비용 절감 폭은 현장 데이터로 따로 확인해야 한다. [환경과 평가 설정](docs/environment.md)
+- 평가는 과거 판매·품절 기록에서 복원한 수요와 추정한 판촉 효과를 시뮬레이터에서 재생했다. 최종 평가의 절감률은 78~91일의 수요와 비용 설정에서 얻은 값이다. `v2`의 다른 시기 성능과 실제 매장의 비용 절감 폭은 각각 추가 기간 자료와 현장 데이터로 확인해야 한다. [환경과 평가 설정](docs/environment.md)
 
 <a id="quickstart"></a>
 
@@ -209,8 +211,8 @@ OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.eval_inventory_sim \
 
 너굴맨 · 3명
 
-| 이름 | 주요 기여 |
+| 이름 (학번) | 주요 기여 |
 |---|---|
-| 노승혁 | 데이터 전처리와 재고 시뮬레이터, RL·GBDT·Oracle 구현, 전체 캠페인 실행과 그래프 작성 |
-| 박광웅 | 독립 재현, 학습 시드 신뢰구간과 민감도 분석, 휴리스틱 튜닝과 발주 분석, 모델 공개와 CI·문서 정리 |
-| 신대니 | `v1` PPO 묶음 수집 대조 실험, 추가 기간 평가와 매장별 변동 분석, 배포 모델 평가 안내와 보고서 정리 |
+| 노승혁 (20211021) | 재고 시뮬레이터 `v0`~`v2` 자체 구축(수요 복원, 판촉 효과 보정, 유통기한·발주·용량 규칙)과 데이터 전처리 파이프라인 구현<br>RL 알고리즘 6종 구현(알고리즘 등록 구조, hurdle 정책 설계), GBDT 3종과 Hindsight Oracle 구현<br>전체 실험 일괄 실행 스크립트 작성, 주 캠페인 실행과 결과 그래프 생성 |
+| 박광웅 (20230741) | 독립 재현, 학습 시드 신뢰구간 산출, 하이퍼파라미터 비교 실험, 튜닝 휴리스틱 기준선 구현<br>학습량·시드 수 민감도와 발주 방식 분석, 학습된 모델 공개<br>GitHub Actions 기반 지속적 통합(CI) 구축, 문서 정리, PPT 디자인 |
+| 신대니 (120260607) | `v1` PPO 묶음 수집 방식 비교, 43~56일 추가 평가와 매장별 신뢰구간 분석<br>배포 모델 평가 명령 작성, 보고서 정리, PPT 초안 작성 |
