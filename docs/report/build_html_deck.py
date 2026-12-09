@@ -262,16 +262,16 @@ def s_topic():
 def s_questions():
     rows = [["연구 질문", "결과", "근거"],
             ["Reinforcement Learning 정책이 Supervised Learning 정책(GBDT Shelf-Aware)보다 비용을 줄이는가",
-             "v2 테스트 매장 RLOO-PPO 671.97 vs 712.12, 5.6% 절감. 학습 시드 · 매장 재표집 95% 구간 모두 0 미만", "Main table (15~16쪽)"],
+             "v2 테스트 매장 RLOO-PPO 671.97 vs 712.12, 5.6% 절감. 학습 시드 · 매장 재표집 95% 구간 모두 0 미만", "Main table (15~16쪽)"],
             ["어떤 환경 요소에서 차이가 생기는가",
-             "용량 제약부터 차이 발생, 판촉 결정 추가 시 최대. 최저 RL 절감률 v0 0.8% → v1 3.3% → v2 5.6%", "분석 1"],
+             "용량 제약부터 차이 발생, 판촉 결정 추가 시 최대. 최저 RL 절감률 v0 0.8% → v1 3.3% → v2 5.6%", "분석 1"],
             ["어떤 RL 알고리즘이 효과적인가",
              "그룹 기반 advantage(RLOO-PPO, GRPO)만 두 구간 모두 0 미만. critic 기반 정책은 품절비 증가", "분석 2~4"],
             ["정책은 무엇을 다르게 하는가",
-             "더 적게, 한 번에 더 많이 발주(14일 8.14회 vs 9.07회). 용량 초과비 · 폐기비 · 고정 발주비 절감", "분석 5~6"],
+             "더 적게, 한 번에 더 많이 발주(14일 8.14회 vs 9.07회). 용량 초과비 · 폐기비 · 고정 발주비 절감", "분석 5~6"],
             ["결과가 평가 조건에 얼마나 민감한가",
-             "개발 중 평가한 매장군 4.6% · 5.9% 절감, 판촉 가정 변경 · 학습량 2배 · 시드 15개에서도 0 미만", "분석 7~9"]]
-    t = table(rows, align=["l", "l", "l"], cls="data", widths=["33%", "53%", "14%"])
+             "개발 중 평가한 매장군 4.6% · 5.9% 절감, 판촉 가정 변경 · 학습량 2배 · 시드 15개에서도 0 미만", "분석 7~9"]]
+    t = table(rows, align=["l", "l", "l"], cls="data", widths=["32%", "52%", "16%"])
     return (1, "연구 질문과 주요 결과",
             "실제 판매 기록으로 만든 신선식품 재고 환경에서 강화학습 정책의 비용 절감 여부와 그 조건 검증", t)
 
@@ -304,7 +304,7 @@ def s_dataset():
     stats = [("898", "매장 (18개 도시)"), ("865", "상품"), ("50,000", "매장·상품 series"), ("97일", "2024-03-28 ~ 07-02")]
     kpis = "".join(f'<div class="kpi"><p class="big">{n}</p><p>{l}</p></div>' for n, l in stats)
     split = table([["분할", "매장 수", "series 수", "사용 단계"],
-                   ["train", "627", "34,654", "학습 매장: 학습 · 검증 · 개발 중 평가"],
+                   ["train", "627", "34,654", "학습 매장: 학습 · 검증 · 개발 중 평가"],
                    ["val", "136", "7,824", "테스트 매장: 대표 테스트"],
                    ["eval", "135", "7,522", "신규 매장: 개발 중 평가"]], align=["l", "r", "r", "l"],
                   widths=["16%", "17%", "20%", "47%"])
@@ -396,7 +396,7 @@ def s_reward():
 <div class="cols c64">
 <div>{coef}</div>
 <div>{kicker("프리셋별 환경 차이")}{ul([
-        ("비용 단위", "품절 1단위 9, 재고 1단위 보유 하루 1. 품절에 더 큰 비용"),
+        ("비용 단위", "품절 1단위 9, 재고 1단위 보유 하루 1. 품절에 더 큰 비용"),
         ("v0", "결정론적 복원 수요, FIFO"),
         ("v1", "유통기한 3일, 고정 발주비 · 용량, 수요 노이즈 표준편차 0.15, 최신 입고분부터 팔리는 수요 비율(LIFO 비율) 0.75"),
         ("v2", "판촉 결정 추가. 판촉일에는 카테고리별로 수요가 늘고 LIFO 비율이 0.10으로 낮아짐")], "list sm")}</div>
@@ -473,7 +473,7 @@ def s_hparams():
             "학습률 · 그룹 크기(GRPO · RLOO-PPO) · A2C epoch는 v2 검증 기간에서 학습 시드 42~44 · 수집 750회 평균 비용이 가장 낮은 값으로 선택",
             f"""<div class="cols c2">
 <div>{kicker("공통 설정")}{common}{ul([
-        "최종 보고 시드 42~46에 설정 선택용 42~44 포함, 검증 비용에 선택 효과 잔존",
+        "최종 보고 시드 42~46에 설정 선택용 42~44 포함, 검증 비용에 선택 효과 잔존",
         "설정 선택 기준: RL은 v2 검증 비용, GBDT는 학습 기간 시나리오 256개"], "list sm")}</div>
 <div>{kicker("알고리즘별 설정 (v2 검증 기간, 학습 시드 3개)")}{algo_t}{ul([
         "탐색 범위: 학습률 5e-4 · 1.5e-3 · 3e-3 · 6e-3, 그룹 크기 2 · 4 · 8 · 16, A2C epoch 1 · 2. "
@@ -914,7 +914,7 @@ def s_behavior_future():
               cls="data tight", widths=["38%", "62%"])
     return (7, "분석 5: RLOO-PPO의 적은 발주 횟수와 비용 항목별 절감",
             "총비용 차이 −40.1 중 구간이 0 미만인 항목: 용량 초과비 −14.8, 폐기비 −12.1, 고정 발주비 −11.1. "
-            "v2 테스트 매장(78~91일), 학습 시드 5개 Welch 95% 구간",
+            "v2 테스트 매장, 학습 시드 5개 Welch 95% 구간",
             f"""<div class="cols g4-beh"><div>{svg}{leg}</div>
 <div>{t}{ul([
         "14일 평균 발주 횟수: RLOO-PPO 8.14회 vs GBDT 9.07회. 적게, 한 번에 더 많이 발주해 고정 발주비와 용량 초과비 절감",
@@ -945,7 +945,7 @@ def s_budget_seeds():
                    ["검증 기간", "−42.6 [−51.1, −34.2]", "−41.6 [−44.9, −38.3]"],
                    ["학습 매장 이후 2주", "−33.7 [−41.4, −26.1]", "−38.9 [−44.3, −33.5]"],
                    ["신규 매장", "−43.7 [−52.1, −35.3]", "−42.1 [−46.5, −37.6]"],
-                   ["테스트 매장", "−40.1 [−47.1, −33.2]", "−43.0 [−46.8, −39.2]"]], cls="data tight", widths=["24%", "38%", "38%"])
+                   ["테스트 매장", "−40.1 [−47.1, −33.2]", "−43.0 [−46.8, −39.2]"]], cls="data tight", widths=["30%", "35%", "35%"])
     return (7, "분석 9: 학습량과 학습 시드 수",
             "수집 1,500회에서 검증 비용 감소: RLOO-PPO 627.24 → 617.60, GRPO 631.32 → 622.56. "
             "기준은 수집 750회 · 학습 시드 5개",
@@ -971,7 +971,7 @@ def s_promo_checks():
                    ["과거 행사일 감쇠 1", "−43.5 [−50.6, −36.5]"]], cls="data", widths=["50%", "50%"])
     return (7, "분석 8: 판촉 효과 가정과 발주 기준점 변경",
             "판촉 효과 크기와 과거 행사일 감쇠를 바꿔도 RLOO-PPO − GBDT Shelf-Aware 차이의 95% 구간은 모두 0 미만. "
-            "v2 검증 기간(57~70일, 학습 매장) · 학습 시드 5개",
+            "v2 검증 기간 · 학습 시드 5개",
             f"""<div class="cols c2">
 <div>{kicker("판촉 가정을 바꾼 경우")}{promo}</div>
 <div>{kicker("발주 기준점을 없앤 경우")}{ul([
@@ -1018,7 +1018,7 @@ def s_conclusion():
         ("평가 기간의 한계", [
             "v2는 세 매장군 모두 78~91일 한 구간에서만 평가. 테스트 매장과 시드를 재표집한 95% 구간 [−52.9, −27.9]에도 "
             "기간 변동은 미포함",
-            "별도 43~56일 실험은 v1 결과(RLOO-PPO − GBDT −11.3 [−25.7, +3.1])"]),
+            "별도 43~56일 실험은 v1 결과(RLOO-PPO − GBDT −11.3 [−25.7, +3.1])"]),
     ]
     cells = "".join(f'<div>{kicker(h)}{ul(items)}</div>' for h, items in blocks)
     return (8, "결론 · RLOO-PPO가 비용을 줄인 조건과 한계", None, f'<div class="g5-quad">{cells}</div>')
@@ -1107,7 +1107,7 @@ CSS = """
 VIEWPORT_BASE
 
 /* === SLIDE CHROME: grid paper, accent bar, chapter rail, page number === */
-.slide { font-family: var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; word-break: keep-all; }
+.slide { font-family: var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; word-break: keep-all; text-wrap: pretty; }
 .slide .bg { position: absolute; inset: 0; pointer-events: none; opacity: .5;
   background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
   background-size: 160px 120px; }
@@ -1154,6 +1154,7 @@ VIEWPORT_BASE
 
 /* === TABLES: rank marks are the only bold / underline === */
 table.data { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 25px; margin-bottom: 20px; }
+.data.main th { white-space: nowrap; }
 .data th { font-weight: 500; font-size: 21px; color: var(--muted); padding: 10px 12px; line-height: 1.3; vertical-align: bottom;
   border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
 .data td { padding: 13px 12px; border-bottom: 1px solid var(--rule); line-height: 1.35; vertical-align: top; }
@@ -1338,11 +1339,14 @@ def chrome(chap, page, total):
 
 
 def keep_names(html):
-    """Never line-break these names at their hyphen in HTML text. SVG text does not wrap and a span there would hide it."""
+    """Never line-break inside these names or a [lo, hi] interval in HTML text.
+    SVG text does not wrap and a span there would hide it."""
     parts = re.split(r"(<svg.*?</svg>)", html, flags=re.S)
-    for name in ("Shelf-Aware", "RLOO-PPO", "PPO-GAE", "PPO-MC"):
-        parts = [p if p.startswith("<svg") else p.replace(name, f'<span class="nw">{name}</span>') for p in parts]
-    return "".join(parts)
+    names = "|".join(re.escape(n) for n in ("Shelf-Aware", "RLOO-PPO", "PPO-GAE", "PPO-MC", "Double DQN",
+                                                        "Supervised Learning", "Reinforcement Learning", "학습 매장 이후 2주",
+                                                        "Hindsight Oracle"))
+    keep = re.compile(rf"{names}|\[[−+]?[\d.,]+, [−+]?[\d.,]+\]|학습 시드 \d+개")
+    return "".join(p if p.startswith("<svg") else keep.sub(lambda m: f'<span class="nw">{m[0]}</span>', p) for p in parts)
 
 
 def main():
