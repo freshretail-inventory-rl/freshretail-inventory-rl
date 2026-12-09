@@ -19,7 +19,7 @@
 
 ## 개요
 
-이 프로젝트는 FreshRetailNet-50K의 판매·품절 기록으로 신선식품 재고 환경을 직접 구축하고, 그 환경에서 일별 발주량과 판촉 여부를 정하는 강화학습(RL) 정책 6종을 학습해 예측 후 최적화(GBDT) 방식과 14일 총비용을 비교한 팀 프로젝트다. 판촉을 포함한 최종 환경(`v2`)의 미래 기간(78~91일)에서 RL 정책 중 검증 기간 비용이 가장 낮았던 RLOO-PPO의 평균 비용은 주 비교 대상인 GBDT Shelf-Aware보다 4.6% 낮았다(차이 −33.7 [−41.4, −26.1], Welch 95% 구간). 일평균 기본 수요가 30을 넘는 고수요 사례(8.0%)에서는 이 관계가 역전됐다([토의](#토의-및-결론)).
+이 프로젝트는 FreshRetailNet-50K의 판매·품절 기록으로 신선식품 재고 환경을 직접 구축하고, 그 환경에서 일별 발주량과 판촉 여부를 정하는 강화학습(RL) 정책 6종을 학습한 팀 프로젝트다. 이 정책을 gradient boosting 트리(GBDT)로 수요를 먼저 예측한 뒤 발주 규칙을 적용하는 예측 후 최적화 방식과 14일 총비용으로 비교했다. 판촉을 포함한 최종 환경(`v2`)의 미래 기간(78~91일)에서 RL 정책 중 검증 기간 비용이 가장 낮았던 RLOO-PPO의 평균 비용은 주 비교 대상인 GBDT Shelf-Aware보다 4.6% 낮았다(차이 −33.7 [−41.4, −26.1], Welch 95% 구간). 일평균 기본 수요가 30을 넘는 고수요 사례(8.0%)에서는 이 관계가 역전됐다([토의](#토의-및-결론)).
 
 ## 목차
 
@@ -27,33 +27,23 @@
 <summary>목차</summary>
 
 1. [➤ 개요](#개요)
-2. [➤ 팀원과 역할](#팀원과-역할)
-3. [➤ 프로젝트 주제와 목표](#프로젝트-주제와-목표)
-4. [➤ 자체 구축 시뮬레이터](#자체-구축-시뮬레이터)
-5. [➤ 환경 고도화 단계](#환경-고도화-단계)
+2. [➤ 프로젝트 주제와 목표](#프로젝트-주제와-목표)
+3. [➤ 자체 구축 시뮬레이터](#자체-구축-시뮬레이터)
+4. [➤ 환경 고도화 단계](#환경-고도화-단계)
    - [최종 설정 `v2`](#최종-설정-v2)
-6. [➤ 방법](#방법)
-7. [➤ 실험 설정](#실험-설정)
-8. [➤ 실험 결과](#results)
-9. [➤ 토의 및 결론](#토의-및-결론)
-10. [➤ 검증 방법과 한계](#검증-방법과-한계)
-11. [➤ 빠른 시작](#quickstart)
+5. [➤ 방법](#방법)
+6. [➤ 실험 설정](#실험-설정)
+7. [➤ 실험 결과](#results)
+8. [➤ 토의 및 결론](#토의-및-결론)
+9. [➤ 검증 방법과 한계](#검증-방법과-한계)
+10. [➤ 빠른 시작](#quickstart)
     - [배포 모델 평가](#model-evaluation)
     - [폴더 구조](#폴더-구조)
-12. [➤ 문서 구성](#문서-구성)
-13. [➤ 참고 문헌](#참고-문헌)
+11. [➤ 문서 구성](#문서-구성)
+12. [➤ 참고 문헌](#참고-문헌)
+13. [➤ 팀원과 역할](#팀원과-역할)
 
 </details>
-
----
-
-## 팀원과 역할
-
-| 팀원 | 기여 내용 |
-|---|---|
-| 신대니 (120260607) | `v1` PPO 묶음 수집 방식 비교<br>43~56일 추가 평가와 매장별 신뢰구간 분석 수행<br>배포 모델 평가 명령 작성<br>보고서 정리, PPT 초안 작성 |
-| 노승혁 (20211021) | 재고 시뮬레이터 `v0`~`v2` 자체 구축 (수요 복원, 판촉 효과 보정, 유통기한·발주·용량 규칙 구현)<br>데이터 전처리 파이프라인 구현<br>RL 알고리즘 6종 구현 (알고리즘 등록 구조, hurdle 정책 설계)<br>기준선 구현: GBDT 3종, Hindsight Oracle<br>전체 실험 일괄 실행 스크립트 작성, 주 캠페인 실행과 결과 그래프 생성 |
-| 박광웅 (20230741) | 독립 재현 수행, seed 신뢰구간 산출<br>hyperparameter 비교 실험<br>튜닝 휴리스틱 기준선 구현<br>학습량·seed 수 민감도와 발주 방식 분석<br>학습된 모델 공개<br>GitHub Actions 기반 continuous integration(CI) 구축, 문서 정리<br>PPT 디자인 |
 
 ---
 
@@ -76,14 +66,31 @@ flowchart LR
     class G ghost
 ```
 
-그림의 평가 4개 구간은 검증 기간, 미래 기간, 새 매장(eval), val 매장이다. Oracle은 미래 수요를 아는 사후 하한, CBS는 목표 재고 수준을 따르는 휴리스틱(capped base-stock) 기준선이며, eval·val 매장은 학습에 쓰지 않은 평가용 매장 분할이다(val 매장은 추가 최종 확인용). 구성 요소별 구현 위치는 다음과 같다.
+그림의 정책 비교에 쓰인 용어는 다음과 같다.
+
+- **RL**: 시뮬레이터와 상호작용하며 비용을 줄이는 발주 정책을 직접 학습하는 방식이다.
+- **GBDT**: 수요를 gradient boosting 트리로 예측하고, 그 예측으로 발주량을 정하는 예측 후 최적화 방식이다. Naive, Tuned, Shelf-Aware 3종을 비교했고, 이 가운데 Shelf-Aware가 주 비교 대상이다. Shelf-Aware는 향후 3일 수요의 분위수 예측으로 발주량을, 임박 재고 기준으로 판촉 여부(`v2`)를 정하며 학습 구간에서 설정을 튜닝한다.
+- **CBS**(capped base-stock): 목표 재고 수준까지 채우되 발주량에 상한을 두는 규칙 기반 기준선이다.
+- **Oracle**(Hindsight Oracle): 수요 경로 전체를 미리 안다고 가정하고 정수계획(MILP)으로 구한 사후 하한이다. 실제로는 쓸 수 없는 이상적인 기준이다.
+
+<a id="split"></a>
+매장과 기간은 다음과 같이 나누었다(날짜는 1일부터 세며, 각 평가 구간 직전 7일인 50~56일과 71~77일은 워밍업이다).
+
+- **학습**: 학습 매장(train) 627개의 1~49일 자료로 학습한다.
+- **검증 기간**(validation): 같은 학습 매장의 57~70일로 설정과 학습량을 고른다. 설정을 고정한 뒤에는 1~70일로 처음부터 다시 학습한다.
+- **평가**(evaluation): 78~91일에서 두 가지로 평가한다.
+  - 미래 기간: 학습 매장 627개
+  - 새 매장: 학습에 쓰지 않은 eval 매장 135개
+- **val 매장**(추가 최종 확인): 데이터 분할상 이름은 `val`이며, 학습과 설정 선택에 전혀 쓰지 않은 매장 136개의 78~91일이다.
+
+구성 요소별 구현 위치는 다음과 같다.
 
 | 구성 요소 | 구현 내용 | 코드 |
 |---|---|---|
-| 수요 복원 | 품절로 관측되지 않은 수요를 경험적 베이즈로 복원 (학습 매장·학습 기간 자료로만, 단계별 날짜 경계 안에서 다시 적합) | [`build_inventory_replay.py`](scripts/build_inventory_replay.py) |
+| 수요 복원 | 품절로 관측되지 않은 수요를 경험적 베이즈로 복원<br>학습 매장·학습 기간 자료로만 적합<br>단계별 날짜 경계 안에서 다시 적합 | [`build_inventory_replay.py`](scripts/build_inventory_replay.py) |
 | 판촉 효과 | 판촉 시 카테고리별 수요 증가율(lift)을 학습 매장·기간의 관측 판매에서 추정 | [`calibration.py`](inventory_sim/calibration.py) |
-| 재고 동역학 | 수요 노이즈와 판촉 시 수요 증가 적용, 유통기한 3일, 신선도 우선(LIFO)·선입선출(FIFO) 혼합 출고, 보관 용량 초과분 정리 | [`dynamics.py`](inventory_sim/dynamics.py) |
-| Gymnasium 환경 | 입고 지연 2일, state·action·reward 정의, 프리셋 `v0`·`v1`·`v2` | [`env.py`](inventory_sim/env.py) · [`config.py`](inventory_sim/config.py) |
+| 재고 동역학 | 수요 노이즈와 판촉 시 수요 증가 적용<br>유통기한 3일<br>신선도 우선(LIFO)·선입선출(FIFO) 혼합 출고<br>보관 용량 초과분 정리 | [`dynamics.py`](inventory_sim/dynamics.py) |
+| Gymnasium 환경 | 입고 지연 2일<br>state·action·reward 정의<br>프리셋 `v0`·`v1`·`v2` | [`env.py`](inventory_sim/env.py) · [`config.py`](inventory_sim/config.py) |
 | 시나리오 | 매장·상품(SKU) 단위 연속 14일 사례 추출과 구간 분할 | [`scenarios.py`](inventory_sim/scenarios.py) |
 
 ## 환경 고도화 단계
@@ -117,10 +124,14 @@ flowchart LR
 
 ## 방법
 
-| 구성 | 내용 | 코드 |
-|---|---|---|
-| RL 알고리즘 6종 | RLOO-PPO, GRPO, PPO-MC, PPO-GAE, Double DQN, A2C. 발주 여부와 발주량을 나누어 고르는 hurdle 정책(`hurdle_mlp`, `hurdle_q_net`) | [`inventory_sim/rl/`](inventory_sim/rl/registry.py) · [학습과 평가](docs/training.md) |
-| 비교 정책 | 기본 CBS(capped base-stock), Perishable CBS, GBDT 3종(Naive, Tuned, Shelf-Aware), 미래 수요를 아는 Hindsight Oracle(MILP) | [`baselines.py`](inventory_sim/baselines.py) · [`ml_baselines.py`](inventory_sim/ml_baselines.py) · [`oracle.py`](inventory_sim/oracle.py) |
+**RL 알고리즘 6종** ([`inventory_sim/rl/`](inventory_sim/rl/registry.py), [학습과 평가](docs/training.md))
+- 알고리즘: RLOO-PPO, GRPO, PPO-MC, PPO-GAE, Double DQN, A2C
+- 정책 구조: 발주 여부와 발주량을 나누어 고르는 hurdle 정책(`hurdle_mlp`, `hurdle_q_net`)
+
+**비교 정책**
+- 규칙 기반: 기본 CBS, Perishable CBS, 학습 구간에서 배수를 고른 튜닝 휴리스틱 ([`baselines.py`](inventory_sim/baselines.py))
+- 예측 후 최적화: GBDT 3종(Naive, Tuned, Shelf-Aware) ([`ml_baselines.py`](inventory_sim/ml_baselines.py))
+- 사후 하한: Hindsight Oracle(MILP) ([`oracle.py`](inventory_sim/oracle.py))
 
 ---
 
@@ -129,11 +140,11 @@ flowchart LR
 | 항목 | 내용 |
 |---|---|
 | 평가 지표 | 14일 총비용 (낮을수록 좋음) |
-| 평가 시나리오 | 512개를 seed 43으로 한 번 추출. 모든 정책이 같은 시나리오와 같은 수요 노이즈(common random numbers)로 평가 |
-| 평가 구간 | 검증 기간(57~70일, 1~49일로 학습), 미래 기간(78~91일, 1~70일로 재학습), 새 매장(78~91일, 학습에 쓰지 않은 `eval` 매장 135개), val 매장(78~91일, 학습과 선택에 쓰지 않은 `val` 매장 136개, 추가 최종 확인) |
+| 평가 시나리오 | 512개를 seed 43으로 한 번 추출. 모든 정책이 같은 시나리오와 같은 수요 노이즈(common random numbers, CRN)로 평가 |
+| 평가 구간 | 검증 기간, 미래 기간, 새 매장, val 매장 ([분할 기준](#split)) |
 | 학습 조건 | `hurdle_mlp` / `hurdle_q_net` (hidden 128), 750 collections × 64 episodes(collection은 episode 64개를 모아 한 번 업데이트하는 단위), 알고리즘별 learning rate와 cosine 스케줄, GRPO·RLOO-PPO group size 4 ([알고리즘별 설정](docs/results/main-20261208/README.md#알고리즘별-hyperparameter)) |
 | 통계 | 학습 seed 5개(42~46)의 평균과 Welch 95% 구간(비교마다 개별 구간, 다중 비교 보정 없음) |
-| 추가 실험 | 요인 분해, 학습량 1500 collections, 학습 seed 15개, 판촉 가정 민감도, 정책 구조·CRN 점검 ([최종 캠페인 결과](docs/results/main-20261208/README.md)) |
+| 추가 실험 | 요인 분해<br>학습량 1500 collections<br>학습 seed 15개<br>판촉 가정 민감도<br>정책 구조·CRN 점검<br>([최종 캠페인 결과](docs/results/main-20261208/README.md)) |
 
 환경 정의는 [환경과 평가 설정](docs/environment.md), 알고리즘별 설정은 [학습과 평가](docs/training.md)에 있다.
 
@@ -340,3 +351,13 @@ OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.eval_inventory_sim \
 - Shao et al., 2024. [DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models](https://arxiv.org/abs/2402.03300) (GRPO).
 - Mao et al., 2019. [Variance Reduction for Reinforcement Learning in Input-Driven Environments](https://arxiv.org/abs/1807.02264). ICLR 2019 (외생 입력 경로에 따른 분산을 줄이는 기준선, 같은 수요 경로 그룹의 leave-one-out 평균 기준선에 참고).
 - Pardo et al., 2018. [Time Limits in Reinforcement Learning](https://arxiv.org/abs/1712.00378). ICML 2018 (고정 길이 에피소드의 남은 일수 입력과 종료 가치).
+
+---
+
+## 팀원과 역할
+
+| 팀원 | 기여 내용 |
+|---|---|
+| 신대니 (120260607) | `v1` PPO 묶음 수집 방식 비교<br>43~56일 추가 평가와 매장별 신뢰구간 분석 수행<br>배포 모델 평가 명령 작성<br>보고서 정리, PPT 초안 작성 |
+| 노승혁 (20211021) | 재고 시뮬레이터 `v0`~`v2` 자체 구축 (수요 복원, 판촉 효과 보정, 유통기한·발주·용량 규칙 구현)<br>데이터 전처리 파이프라인 구현<br>RL 알고리즘 6종 구현 (알고리즘 등록 구조, hurdle 정책 설계)<br>기준선 구현: GBDT 3종, Hindsight Oracle<br>전체 실험 일괄 실행 스크립트 작성, 주 캠페인 실행과 결과 그래프 생성 |
+| 박광웅 (20230741) | 독립 재현 수행, seed 신뢰구간 산출<br>hyperparameter 비교 실험<br>튜닝 휴리스틱 기준선 구현<br>학습량·seed 수 민감도와 발주 방식 분석<br>학습된 모델 공개<br>GitHub Actions 기반 continuous integration(CI) 구축, 문서 정리<br>PPT 디자인 |
