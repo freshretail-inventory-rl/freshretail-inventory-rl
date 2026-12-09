@@ -125,7 +125,7 @@ flowchart LR
 
 **RL 알고리즘 6종** ([`inventory_sim/rl/`](inventory_sim/rl/registry.py), [학습과 평가](docs/training.md))
 - 알고리즘: RLOO-PPO, GRPO, PPO-MC, PPO-GAE, Double DQN, A2C
-- 정책 구조: 발주 여부와 발주량을 나누어 고르는 hurdle 정책(`hurdle_mlp`, `hurdle_q_net`)
+- 정책 구조: 발주 여부와 발주량을 나누어 고르는 hurdle 정책으로, 신경망(`hurdle_mlp`, hidden 128)을 쓰고 Double DQN은 Q-네트워크(`hurdle_q_net`)를 쓴다
 
 **비교 정책**
 - 규칙 기반: 기본 CBS, Perishable CBS, 학습 구간에서 배수를 고른 튜닝 휴리스틱 ([`baselines.py`](inventory_sim/baselines.py))
