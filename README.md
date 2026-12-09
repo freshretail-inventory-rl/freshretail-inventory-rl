@@ -182,6 +182,14 @@ flowchart LR
 
 ![알고리즘별 단계별 검증 학습 곡선](docs/assets/fig1_step_learning_curves.png)
 
+학습이 안정적으로 진행됐는지는 PPO 계열의 학습 진단으로 확인했다. `v2` 학습 중 PPO 계열 4종(GRPO, RLOO-PPO, PPO-GAE, PPO-MC)의 `approx_kl`은 최대 0.0375~0.1563에서 마지막 0.0016~0.0030으로, `clip_fraction`은 최대 24.9~41.0%에서 마지막 1.5~3.2%로 줄었다. entropy는 RLOO-PPO가 2.14에서 0.47로, GRPO가 2.14에서 0.46로 낮아졌고, A2C는 2.18에서 1.75로 높게 남았지만 붕괴하지는 않았다([해석](docs/experiments.md#3-단계별-학습-곡선-및-rl-최적화-텔레메트리)).
+
+![PPO 계열 학습 진단 (entropy, KL, clip fraction, 판촉 비율)](docs/assets/fig2_ppo_policy_diagnostics.png)
+
+`v2`에서 정책이 하루 단위로 어떻게 행동하는지도 비교했다. 2~14일 평균 판촉 실행 비율은 임박 재고가 있는 날 RLOO-PPO 53.1%, GBDT Shelf-Aware 52.4%로 비슷하고, 임박 재고가 없는 날은 각각 0.2%, 0.0%로 두 정책 모두 거의 판촉하지 않았다. 비용 항목에서는 검증 기간 기준으로 폐기비가 GBDT Shelf-Aware 59.4에서 RLOO-PPO 44.9로, 용량 초과비가 26.2에서 9.7로 낮았다([해석](docs/experiments.md#4-요인-분해-사다리와-일별-행동-프로파일)).
+
+![v2 일별 발주량, 판촉률, 임박 재고 조건부 판촉, 폐기 수량](docs/assets/fig6_episode_day_behavior_v2.png)
+
 | 추가 분석 | 요약 |
 |---|---|
 | [최종 캠페인 결과 (2026-12-08)](docs/results/main-20261208/README.md) | 현재 결과. 판촉 lift 수정, 알고리즘별 hyperparameter 선택, 모든 표·Welch 95% 구간, 요인 분해, 학습량 1500 collections, 학습 seed 15개, 판촉 가정 민감도, 정책 구조·CRN 점검, 실행 명령 |
