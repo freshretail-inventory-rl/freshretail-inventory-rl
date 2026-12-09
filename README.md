@@ -184,7 +184,7 @@ flowchart LR
 
 ![알고리즘별 단계별 검증 학습 곡선](docs/assets/fig1_step_learning_curves.png)
 
-`v2` 학습 중 정책 경사 계열의 업데이트 폭과 탐색 수렴은 학습 진단 지표로 확인했다. PPO 계열 4종(GRPO, RLOO-PPO, PPO-GAE, PPO-MC)은 `approx_kl`이 최대 0.0375~0.1563에서 마지막 0.0016~0.0030으로, `clip_fraction`이 최대 24.9~41.0%에서 마지막 1.5~3.2%로 줄었다. `entropy`는 RLOO-PPO가 2.14에서 0.47로, GRPO가 2.14에서 0.46으로 낮아졌고, A2C는 2.18에서 1.75로 비교적 높게 남았다([해석](docs/experiments.md#3-단계별-학습-곡선-및-rl-최적화-텔레메트리)).
+`v2` 학습 중 정책 경사 계열의 업데이트 폭과 탐색 수렴은 학습 진단 지표로 확인했다. PPO 계열 4종(GRPO, RLOO-PPO, PPO-GAE, PPO-MC)은 `approx_kl`이 최대 0.0375\~0.1563에서 마지막 0.0016\~0.0030으로, `clip_fraction`이 최대 24.9\~41.0%에서 마지막 1.5\~3.2%로 줄었다. `entropy`는 RLOO-PPO가 2.14에서 0.47로, GRPO가 2.14에서 0.46으로 낮아졌고, A2C는 2.18에서 1.75로 비교적 높게 남았다([해석](docs/experiments.md#3-단계별-학습-곡선-및-rl-최적화-텔레메트리)).
 
 ![v2 학습 진단 (entropy, KL, clip fraction, 판촉 비율)](docs/assets/fig2_ppo_policy_diagnostics.png)
 
