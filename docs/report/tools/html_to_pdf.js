@@ -1,5 +1,5 @@
 // Export the HTML deck to a 1920x1080 PDF, one slide per page (uses the deck's print CSS).
-// usage (from docs/report/tools): node html_to_pdf.js ../freshretail_inventory_rl.html ../freshretail_inventory_rl_html.pdf
+// usage (from docs/report/tools): node html_to_pdf.js ../freshretail_inventory_rl.html ../freshretail-inventory-rl_발표자료.pdf
 const path = require('path');
 const { chromium } = require('playwright');
 

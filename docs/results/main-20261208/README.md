@@ -111,8 +111,6 @@ python docs/results/main-20261208/summarize.py > docs/results/main-20261208/summ
 python -m scripts.plot_campaign_diagnostics --campaign-dir runs/v3/campaign_750 --docs-assets-dir docs/assets
 python scripts/plot_hparam_sweep.py runs/v3/hparam_sweep_v2.json --algo rloo_ppo --selected 3e-3 4 \
   --reference-cost 669.88 --output docs/assets/hparam_sweep_v2_rloo_ppo.png
-python docs/report/plot_learning_curves.py
-python docs/report/plot_seed_ci.py
 ```
 
 이 폴더의 CSV·JSON은 실행 명령의 출력에서 복사했다. `all_trials.csv`는 `runs/v3/campaign_750`, `budget_1500_trials.csv`는 `runs/v3/budget_1500`, `extra_seeds_v2_trials.csv`는 `runs/v3/extra_seeds_v2`, `supplementary_trials.csv`는 `runs/v3/supplementary`의 `all_trials.csv`다. `telemetry_curves.json`과 `daily_profiles_v2.json`은 주 캠페인 출력이고, `hparam_sweep_summary.json`은 세 격자 출력의 `summary`를 합친 것이다. `supplementary_trials.csv`의 CRN 제거 행은 에피소드별 수요 난수 시드를 고정하지 않은 실행 기록으로 보존한다. [수집 구현](../../../inventory_sim/rl/rollout.py)

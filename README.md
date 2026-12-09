@@ -11,7 +11,7 @@
 ![Gymnasium](https://img.shields.io/badge/Gymnasium-1.x-3FA06A)
 [![models](https://img.shields.io/badge/models-90%20checkpoints-3FA06A)](https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/tag/final-models-20261208)
 
-[보고서 PDF](docs/report/freshretail_inventory_rl.pdf) · [발표 자료 PPTX](docs/report/freshretail_inventory_rl.pptx) · [빠른 시작](#quickstart)
+[발표 자료 PDF](docs/report/freshretail-inventory-rl_발표자료.pdf) · [빠른 시작](#quickstart)
 
 </div>
 
@@ -19,7 +19,7 @@
 
 ## 개요
 
-이 프로젝트는 FreshRetailNet-50K의 판매·품절 기록으로 신선식품 재고 환경을 직접 구축하고, 그 환경에서 일별 발주량과 판촉 여부를 정하는 강화학습(RL) 정책 6종을 학습한 팀 프로젝트다. 이 정책을 gradient boosting 트리(GBDT)로 수요를 먼저 예측한 뒤 발주 규칙을 적용하는 예측 후 최적화 방식과 14일 총비용으로 비교했다. 최종 정책 설계와 튜닝에 쓰지 않은 보류 매장(`val`)의 `v2` 78~91일에서 RL 정책 중 검증 기간 비용이 가장 낮았던 RLOO-PPO의 평균 비용은 주 비교 대상인 GBDT Shelf-Aware보다 5.6% 낮았다(671.97 대 712.12, 차이 −40.1 [−47.1, −33.2], Welch 95% 구간). 같은 기간 학습 매장에서는 4.6%, 새 매장(`eval`)에서는 5.9% 낮았다. 미래 기간에서 일평균 기본 수요가 30을 넘는 고수요 사례(8.0%)에서는 이 관계가 역전됐다([토의](#토의-및-결론)).
+이 프로젝트는 FreshRetailNet-50K의 판매·품절 기록으로 신선식품 재고 환경을 직접 구축하고, 그 환경에서 일별 발주량과 판촉 여부를 정하는 강화학습(RL) 정책 6종을 학습한 팀 프로젝트다. 이 정책을 gradient boosting 트리(GBDT)로 수요를 먼저 예측한 뒤 발주 규칙을 적용하는 예측 후 최적화 방식과 14일 총비용으로 비교했다. 최종 정책 설계와 튜닝에 쓰지 않은 보류 매장(`val`)의 `v2` 78~91일에서 RL 정책 중 검증 기간 비용이 가장 낮았던 RLOO-PPO의 평균 비용은 주 비교 대상인 GBDT Shelf-Aware보다 5.6% 낮았다(671.97 대 712.12, 차이 −40.1 [−47.1, −33.2], Welch 95% 구간). 같은 기간 학습 매장에서는 4.6%, 새 매장(`eval`)에서는 5.9% 낮았다. 미래 기간에서 일평균 기본 수요가 30을 넘는 고수요 사례(8.0%)에서는 이 관계가 역전됐지만, 보류 매장의 같은 사례에서는 차이의 95% 구간이 0을 포함했다([토의](#토의-및-결론)).
 
 ## 목차
 
@@ -80,7 +80,7 @@ flowchart LR
 - **평가**(evaluation): 78~91일에서 두 가지로 평가한다.
   - 미래 기간: 학습 매장 627개
   - 새 매장: 학습에 쓰지 않은 eval 매장 135개
-- **보류 매장**(`val`, 추가 최종 확인): 최종 설계와 설정 선택에 전혀 쓰지 않은 매장 136개의 78~91일이다.
+- **보류 매장**(`val`, 추가 최종 확인): 최종 설계와 설정 선택에 전혀 쓰지 않은 매장 136개의 78~91일이다. 발표 자료에서는 이 구간을 테스트 매장, 미래 기간을 학습 매장 이후 2주, 새 매장을 신규 매장으로 부른다.
 
 구성 요소별 구현 위치는 다음과 같다.
 
@@ -215,7 +215,7 @@ flowchart LR
 - **RL의 이득은 보관 용량 제약을 더한 단계부터 분명해진다.** 검증 기간의 요인 분해에서 보관 상한만 더한 단계의 GRPO − GBDT Shelf-Aware 비용 차이는 −22.8 [−26.2, −19.4]였고, 고정 발주비만 더한 단계는 +0.7 [−8.4, +9.8]로 구간에 0이 포함됐다. 이후 `v1`과 `v2`에서 RLOO-PPO의 GBDT Shelf-Aware 대비 검증 비용 차이는 각각 −31.3, −42.6이었다. [요인 분해](docs/results/main-20261208/README.md#요인-분해)
 - **RLOO-PPO는 용량 초과·고정 발주·폐기 비용을 줄였고, 품절 비용은 차이의 구간이 0을 포함했다.** `v2` 미래 기간에서 GBDT Shelf-Aware 대비 비용 차이는 용량 초과비 −16.8, 고정 발주비 −10.1, 폐기비 −8.9였고, 품절비 차이 +2.8의 95% 구간 [−13.9, +19.6]은 0을 포함한다. [비용 항목별 비교](docs/results/main-20261208/ordering_analysis.md#future-1)
 - **RL 6종 중 RLOO-PPO와 GRPO가 검증 기간에서 가장 낮은 비용을 보였고, 묶음 수집만으로는 PPO-GAE·PPO-MC와의 차이가 사라지지 않았다.** 두 알고리즘은 모든 프리셋의 검증 기간에서 1·2위다. `v1` 검증 기간에서 PPO-GAE와 PPO-MC에 묶음 수집을 적용해도 비용이 RLOO-PPO보다 각각 24.4 [+12.3, +36.5], 37.0 [+23.3, +50.7] 높았다. 어드밴티지 계산과 가치 추정이 함께 달라 각 요소의 효과는 분리할 수 없다. [`v1` 추가 대조 실험](docs/results/v1-controls-20261208/README.md)
-- **수요가 매우 큰 사례에서는 GBDT Shelf-Aware가 더 낮은 비용을 보였다.** `v2` 미래 기간에서 일평균 기본 수요가 30을 넘는 사례 41개(8.0%)의 RLOO-PPO − GBDT Shelf-Aware 비용 차이는 +106.5 [+40.1, +172.9]이고, 미래 기간 전체 차이 −33.7에 +8.5를 더했다. 발주 가능일 중 상한 40개를 선택한 비율은 RLOO-PPO 44.6%, GBDT 65.7%였다. [수요 구간별 발주 분석](docs/results/main-20261208/ordering_analysis.md#future)
+- **수요가 매우 큰 사례에서는 GBDT Shelf-Aware가 더 낮은 비용을 보였다.** `v2` 미래 기간에서 일평균 기본 수요가 30을 넘는 사례 41개(8.0%)의 RLOO-PPO − GBDT Shelf-Aware 비용 차이는 +106.5 [+40.1, +172.9]이고, 미래 기간 전체 차이 −33.7에 +8.5를 더했다. 발주 가능일 중 상한 40개를 선택한 비율은 RLOO-PPO 44.6%, GBDT 65.7%였다. 보류 매장의 같은 사례 35개에서는 차이가 +53.1 [−40.8, +147.0]으로 구간이 0을 포함해, 역전을 확정하기 어렵다. [수요 구간별 발주 분석](docs/results/main-20261208/ordering_analysis.md#future) · [발표 자료 21쪽](<docs/report/freshretail-inventory-rl_발표자료.pdf#page=21>)
 - **학습량을 늘리면 PPO 계열의 검증 비용이 소폭 더 낮아진다.** 1500 collections에서는 PPO 계열 4종(GRPO · RLOO-PPO · PPO-GAE · PPO-MC)의 검증 비용이 3개 프리셋 모두에서 750 collections보다 낮았다(12개 비교 평균 −1.7%). [학습량 수집 1500회](docs/results/main-20261208/README.md#학습량-수집-1500회)
 - **평가는 복원 수요를 재생한 시뮬레이터 결과이므로 실제 매장의 절감 폭은 현장 데이터로 확인해야 한다.** 최종 평가의 절감률은 78~91일의 수요와 비용 설정에서 얻은 값이며, `v2`의 다른 시기 성능은 추가 기간 자료로 확인해야 한다. [환경과 평가 설정](docs/environment.md)
 
@@ -333,7 +333,7 @@ OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.eval_inventory_sim \
 ├── docs/                   환경, 학습, 실험 문서와 결과
 │   ├── results/            캠페인별 결과표와 원자료
 │   ├── assets/             README 그림
-│   └── report/             발표 자료(PPTX·PDF)와 생성 스크립트
+│   └── report/             발표 자료(HTML·PDF)와 생성 스크립트
 └── data/                   원본·처리본 데이터 (저장소에 포함되지 않음)
 ```
 
@@ -346,7 +346,7 @@ OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.eval_inventory_sim \
 | RL 알고리즘, hyperparameter, 실행 명령 | [학습과 평가](docs/training.md) |
 | 결과, 알고리즘 비교, 요인 분해, 행동 분석, 토의 | [실험 결과와 해석](docs/experiments.md) |
 | 최종 캠페인의 정책별 결과표, 신뢰구간, 실행 명령 | [최종 캠페인 결과](docs/results/main-20261208/README.md) |
-| 제출용 PPTX·PDF와 생성·편집 방법 | [보고서 발표 자료](docs/report/README.md) |
+| 발표 자료 HTML·PDF와 생성·편집 방법 | [보고서 발표 자료](docs/report/README.md) |
 
 ## 참고 문헌
 
