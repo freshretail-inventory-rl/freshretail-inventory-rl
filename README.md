@@ -125,7 +125,7 @@ flowchart LR
 
 **RL 알고리즘 6종** ([`inventory_sim/rl/`](inventory_sim/rl/registry.py), [학습과 평가](docs/training.md))
 - 알고리즘: RLOO-PPO, GRPO, PPO-MC, PPO-GAE, Double DQN, A2C
-- 정책 구조: 발주 여부와 발주량을 나누어 고르는 hurdle 정책으로, 신경망(`hurdle_mlp`, hidden 128)을 쓰고 Double DQN은 Q-네트워크(`hurdle_q_net`)를 쓴다
+- 정책 구조: 발주 여부와 발주량을 나누어 고르는 hurdle 구조를 공통으로 쓰며(hidden 128), 정책 경사 5종은 actor-critic 신경망(`hurdle_mlp`), Double DQN은 Q-네트워크(`hurdle_q_net`)를 사용한다
 
 **비교 정책**
 - 규칙 기반: 기본 CBS, Perishable CBS, 학습 구간에서 배수를 고른 튜닝 휴리스틱 ([`baselines.py`](inventory_sim/baselines.py))
@@ -180,13 +180,15 @@ flowchart LR
 
 > 핵심 결론: 유통기한·고정 발주비·보관 용량이 있는 `v1`·`v2`에서는 RLOO-PPO의 평균 비용이 검증 기간·미래 기간·새 매장·val 매장 모두에서 GBDT Shelf-Aware보다 낮고, 8개 비교의 Welch 95% 구간 상한이 모두 0 미만이다. `v2` RLOO-PPO vs GBDT Shelf-Aware는 검증 기간 627.24 vs 669.88(차이 −42.6 [−51.1, −34.2]), 미래 기간 699.04 vs 732.77(−33.7 [−41.4, −26.1]), 새 매장 701.03 vs 744.74(−43.7 [−52.1, −35.3]), val 매장 671.97 vs 712.12(−40.1 [−47.1, −33.2])다. 결정론적 수요의 `v0`에서는 최고 RL(GRPO)과 GBDT Shelf-Aware의 비용 차이가 1.5% 이내이고, 구간이 모두 0을 포함한다.
 
+학습 곡선은 `v0`·`v1`·`v2`에서 50~750 collections의 검증 기간 비용 추이를 보여 준다. 정책 경사 5종(RLOO-PPO, GRPO, PPO-GAE, PPO-MC, A2C)은 모든 프리셋에서 750 collections 체크포인트의 비용이 가장 낮았다.
+
 ![알고리즘별 단계별 검증 학습 곡선](docs/assets/fig1_step_learning_curves.png)
 
-학습이 안정적으로 진행됐는지는 PPO 계열의 학습 진단으로 확인했다. `v2` 학습 중 PPO 계열 4종(GRPO, RLOO-PPO, PPO-GAE, PPO-MC)의 `approx_kl`은 최대 0.0375~0.1563에서 마지막 0.0016~0.0030으로, `clip_fraction`은 최대 24.9~41.0%에서 마지막 1.5~3.2%로 줄었다. entropy는 RLOO-PPO가 2.14에서 0.47로, GRPO가 2.14에서 0.46로 낮아졌고, A2C는 2.18에서 1.75로 높게 남았지만 붕괴하지는 않았다([해석](docs/experiments.md#3-단계별-학습-곡선-및-rl-최적화-텔레메트리)).
+`v2` 학습 중 정책 경사 계열의 업데이트 폭과 탐색 수렴은 학습 진단 지표로 확인했다. PPO 계열 4종(GRPO, RLOO-PPO, PPO-GAE, PPO-MC)은 `approx_kl`이 최대 0.0375~0.1563에서 마지막 0.0016~0.0030으로, `clip_fraction`이 최대 24.9~41.0%에서 마지막 1.5~3.2%로 줄었다. `entropy`는 RLOO-PPO가 2.14에서 0.47로, GRPO가 2.14에서 0.46으로 낮아졌고, A2C는 2.18에서 1.75로 비교적 높게 남았다([해석](docs/experiments.md#3-단계별-학습-곡선-및-rl-최적화-텔레메트리)).
 
-![PPO 계열 학습 진단 (entropy, KL, clip fraction, 판촉 비율)](docs/assets/fig2_ppo_policy_diagnostics.png)
+![v2 학습 진단 (entropy, KL, clip fraction, 판촉 비율)](docs/assets/fig2_ppo_policy_diagnostics.png)
 
-`v2`에서 정책이 하루 단위로 어떻게 행동하는지도 비교했다. 2~14일 평균 판촉 실행 비율은 임박 재고가 있는 날 RLOO-PPO 53.1%, GBDT Shelf-Aware 52.4%로 비슷하고, 임박 재고가 없는 날은 각각 0.2%, 0.0%로 두 정책 모두 거의 판촉하지 않았다. 비용 항목에서는 검증 기간 기준으로 폐기비가 GBDT Shelf-Aware 59.4에서 RLOO-PPO 44.9로, 용량 초과비가 26.2에서 9.7로 낮았다([해석](docs/experiments.md#4-요인-분해-사다리와-일별-행동-프로파일)).
+`v2` 검증 기간에서 정책이 하루 단위로 어떻게 행동하는지도 비교했다. 2~14일 평균 판촉 실행 비율은 임박 재고가 있는 날 RLOO-PPO 53.1%, GBDT Shelf-Aware 52.4%로 비슷했다. 임박 재고가 없는 날에는 판촉 기준에 따라 판촉하지 않는 GBDT Shelf-Aware가 0.0%였고, 학습된 RLOO-PPO도 0.2%로 거의 판촉하지 않았다([해석](docs/experiments.md#4-요인-분해-사다리와-일별-행동-프로파일)).
 
 ![v2 일별 발주량, 판촉률, 임박 재고 조건부 판촉, 폐기 수량](docs/assets/fig6_episode_day_behavior_v2.png)
 
