@@ -2,13 +2,48 @@
 
 # FreshRetail Inventory RL
 
-실제 판매·품절 데이터로 배우는 재고 발주 · `promo_flag` 판촉 제어 정책
+실제 판매·품절 데이터로 학습하는 신선식품 재고 발주 · 판촉 제어 정책
 
-FreshRetailNet-50K · Gymnasium · PyTorch · 강화학습개론 팀 프로젝트
+예측 후 최적화(GBDT)와 정책 직접 학습(강화학습)의 비교 연구 · 강화학습개론 팀 프로젝트(너굴맨)
 
-[빠른 시작](#quickstart) · [학습 모델 다운로드](https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/tag/final-models-20261208) · [실험 결과](#results) · [보고서 PDF](docs/report/freshretail_inventory_rl.pdf) · [보고서 PowerPoint 편집본](docs/report/freshretail_inventory_rl.pptx) · [환경 설정](docs/environment.md) · [실험 결과와 해석](docs/experiments.md) · [W&B](https://forge.coreweave.com/wandb/shtmdgur-sogang-university/freshretail-inventory-rl)
+![Python](https://img.shields.io/badge/python-3.12-4C9A5E)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.5%2B-1E4D3A)
+![Gymnasium](https://img.shields.io/badge/Gymnasium-1.x-4C9A5E)
+[![models](https://img.shields.io/badge/models-90%20checkpoints-1E4D3A)](https://github.com/freshretail-inventory-rl/freshretail-inventory-rl/releases/tag/final-models-20261208)
+
+[보고서 PDF](docs/report/freshretail_inventory_rl.pdf) · [발표 자료 PPTX](docs/report/freshretail_inventory_rl.pptx) · [빠른 시작](#quickstart)
 
 </div>
+
+---
+
+## 핵심 결과
+
+`v2` 미래 기간(78~91일) 기준이다. 평가 시나리오 512개, 학습 seed 5개 평균이다.
+
+| 기본 CBS 대비 | 튜닝 휴리스틱 대비 | GBDT Shelf-Aware 대비 |
+|---:|---:|---:|
+| 비용 30.5% 절감 | 비용 12.9% 절감 | 비용 4.6% 절감<br>(차이 −33.7 [−41.4, −26.1]) |
+
+RLOO-PPO는 주 비교 대상인 GBDT Shelf-Aware보다 낮은 비용을 보였다. 일평균 기본 수요가 30을 넘는 사례(8.0%)에서는 비용이 역전된다([토의](#토의-및-결론)).
+
+![알고리즘별 단계별 검증 학습 곡선](docs/assets/fig1_step_learning_curves.png)
+
+---
+
+## 목차
+
+[팀원과 역할](#팀원과-역할) · [프로젝트 주제와 목표](#프로젝트-주제와-목표) · [자체 구축 시뮬레이터](#자체-구축-시뮬레이터) · [진행 순서](#진행-순서) · [최종 설정 `v2`](#최종-설정-v2) · [방법](#방법) · [실험 설정](#실험-설정) · [실험 결과](#results) · [토의 및 결론](#토의-및-결론) · [검증 방법과 한계](#검증-방법과-한계) · [빠른 시작](#quickstart) · [문서 구성](#문서-구성)
+
+---
+
+## 팀원과 역할
+
+| 팀원 | 기여 내용 |
+|---|---|
+| 신대니 (120260607) | v1 PPO 묶음 수집 방식 비교<br>43~56일 추가 평가와 매장별 신뢰구간 분석 수행<br>배포 모델 평가 명령 작성<br>보고서 정리, PPT 초안 작성 |
+| 노승혁 (20211021) | 재고 시뮬레이터 `v0`~`v2` 자체 구축 (수요 복원, 판촉 효과 보정, 유통기한·발주·용량 규칙 구현)<br>데이터 전처리 파이프라인 구현<br>RL 알고리즘 6종 구현 (알고리즘 등록 구조, hurdle 정책 설계)<br>기준선 구현: GBDT 3종, Hindsight Oracle<br>전체 실험 일괄 실행 스크립트 작성, 주 캠페인 실행과 결과 그래프 생성 |
+| 박광웅 (20230741) | 독립 재현 수행, seed 신뢰구간 산출<br>hyperparameter 비교 실험<br>튜닝 휴리스틱 기준선 구현<br>학습량·seed 수 민감도와 발주 방식 분석<br>학습된 모델 공개<br>GitHub Actions 기반 continuous integration(CI) 구축, 문서 정리<br>PPT 디자인 |
 
 ---
 
@@ -16,9 +51,15 @@ FreshRetailNet-50K · Gymnasium · PyTorch · 강화학습개론 팀 프로젝�
 
 신선식품 매장에서 매일 얼마나 발주하고, 유통기한이 임박한 재고가 있을 때 판촉(`promo_flag`)을 실행할지를 정해 14일 총비용을 최소화하는 정책을 강화학습으로 학습한다. 비용은 보유, 품절, 폐기, 고정 발주, 보관 용량 초과, 판촉 비용의 합이다.
 
-데이터는 딩동(Dingdong)이 공개한 [FreshRetailNet-50K](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K)의 실제 판매·품절 기록이다. 품절로 관측되지 않은 수요를 경험적 베이즈 방법으로 복원하고, 이를 재생하는 재고 시뮬레이터를 만들었다([데이터 준비](docs/data.md)).
-
 이 문제는 순차 의사결정 문제다. 오늘 발주한 상품은 2일 뒤 입고되고, 유통기한이 있는 `v1`·`v2`에서는 입고 후 3일 안에 팔지 못하면 폐기된다. 발주마다 고정 비용이 들고 보관 용량을 넘으면 비용이 추가된다. 따라서 오늘의 발주량과 판촉 여부가 며칠 뒤의 재고와 비용을 바꾼다. 강화학습 정책은 14일 누적 비용을 직접 최적화한다. 주 비교 대상인 GBDT Shelf-Aware는 수요를 예측한 뒤 발주 규칙을 정하는 predict-then-optimize 방식이다.
+
+---
+
+## 자체 구축 시뮬레이터
+
+공개 데이터에는 매장의 재고 상태와 발주 기록이 없다. 판매·품절 기록으로 수요를 복원하고, 이를 재생하는 Gymnasium 환경을 직접 구현했다.
+
+데이터는 딩동(Dingdong)이 공개한 [FreshRetailNet-50K](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K)의 실제 판매·품절 기록이다. 품절로 관측되지 않은 수요를 경험적 베이즈 방법으로 복원했다([데이터 준비](docs/data.md)).
 
 ```mermaid
 flowchart LR
@@ -28,9 +69,41 @@ flowchart LR
     D --> E[검증 기간 · 미래 기간 · 새 매장 · val 매장 평가]
 ```
 
-## 문제 설정 (`v0` / `v1` / `v2`)
+| 구성 요소 | 구현 내용 | 코드 |
+|---|---|---|
+| 수요 복원 | 품절로 관측되지 않은 수요를 경험적 베이즈로 복원, 학습 기간 자료로만 추정 | [`calibration.py`](inventory_sim/calibration.py) |
+| 판촉 효과 | 판촉 시 카테고리별 수요 증가(lift)를 관측 판매에서 보정 | [`calibration.py`](inventory_sim/calibration.py) |
+| 재고 동역학 | 입고 지연 2일, 유통기한 3일, LIFO·FIFO 혼합 출고, 보관 용량 | [`dynamics.py`](inventory_sim/dynamics.py) |
+| 환경 | state·action·reward 정의, 프리셋 `v0`·`v1`·`v2` | [`env.py`](inventory_sim/env.py) · [`config.py`](inventory_sim/config.py) |
+| 시나리오 | 매장·SKU 단위 연속 14일 사례 추출과 구간 분할 | [`scenarios.py`](inventory_sim/scenarios.py) |
 
-시나리오는 매장 하나와 SKU 하나의 연속 14일이다. 여러 매장과 SKU에서 정책 하나를 공유해 학습한다. `v0`에서 시작해 신선식품의 특성을 단계적으로 더했다.
+---
+
+## 진행 순서
+
+`v0`에서 시작해 신선식품의 특성을 단계적으로 더했다.
+
+| 단계 | 추가한 요소 | 확인한 질문 |
+|---|---|---|
+| `v0` 결정론적 수요 | 복원 수요 재생, 보유·품절 비용, FIFO 출고 | 수요가 정해져 있을 때 RL과 예측 기반 정책의 비용 비교 |
+| `v1` 신선식품 조건 | 유통기한 3일, LIFO 혼합, 폐기·고정 발주·용량 비용, 수요 노이즈 | 비용 구조가 복잡해질 때 RL의 이점 여부 |
+| `v2` 판촉 추가 | `promo_flag` 행동, 판촉 비용, 판촉 시 수요 증가 | 발주와 판촉을 함께 제어하는 정책 학습 |
+
+최종 평가와 결론은 `v2`를 기준으로 한다.
+
+---
+
+## 최종 설정 `v2`
+
+| 항목 | 내용 |
+|---|---|
+| state | 현재 재고, 입고 예정량, 최근 7일 판매·기말 재고·품절·폐기·판촉 여부, 재고 연령별 수량, 상품 대분류, 남은 일수, 오늘~모레 요일·휴일·할인·행사 |
+| action | 발주량 0~40 × `promo_flag` (`Discrete(82)`) |
+| reward | −(일별 비용). 보유 1, 품절 9, 폐기 12, 고정 발주 12, 용량(50) 초과 12, 판촉 고정 2, 판촉 판매 단위당 1.2(당일 입고분은 0.25배) |
+| 환경 규칙 | 입고 지연 2일, 유통기한 3일, 판촉 시 LIFO 비율 0.10, 마지막 2일은 발주 0으로 고정(판촉은 선택 가능) |
+
+<details>
+<summary><code>v0</code> · <code>v1</code> · <code>v2</code> 전체 비교표</summary>
 
 | 항목 | `v0` (결정론적 수요) | `v1` (신선식품 조건) | `v2` (판촉 추가) |
 |---|---|---|---|
@@ -40,9 +113,11 @@ flowchart LR
 | 유통기한 / 출고 순서 | 없음 / FIFO | 3일 / LIFO 비율 0.75 | 3일 / 판촉 시 LIFO 비율 0.10 |
 | 수요 | 복원 수요 재생 | + 가우시안 노이즈(std 0.15) | + 판촉 시 카테고리별 수요 증가 |
 
-- 입고 지연(lead time)은 2일이며, 마지막 2일은 발주가 0으로 고정된다(`v2`에서 판촉은 선택 가능).
-- 평가 지표는 14일 총비용이다. 평가 시나리오 512개를 seed 43으로 한 번 추출하고, 모든 정책이 같은 시나리오와 같은 수요 노이즈(common random numbers)로 평가받는다. 값이 낮을수록 좋다.
-- 상세 정의는 [환경과 평가 설정](docs/environment.md)에 있다.
+</details>
+
+상세 정의는 [환경과 평가 설정](docs/environment.md)에 있다.
+
+---
 
 ## 방법
 
@@ -50,14 +125,39 @@ flowchart LR
 |---|---|---|
 | RL 알고리즘 6종 | RLOO-PPO, GRPO, PPO-MC, PPO-GAE, Double DQN, A2C. 발주 여부와 발주량을 나누어 고르는 hurdle 정책(`hurdle_mlp`, `hurdle_q_net`) | [`inventory_sim/rl/`](inventory_sim/rl/registry.py) · [학습과 평가](docs/training.md) |
 | 비교 정책 | 기본 CBS(capped base-stock), Perishable CBS, GBDT 3종(Naive, Tuned, Shelf-Aware), 미래 수요를 아는 Hindsight Oracle(MILP) | [`baselines.py`](inventory_sim/baselines.py) · [`ml_baselines.py`](inventory_sim/ml_baselines.py) · [`oracle.py`](inventory_sim/oracle.py) |
-| 평가 구간 | 검증 기간(57~70일, 1~49일로 학습), 미래 기간(78~91일, 1~70일로 재학습), 새 매장(78~91일, 학습에 쓰지 않은 `eval` 매장 135개), val 매장(78~91일, 학습과 선택에 쓰지 않은 `val` 매장 136개, 추가 최종 확인) | [환경과 평가 설정](docs/environment.md) |
-| 통계 | 학습 seed 5개(42~46)의 평균과 Welch 95% 구간(비교마다 개별 구간, 다중 비교 보정 없음) | [`seed_confidence_intervals.py`](scripts/seed_confidence_intervals.py) |
+
+---
+
+## 실험 설정
+
+| 항목 | 내용 |
+|---|---|
+| 평가 지표 | 14일 총비용 (낮을수록 좋음) |
+| 평가 시나리오 | 512개를 seed 43으로 한 번 추출. 모든 정책이 같은 시나리오와 같은 수요 노이즈(common random numbers)로 평가 |
+| 평가 구간 | 검증 기간(57~70일, 1~49일로 학습), 미래 기간(78~91일, 1~70일로 재학습), 새 매장(78~91일, 학습에 쓰지 않은 `eval` 매장 135개), val 매장(78~91일, 학습과 선택에 쓰지 않은 `val` 매장 136개, 추가 최종 확인) |
+| 학습 조건 | `hurdle_mlp` / `hurdle_q_net` (hidden 128), 750 collections × 64 episodes(collection은 episode 64개를 모아 한 번 업데이트하는 단위), 알고리즘별 learning rate와 cosine 스케줄, GRPO·RLOO-PPO group size 4 ([알고리즘별 설정](docs/results/main-20261208/README.md#알고리즘별-hyperparameter)) |
+| 통계 | 학습 seed 5개(42~46)의 평균과 Welch 95% 구간(비교마다 개별 구간, 다중 비교 보정 없음) |
+| 추가 실험 | 요인 분해, 학습량 1500 collections, 학습 seed 15개, 판촉 가정 민감도, 정책 구조·CRN 점검 ([최종 캠페인 결과](docs/results/main-20261208/README.md)) |
+
+환경 정의는 [환경과 평가 설정](docs/environment.md), 알고리즘별 설정은 [학습과 평가](docs/training.md)에 있다.
+
+---
 
 <a id="results"></a>
 
 ## 실험 결과
 
-공통 조건: `hurdle_mlp` / `hurdle_q_net` (hidden 128), 750 collections × 64 episodes(collection은 episode 64개를 모아 한 번 업데이트하는 단위), 알고리즘별 learning rate와 cosine 스케줄, GRPO·RLOO-PPO group size 4([알고리즘별 설정](docs/results/main-20261208/README.md#알고리즘별-hyperparameter)), 평가 시나리오 512개, 학습 seed 5개(42~46) 평균. 값은 [최종 캠페인(2026-12-08)](docs/results/main-20261208/README.md)의 결과이고, 괄호는 학습 seed 표준편차다.
+값은 [최종 캠페인(2026-12-08)](docs/results/main-20261208/README.md)의 결과이고, 괄호는 학습 seed 표준편차다.
+
+| 프리셋 · 평가 구간 | Hindsight Oracle (MILP) | 최고 RL | GBDT Shelf-Aware | 기본 CBS | 튜닝 휴리스틱 | 기본 CBS 대비 절감 | 튜닝 휴리스틱 대비 절감 | GBDT Shelf-Aware 대비 절감 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `v2` 검증 기간 | 326.45 | RLOO-PPO 627.24 (6.45) | 669.88 (4.89) | 861.69 | 718.50 | 27.2% | 12.7% | 6.4% |
+| `v2` 미래 기간 | 369.41 | RLOO-PPO 699.04 (3.72) | 732.77 (6.12) | 1006.48 | 802.98 | 30.5% | 12.9% | 4.6% |
+| `v2` 새 매장 | 371.05 | RLOO-PPO 701.03 (4.40) | 744.74 (6.60) | 991.12 | 811.63 | 29.3% | 13.6% | 5.9% |
+| `v2` val 매장 | 350.73 | RLOO-PPO 671.97 (5.46) | 712.12 (3.73) | 936.61 | - | 28.3% | - | 5.6% |
+
+<details>
+<summary><code>v0</code> · <code>v1</code> 결과표</summary>
 
 | 프리셋 · 평가 구간 | Hindsight Oracle (MILP) | 최고 RL | GBDT Shelf-Aware | 기본 CBS | 튜닝 휴리스틱 | 기본 CBS 대비 절감 | 튜닝 휴리스틱 대비 절감 | GBDT Shelf-Aware 대비 절감 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -69,10 +169,8 @@ flowchart LR
 | `v1` 미래 기간 | 374.56 | RLOO-PPO 735.30 (5.93) | 757.53 (9.52) | 1006.48 | 849.81 | 26.9% | 13.5% | 2.9% |
 | `v1` 새 매장 | 377.95 | RLOO-PPO 740.57 (3.55) | 766.77 (9.17) | 991.12 | 851.60 | 25.3% | 13.0% | 3.4% |
 | `v1` val 매장 | 357.60 | RLOO-PPO 709.01 (2.41) | 733.20 (3.96) | 936.61 | - | 24.3% | - | 3.3% |
-| `v2` 검증 기간 | 326.45 | RLOO-PPO 627.24 (6.45) | 669.88 (4.89) | 861.69 | 718.50 | 27.2% | 12.7% | 6.4% |
-| `v2` 미래 기간 | 369.41 | RLOO-PPO 699.04 (3.72) | 732.77 (6.12) | 1006.48 | 802.98 | 30.5% | 12.9% | 4.6% |
-| `v2` 새 매장 | 371.05 | RLOO-PPO 701.03 (4.40) | 744.74 (6.60) | 991.12 | 811.63 | 29.3% | 13.6% | 5.9% |
-| `v2` val 매장 | 350.73 | RLOO-PPO 671.97 (5.46) | 712.12 (3.73) | 936.61 | - | 28.3% | - | 5.6% |
+
+</details>
 
 최고 RL은 프리셋마다 검증 기간 비용이 가장 낮은 알고리즘이다. 튜닝 휴리스틱은 CBS·Perishable CBS의 배수를 학습 구간 사례로만 골랐을 때 둘 중 비용이 낮은 정책이다(`v0` CBS ×4.75, `v1` Perishable CBS ×3.75, `v2` Perishable CBS ×4, [`cbs_tuned.json`](docs/results/main-20261208/cbs_tuned.json)). val 매장은 튜닝 휴리스틱을 평가하지 않았다. Hindsight Oracle 값은 MILP 계획을 시뮬레이터로 재생한 비용이다. 절감률은 (비교 정책 비용 − 최고 RL 비용) / 비교 정책 비용이다.
 
@@ -89,6 +187,8 @@ flowchart LR
 
 이전 실행 기록(판촉 lift 수정과 알고리즘별 튜닝 이전): [재현 캠페인과 seed 구간](docs/results/reproduction-20261206/README.md) · [학습량 비교](docs/results/budget-1500-20261207/README.md) · [하이퍼파라미터 비교](docs/results/hparam-sweep-20261206/README.md) · [튜닝 휴리스틱](docs/results/cbs-tuning-20261206/README.md) · [발주 방식 비교](docs/results/ordering-behavior-20261207/README.md) · [캠페인 원자료](docs/results/campaigns/README.md)
 
+---
+
 ## 토의 및 결론
 
 - 요인 분해에서 보관 상한만 더한 단계의 GRPO − GBDT Shelf-Aware 비용 차이는 −22.8 [−26.2, −19.4]였다. 고정 발주비만 더한 단계는 +0.7 [−8.4, +9.8]로 구간에 0이 포함됐다. 이후 `v1`과 `v2`에서 RLOO-PPO의 GBDT Shelf-Aware 대비 검증 비용 차이는 각각 −31.3, −42.6이었다. [요인 분해](docs/results/main-20261208/README.md#요인-분해)
@@ -96,6 +196,16 @@ flowchart LR
 - RL 6종 중 RLOO-PPO와 GRPO가 모든 프리셋의 검증 기간에서 1·2위다. 두 알고리즘은 같은 시나리오에서 모은 episode끼리 비교해 advantage를 구한다. 이 이득의 일부는 학습 CRN에서 오며, CRN을 빼면 RLOO-PPO의 `v2` 검증 비용이 627.24에서 640.06으로 높아진다(+12.8 [+4.9, +20.7]). 그래도 PPO-GAE 654.35, PPO-MC 654.46보다 낮다.
 - `v2` 미래 기간에서 일평균 기본 수요가 30을 넘는 사례 41개(8.0%)는 GBDT Shelf-Aware의 평균 비용이 더 낮았다. 이 구간의 RLOO-PPO − GBDT Shelf-Aware 비용 차이는 +106.5 [+40.1, +172.9]이고, 미래 기간 전체 차이 −33.7에 +8.5를 더했다. [수요 구간별 발주 분석](docs/results/main-20261208/ordering_analysis.md#future)
 - 더 긴 학습도 확인했다. 1500 collections에서는 PPO 계열 4종(GRPO · RLOO-PPO · PPO-GAE · PPO-MC)의 검증 비용이 3개 프리셋 모두에서 750 collections보다 낮았다(12개 비교 평균 −1.7%). [실험 결과와 해석](docs/experiments.md)
+
+---
+
+## 검증 방법과 한계
+
+- 데이터 누수 방지: 수요 복원과 판촉 효과 보정은 학습 구간 자료로만 추정한다. 평가는 날짜와 매장을 분리한 구간에서 수행한다.
+- 구현 검증: 단위·회귀 테스트 60개, Hindsight Oracle의 MILP 계획을 시뮬레이터로 재생해 비용을 대조한다.
+- 한계: 시뮬레이터는 복원 수요를 재생하므로 실제 매장 운영에서의 검증은 별도로 필요하다. 신뢰구간은 고정된 시나리오 512개에서 학습 seed 변동만 반영하고, 다중 비교 보정을 하지 않았다. hyperparameter는 `v2`에서 선택해 `v0` · `v1`에 그대로 사용했다.
+
+---
 
 <a id="quickstart"></a>
 
@@ -182,6 +292,25 @@ OMP_NUM_THREADS=1 PYTHONPATH=. python -m scripts.eval_inventory_sim \
 ```
 
 `results.checkpoint.mean_cost`의 기준값은 **698.92**이고, 대표 결과표의 **699.04**는 학습 seed 5개의 평균이다. 출력의 `case_ids_sha256`으로 캠페인과 같은 사례를 썼는지 확인할 수 있다. [시행별 결과 CSV](docs/results/main-20261208/all_trials.csv#L525)
+
+### 폴더 구조
+
+```text
+.
+├── inventory_sim/          시뮬레이터, 기준선, Oracle
+│   ├── env.py · config.py · dynamics.py · scenarios.py · calibration.py
+│   ├── baselines.py · ml_baselines.py · oracle.py
+│   └── rl/                 RL 알고리즘 (registry, ppo, dqn, policy, advantages, rollout)
+├── scripts/                데이터 준비, 학습, 평가, 전체 캠페인 실행
+├── tests/                  단위·회귀 테스트
+├── docs/                   환경, 학습, 실험 문서와 결과
+│   ├── results/            캠페인별 결과표와 원자료
+│   ├── assets/             README 그림
+│   └── report/             발표 자료(PPTX·PDF)와 생성 스크립트
+└── data/                   원본·처리본 데이터 (저장소에 포함되지 않음)
+```
+
+---
 
 ## 문서 구성
 
