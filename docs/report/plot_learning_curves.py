@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,7 +26,9 @@ REFERENCES = {"ml_gbdt_shelf_aware": ("GBDT Shelf-Aware", "#2F6FA8", "--"),
 
 def main() -> None:
     results = json.loads(SOURCE.read_text(encoding="utf-8"))["results"]
-    plt.rcParams.update({"font.family": "Noto Sans KR", "font.size": 12, "axes.unicode_minus": True})
+    fonts = font_manager.get_font_names()
+    korean_font = "Noto Sans KR" if "Noto Sans KR" in fonts else "NanumGothic"
+    plt.rcParams.update({"font.family": [korean_font, "DejaVu Sans"], "font.size": 12, "axes.unicode_minus": True})
     fig, axes = plt.subplots(1, 3, figsize=(13, 4.6))
     for ax, (preset, title) in zip(axes, PANELS.items()):
         stage = results[preset]["validation"]
@@ -40,10 +43,10 @@ def main() -> None:
             ax.plot(x, y, marker="o", markersize=3.5, linewidth=2, color=color, label=label)
             ax.fill_between(x, y - sd, y + sd, color=color, alpha=0.15)
         ax.set_title(title, fontsize=13)
-        ax.set_xlabel("collection 수 (collection당 episode 64개)")
+        ax.set_xlabel("수집 회차 (회차당 에피소드 64개)")
         ax.spines[["top", "right"]].set_visible(False)
         ax.grid(axis="y", color="0.9")
-    axes[0].set_ylabel("검증 기간 평균 비용")
+    axes[0].set_ylabel("검증 기간 평균 14일 총비용", labelpad=10)
     handles, labels = axes[0].get_legend_handles_labels()
     order = [3, 4, 5, 6, 0, 1, 2]  # RL curves first, then reference lines
     fig.legend([handles[i] for i in order], [labels[i] for i in order], loc="lower center", ncol=7,

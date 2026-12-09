@@ -9,9 +9,10 @@ import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 
 SOURCE = Path(__file__).resolve().parents[1] / "results" / "main-20261208" / "seed_ci_vs_gbdt_sa.json"
-PERIODS = {"validation": "검증 기간", "final": "미래 기간", "unseen": "새 매장", "unseen_val": "val 매장"}
+PERIODS = {"validation": "검증 기간", "final": "미래 기간", "unseen": "새 매장", "unseen_val": "보류 매장"}
 NAMES = {"rl_rloo_ppo": "RLOO-PPO", "rl_grpo": "GRPO"}
 
 
@@ -30,13 +31,16 @@ STYLE = {"RLOO-PPO": ("#D96C1E", "o", -0.15), "GRPO": ("#F0A46A", "s", 0.15)}
 
 def main() -> None:
     rows = load_rows()
-    plt.rcParams.update({"font.family": "Noto Sans KR", "font.size": 12, "axes.unicode_minus": True})
+    fonts = font_manager.get_font_names()
+    korean_font = "Noto Sans KR" if "Noto Sans KR" in fonts else "NanumGothic"
+    plt.rcParams.update({"font.family": [korean_font, "DejaVu Sans"], "font.size": 12, "axes.unicode_minus": True})
     fig, ax = plt.subplots(figsize=(6.4, 6.2))
     for i, (_, _, algos) in enumerate(rows):
         for name, (diff, low, high) in algos.items():
             color, marker, offset = STYLE[name]
             ax.errorbar(diff, i + offset, xerr=[[diff - low], [high - diff]], fmt=marker, color=color,
-                        markersize=5, capsize=3, linewidth=1.4, label=name if i == 0 else None)
+                        markersize=5, markeredgecolor="#743E19", markeredgewidth=0.8,
+                        capsize=3, linewidth=1.4, label=name if i == 0 else None)
     ax.axvline(0, color="0.35", linestyle="--", linewidth=1)
     for boundary in (len(PERIODS) - 0.5, 2 * len(PERIODS) - 0.5):
         ax.axhline(boundary, color="0.85", linewidth=0.8)

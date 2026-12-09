@@ -64,7 +64,7 @@ def _style_matplotlib() -> None:
 def _plot_fig1_learning_curves(val_data: dict, out_path: Path) -> None:
     presets = [p for p in ("v0", "v1", "v2") if p in val_data["results"]]
     titles = {
-        "v0": "v0 (Deterministic Stationary)",
+        "v0": "v0 (Deterministic Demand)",
         "v1": "v1 (Perishable + Fixed Cost + Noise)",
         "v2": "v2 (Perishable + Endogenous promo_flag)",
     }
@@ -101,9 +101,9 @@ def _plot_fig1_learning_curves(val_data: dict, out_path: Path) -> None:
 
         ep_per = val_data.get("episodes_per_update", 32)
         ax.set_title(titles.get(preset, preset))
-        ax.set_xlabel(f"Collection Updates (x {ep_per} Episodes)")
+        ax.set_xlabel(f"Collection rounds ({ep_per} episodes per round)")
         if ax is axes[0]:
-            ax.set_ylabel("Validation Mean Episode Cost (Lower = Better)")
+            ax.set_ylabel("Mean 14-Day Cost (Validation)")
         ax.legend(loc="upper right", frameon=True, framealpha=0.9, fontsize=7.5)
 
     fig.suptitle("Step-by-Step Validation Learning Curves (5 Seeds Mean +/- SD, 512 Scenarios)", fontsize=13, fontweight="bold", y=1.03)
@@ -134,7 +134,7 @@ def _plot_fig2_policy_diagnostics(tel_data: dict, out_path: Path) -> None:
     ppo_models = ("rl_rloo_ppo", "rl_grpo", "rl_ppo_gae", "rl_ppo_mc")
 
     _plot_tel_series(axes[0, 0], curves, pg_models, "entropy")
-    axes[0, 0].set_title(f"Policy Entropy Across Updates ({preset})")
+    axes[0, 0].set_title(f"Policy Entropy by Collection Round ({preset})")
     axes[0, 0].set_ylabel("Mean Categorical Entropy (nats)")
     axes[0, 0].legend(loc="best", frameon=True, framealpha=0.9)
 
@@ -145,13 +145,13 @@ def _plot_fig2_policy_diagnostics(tel_data: dict, out_path: Path) -> None:
 
     _plot_tel_series(axes[1, 0], curves, ppo_models, "clip_fraction")
     axes[1, 0].set_title(f"PPO Surrogate Clipped Ratio Fraction ({preset})")
-    axes[1, 0].set_xlabel("Collection Update Step")
+    axes[1, 0].set_xlabel("Collection round")
     axes[1, 0].set_ylabel("Fraction |ratio - 1| > 0.2")
     axes[1, 0].legend(loc="best", frameon=True, framealpha=0.9)
 
     _plot_tel_series(axes[1, 1], curves, RL_ORDER, "rollout_promo_rate")
     axes[1, 1].set_title(f"Rollout Endogenous promo_flag Rate ({preset})")
-    axes[1, 1].set_xlabel("Collection Update Step")
+    axes[1, 1].set_xlabel("Collection round")
     axes[1, 1].set_ylabel("Mean P(promo_flag = 1)")
     axes[1, 1].legend(loc="best", frameon=True, framealpha=0.9)
 
@@ -181,7 +181,7 @@ def _plot_fig3_gradient_and_critic(tel_data: dict, out_path: Path) -> None:
     _plot_tel_series(axes[1, 0], curves, ("rl_ppo_gae", "rl_ppo_mc", "rl_a2c"), "explained_variance")
     axes[1, 0].axhline(0.0, color="#9CA3AF", linestyle=":", linewidth=1.0)
     axes[1, 0].set_title(f"Critic Value Explained Variance ({preset})")
-    axes[1, 0].set_xlabel("Collection Update Step")
+    axes[1, 0].set_xlabel("Collection round")
     axes[1, 0].set_ylabel("1 - Var(R - V) / Var(R)")
     axes[1, 0].set_ylim(-0.3, 1.02)
     axes[1, 0].legend(loc="best", frameon=True, framealpha=0.9)
@@ -196,7 +196,7 @@ def _plot_fig3_gradient_and_critic(tel_data: dict, out_path: Path) -> None:
         l1 = ax.plot(x, mq, color="#DB2777", linewidth=2.0, label="Mean Q-Value (scaled /100)")
         ax.fill_between(x, mq - mq_s, mq + mq_s, color="#DB2777", alpha=0.14)
         ax.set_title(f"Double DQN Epsilon Schedule & Q-Value ({preset})")
-        ax.set_xlabel("Collection Update Step")
+        ax.set_xlabel("Collection round")
         ax.set_ylabel("Mean Q-Value (scaled / 100)", color="#DB2777")
         ax2 = ax.twinx()
         ax2.spines["top"].set_visible(False)
@@ -345,7 +345,7 @@ def _plot_fig5_cost_and_holdout(val_data: dict, final_data: dict, out_path: Path
     ax1.set_xlim(0, max(left) * 1.16)
     ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.15), frameon=True, framealpha=0.95, ncol=3, fontsize=8.5)
 
-    # Right: Validation -> Final -> Unseen comparison for key models
+    # Right: separate selection-period results from final-period store groups.
     comp_models = [
         m for m in (
             "hindsight_oracle",
@@ -360,18 +360,22 @@ def _plot_fig5_cost_and_holdout(val_data: dict, final_data: dict, out_path: Path
         if m in v_final and m in f_final and m in u_final
     ]
     x = np.arange(len(comp_models))
-    w = 0.26
     stages = [
-        ("Validation (57-70)", v_final, "#3B82F6", -w),
-        ("Final Future (78-91)", f_final, "#10B981", 0.0),
-        ("Unseen Stores (78-91)", u_final, "#8B5CF6", w),
+        ("Selection (days 57-70)", v_final, "#3B82F6"),
+        ("Future, training stores (78-91)", f_final, "#10B981"),
+        ("New stores, eval (78-91)", u_final, "#8B5CF6"),
     ]
-    for st_lbl, src_dict, col, offset in stages:
-        vals = [src_dict[m]["mean_cost"] for m in comp_models]
+    held_out = final_data["results"].get(preset, {}).get("unseen_val", {}).get("final_comparison", {})
+    if held_out:
+        stages.append(("Held-out stores, val (78-91)", held_out, "#D97706"))
+    w = 0.8 / len(stages)
+    for i, (st_lbl, src_dict, col) in enumerate(stages):
+        offset = (i - (len(stages) - 1) / 2) * w
+        vals = [src_dict[m]["mean_cost"] if m in src_dict else np.nan for m in comp_models]
         ax2.bar(x + offset, vals, width=w, color=col, label=st_lbl)
     ax2.set_xticks(x, [MODEL_META[m]["label"] for m in comp_models], rotation=25, ha="right", fontsize=8.5)
-    ax2.set_ylabel("Mean Episode Cost")
-    ax2.set_title(f"Out-of-Sample Temporal & Cross-Store Generalization ({preset})")
+    ax2.set_ylabel("Mean 14-Day Cost")
+    ax2.set_title(f"Selection Period and Final Evaluation ({preset})")
     ax2.legend(loc="upper left", frameon=True, framealpha=0.9)
 
     fig.suptitle(f"Cost Decomposition and Generalization to Future Days and New Stores ({preset})", fontsize=13, fontweight="bold", y=1.02)
