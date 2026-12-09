@@ -813,9 +813,9 @@ def ci_slide(d):
     add_table(s, 6.15, TOP + 0.3, [1.15, 1.35, 1.35, 1.35, 1.35], rows, size=11, align=["l", "c", "c", "c", "c"],
               row_h=0.48, bold_cells=best, underline_cells=second)
     add_text(s, 6.15, TOP + 3.75, 6.55, 1.6, bullets([
-        "보류 매장에서 RLOO-PPO와 GRPO는 GBDT보다 비용이 낮고, 두 구간 모두 0 아래에 있다.",
-        "PPO-GAE와 PPO-MC의 보류 매장 비용 차이는 0을 포함한다. A2C와 Double DQN은 비용이 높았다.",
-        "표는 학습 시드 기준 개별 Welch 구간이다. 매장과 시드 재표집 결과는 24쪽 참조.",
+        "보류 매장에서 RLOO-PPO와 GRPO는 GBDT보다 비용이 낮았다. PPO-GAE의 Welch 구간은 0을 포함했다.",
+        "PPO-MC의 비용 차이는 −13.7이었다. 시드 기준 구간은 [−24.0, −3.4]였지만, 매장과 시드를 함께 재표집하면 [−28.3, +0.8]로 비용 우위가 불확실했다.",
+        "A2C와 Double DQN은 GBDT보다 비용이 높았다. 표는 학습 시드 기준 개별 Welch 구간이다.",
     ], size=12), space_before=3)
 
 
