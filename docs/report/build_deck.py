@@ -33,23 +33,32 @@ OUT = Path(__file__).with_name("freshretail_inventory_rl.pptx")
 REPO_URL = "https://github.com/freshretail-inventory-rl/freshretail-inventory-rl"
 RELEASE_TAG = "final-models-20261208"
 RELEASE_URL = f"{REPO_URL}/releases/tag/{RELEASE_TAG}"
+DATASET_URL = "https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K"
 TEAM_NAME = "너굴맨"
 TEAM_MEMBERS = (
-    (
-        "20211021", "노승혁",
-        "재고 환경·데이터 전처리, RL 알고리즘·hurdle 정책, "
-        "GBDT·Oracle, 전체 실험 실행과 그래프",
-    ),
-    (
-        "20230741", "박광웅",
-        "재현·신뢰구간·튜닝·민감도 분석, "
-        "발주 분석, 모델 공개, GitHub Actions와 문서",
-    ),
-    (
-        "120260607", "신대니",
-        "v1 묶음 수집·추가 기간 평가, 매장별 신뢰구간 분석, 배포 모델 평가 명령과 보고서",
-    ),
+    ("20211021", "노승혁", [
+        "재고 시뮬레이터 v0~v2 자체 구축. 수요 복원, 판촉 효과 보정, 유통기한·발주·용량 규칙 구현",
+        "데이터 전처리 파이프라인 구현",
+        "RL 6종 구현, 알고리즘 등록 구조와 hurdle 정책 설계",
+        "GBDT 기준선 3종과 Hindsight Oracle 구현",
+        "전체 실험 일괄 실행 스크립트 작성, 주 캠페인 실행과 결과 그래프 생성",
+    ]),
+    ("20230741", "박광웅", [
+        "독립 재현 및 학습 시드 신뢰구간 산출",
+        "하이퍼파라미터 비교 실험과 튜닝 휴리스틱 기준선 구현",
+        "학습량·시드 수 민감도와 발주 방식 분석",
+        "학습된 모델 공개",
+        "GitHub Actions 기반 지속적 통합(CI) 구축, 문서 정리",
+        "PPT 디자인",
+    ]),
+    ("120260607", "신대니", [
+        "v1 PPO 묶음 수집 방식 비교",
+        "43~56일 추가 평가와 매장별 신뢰구간 분석",
+        "배포 모델 평가 명령 작성",
+        "보고서 정리 및 PPT 초안 작성",
+    ]),
 )
+
 
 FONT = "Noto Sans KR"
 GREEN = RGBColor(0x1E, 0x4D, 0x3A)      # dominant: deep green
@@ -423,41 +432,41 @@ def topic_slide(d):
 
 
 def pipeline_slide(d):
-    s = d.slide("시스템 구성: 실제 데이터에서 정책 평가까지",
-                "실제 기록으로 수요를 복원하고, 이를 재생하는 Gymnasium 시뮬레이터에서 정책을 학습·평가")
-    steps = [
-        ("실제 판매·품절 기록", "FreshRetailNet-50K\n898개 매장\n50,000 series"),
-        ("수요 복원", "품절 시간대 수요를\nempirical Bayes로 복원\n+ 판촉 lift 추정"),
-        ("재고 시뮬레이터", "v0 → v1 → v2\n신선식품 조건을\n단계적으로 추가"),
-        ("정책 학습", "RL 6종 · GBDT 3종\n목표 재고 보충 규칙(CBS)\nHindsight Oracle"),
-        ("평가", "검증 기간에서 설정 선택\n최종 평가 매장군 3개\n각 512개 시나리오"),
+    s = d.slide("공개 판매 기록으로 재고 시뮬레이터를 직접 구축했다",
+                "팀이 Gymnasium 인터페이스에 맞춰 InventoryEnv를 구현했다. reset으로 매장·상품을 선택하고 step으로 하루씩 운영한다.")
+    stages = [
+        ("공개 데이터", "FreshRetailNet-50K의 898개 매장, 5만 개 매장·상품 판매·품절 기록"),
+        ("팀이 구현한 재고 환경", "품절 수요 복원 → 입고·발주·판매·폐기 처리 → 일별 비용 계산"),
+        ("최종 환경 v2", "v0의 기본 발주에 v1의 유통기한·용량 제약을 더하고, v2에서 판촉까지 결정"),
     ]
-    w, gap = 2.066, 0.45
-    for i, (head, body) in enumerate(steps):
-        x = LEFT + i * (w + gap)
-        dark = i in (2, 3)
-        b = add_box(s, x, TOP + 0.2, w, 2.1, fill=GREEN if dark else TINT)
-        box_text(b, [{"text": head, "size": 15, "color": WHITE if dark else GREEN, "align": PP_ALIGN.CENTER},
-                     *[{"text": line, "size": 12.5, "color": WHITE if dark else TEXT, "align": PP_ALIGN.CENTER,
-                        "space_before": 8 if j == 0 else 0} for j, line in enumerate(body.split("\n"))]], margin=0.08)
-        if i < len(steps) - 1:
-            arrow(s, x + w + 0.05, TOP + 1.1, w=0.35)
-    add_text(s, LEFT, TOP + 2.75, CONTENT_W, 0.4, ["시나리오는 매장 하나 × 상품 하나 × 연속 14일이며, 아래 과정을 매일 반복한다"], size=16,
-             color=GREEN)
-    day = ["아침 입고", "관측(state)", "발주·판촉 결정(action)", "판매 · 미충족 수요 처리", "비용(reward) 계산"]
-    w2, gap2 = 2.15, 0.345
-    for i, txt in enumerate(day):
-        x = LEFT + i * (w2 + gap2)
-        b = add_box(s, x, TOP + 3.3, w2, 0.75, fill=WHITE, line=LEAF)
-        box_text(b, [{"text": txt, "size": 13, "align": PP_ALIGN.CENTER, "color": ORANGE if i == 2 else TEXT}],
-                 margin=0.05)
-        if i < len(day) - 1:
-            arrow(s, x + w2 + 0.04, TOP + 3.55, w=0.27, h=0.25)
-    add_text(s, LEFT, TOP + 4.3, CONTENT_W, 1.0, bullets([
-        "발주는 1~12일째에만 가능하고 13~14일째는 입고·판매·비용 계산만 진행(v2는 13~14일째에도 판촉 결정). "
-        "정책 하나를 여러 매장·상품이 공유",
-        "같은 시나리오 ID와 시드로 초기 상태와 수요 경로를 재현. 모든 정책은 같은 시나리오와 같은 수요 노이즈로 평가",
-    ], size=14), space_before=5)
+    for i, (title, body) in enumerate(stages):
+        x = LEFT + i * 4.18
+        central = i == 1
+        box = add_box(s, x, TOP + 0.02, 3.75, 1.4, fill=GREEN if central else TINT)
+        box_text(box, [{"text": title, "size": 17, "color": WHITE if central else GREEN},
+                       {"text": body, "size": 14, "color": WHITE if central else TEXT}], margin=0.16)
+        if i < 2:
+            arrow(s, x + 3.80, TOP + 0.55, w=0.31, h=0.23)
+
+    add_text(s, LEFT, TOP + 1.76, CONTENT_W, 0.42, ["구현을 어떻게 검증했나"], size=18, color=GREEN)
+    checks = [
+        ("수요 복원", "품절이 없던 날의 판매를 인위적으로 가리고 복원했다. WAPE는 49일 적합 16.4%, 70일 적합 15.8%였다."),
+        ("단위·회귀 테스트", "발주·입고, 보상 계산, 학습·평가 등 테스트 61개. CPU에서 60개 통과, CUDA 전용 1개 건너뜀."),
+        ("MILP 계획 재생", "미래 수요로 구한 발주·판촉 계획을 환경에서 재생했다. 12개 평가 조합에서 재생 비용과 목적값을 대조했다(8쪽)."),
+    ]
+    for i, (title, body) in enumerate(checks):
+        x = LEFT + i * 4.18
+        box = add_box(s, x, TOP + 2.31, 3.75, 1.77, fill=WHITE, line=LEAF)
+        box_text(box, [{"text": title, "size": 15.5, "color": GREEN},
+                       {"text": body, "size": 13.5}], margin=0.16)
+    add_text(s, LEFT, TOP + 4.42, CONTENT_W, 0.42, [{"runs": [
+        ("공개 원자료     ", {"color": MUTED}),
+        ("데이터셋 페이지", {"link": DATASET_URL}), ("     ·     ", {}),
+        ("원본 train.parquet", {"link": f"{DATASET_URL}/resolve/main/data/train.parquet"}), ("     ·     ", {}),
+        ("원본 eval.parquet", {"link": f"{DATASET_URL}/resolve/main/data/eval.parquet"}), ("     |     ", {}),
+        ("InventoryEnv 구현", {"link": f"{REPO_URL}/blob/main/inventory_sim/env.py"})]}], size=14)
+    add_text(s, LEFT, TOP + 4.98, CONTENT_W, 0.40,
+             ["두 원본 파일을 결합한 뒤 학습 기간과 평가 매장군을 새로 나눴다(11쪽)."], size=13, color=MUTED)
 
 
 def data_slide(d):
@@ -597,17 +606,17 @@ def baselines_slide(d):
         ["GBDT Tuned", "학습 기간에서 목표 분위수를 선택", "예측 규칙 튜닝"],
         ["GBDT Shelf-Aware", "3일 수요 분위수와 1일 중앙값으로 발주·판촉 결정", "주 비교 정책"],
     ], size=13, align=["l", "l", "l"], row_h=0.48, highlight={(7, 0): BLUE})
-    add_text(s, LEFT, TOP + 4.05, CONTENT_W, 1.25, bullets([
+    add_text(s, LEFT, TOP + 4.00, CONTENT_W, 1.43, bullets([
         "주 실험에서 GBDT Shelf-Aware의 분위수·최소 발주량·판촉 기준은 학습 기간의 시나리오 256개로 선택했다.",
-        {"runs": [("Oracle은 14일 수요를 미리 알고 세운 계획을 시뮬레이터에서 재생한다. 재생 비용은 최적화 목적값보다 클 수 있다. ", {}),
+        "Oracle 비용은 미래 수요를 아는 14일 계획을 환경에서 실행한 값이다. 엄밀한 최적 비용 하한으로 해석할 수 없다.",
+        {"runs": [("재생 비용 − MILP 목적값의 12개 조합별 평균 중 최댓값은 0.2363, 개별 사례의 최댓값은 38.0이었다. ", {}),
                   ("재생 비용과 목적값 대조", {"link": f"{REPO_URL}/blob/main/docs/results/main-20261208/final_unseen_70_results.json#L10080-L10081"})]},
     ], size=13.5), space_before=5)
 
 
 def algorithms_slide(d):
     s = d.slide("RL 알고리즘 6종: advantage 추정 방식 비교",
-                "정책 경사법 5종은 정책 구조와 수집량을 공유한다. 행동의 상대적 가치를 추정하는 방식(advantage), "
-                "가치 추정기(critic), 업데이트 규칙과 학습률이 다르다.")
+                "정책 경사법 5종은 발주 여부와 수량을 나눠 고르는 hurdle 정책을 공유한다. Double DQN은 발주량에 대해 오목한 이차 Q 함수를 학습한다.")
     add_table(s, LEFT, TOP, [1.6, 5.75, 1.2, 2.05, 1.5], [
         ["알고리즘", "advantage · 타깃", "critic", "업데이트", "수집 회차당"],
         ["GRPO", "에피소드 총 reward − 같은 그룹 나머지 평균, 그룹 표준편차로 나눔", "없음", "PPO clip", "4 epoch"],
@@ -615,7 +624,7 @@ def algorithms_slide(d):
          "4 epoch"],
         ["PPO-GAE", "GAE (λ = 0.95)", "있음", "PPO clip", "4 epoch"],
         ["PPO-MC", "Monte Carlo reward-to-go − critic 가치", "있음", "PPO clip", "4 epoch"],
-        ["A2C", "GAE (λ = 0.95)", "있음", "clip 없는 policy gradient", "2 epoch"],
+        ["A2C (변형)", "GAE (λ = 0.95)", "있음", "미니배치 정책 경사", "2 epoch"],
         ["Double DQN", "online 네트워크가 고른 action을 target 네트워크로 평가한 TD 타깃", "Q-network", "Huber TD loss",
          "gradient step 8회"],
     ], size=12.5, align=["l", "l", "c", "l", "l"], row_h=0.5, highlight={(1, 0): ORANGE, (2, 0): ORANGE})
@@ -625,10 +634,10 @@ def algorithms_slide(d):
         "그룹 안의 비교로 critic을 대신함",
         "GRPO는 한 에피소드의 모든 의사결정 시점(v0·v1 12개, v2 14개)이 같은 advantage, RLOO-PPO는 시점마다 다른 advantage",
     ], size=13), space_before=5)
-    add_text(s, 6.9, TOP + 3.75, 5.8, 0.4, ["정책 구조"], size=15, color=GREEN)
+    add_text(s, 6.9, TOP + 3.75, 5.8, 0.4, ["이 실험의 A2C 업데이트"], size=15, color=GREEN)
     add_text(s, 6.9, TOP + 4.15, 5.8, 1.2, bullets([
-        "policy gradient: 발주 여부 gate + 수요 스케일에 맞춘 이산 Gaussian 발주량 분포, hidden size 128",
-        "Double DQN: 발주량에 대해 오목한 이차 함수 형태의 Q-head",
+        "한 번 수집한 배치를 미니배치로 나눠 2에포크 학습했다. GAE는 고정하고 가치 함수에는 Huber 손실을 썼다.",
+        "두 번째 패스에서도 행동 확률비 보정과 PPO 클리핑을 쓰지 않는다. 결과는 이 A2C 변형에 해당한다.",
     ], size=13), space_before=5)
 
 
@@ -640,7 +649,7 @@ def hparams_slide(d):
         ["항목", "값"],
         ["학습량", "수집 750회 × 회차당 에피소드 64개"],
         ["hidden size · minibatch", "128 · 256"],
-        ["학습률", "알고리즘별 선택값, Adam,\ncosine decay로 초기값의 8%까지"],
+        ["옵티마이저 · 학습률", "Adam · 코사인 감쇠\n정책 경사법은 초기값의 8%까지"],
         ["entropy weight", "0.004 → 0.0006 선형 감소"],
         ["그룹 크기 (GRPO · RLOO-PPO)", "4"],
         ["PPO clip · epoch", "0.2 · 4"],
@@ -711,17 +720,17 @@ def split_slide(d):
     add_table(s, LEFT, TOP + 3.82, [2.6, 2.6, 3.4, 3.5], [
         ["평가 구간", "매장", "학습 데이터", "용도"],
         ["검증 기간 (57~70일)", "train 627개", "1~49일", "알고리즘 · 학습 설정 선택"],
-        ["미래 기간(학습 매장)", "train 627개 (학습 매장)", "1~70일 재학습", "최종 결과: 시간 일반화"],
-        ["새 매장(eval)", "eval 135개, 학습 미사용", "1~70일 재학습", "최종 결과: 매장 일반화"],
-        ["보류 매장(val)", "val 136개, 학습 미사용", "1~70일 재학습", "최종 평가 · 매장 일반화"],
+        ["미래 기간(학습 매장)", "train 627개 (학습 매장)", "1~70일 재학습", "시간 이동 · 개발 중 열람"],
+        ["새 매장(eval)", "eval 135개, 학습 미사용", "1~70일 재학습", "매장 이동 · 개발 중 열람"],
+        ["보류 매장(val)", "val 136개, 학습 미사용", "1~70일 재학습", "최종 설계·튜닝에서 보류"],
     ], size=12.5, align=["l", "l", "l", "l"], row_h=0.30)
 
 
 def setup_slide(d):
     s = d.slide("평가 지표와 실행 환경", "512개 평가 시나리오 · 학습 시드 5개 · CPU 실행 환경")
     bands = [
-        ("평가 지표", ["주 지표는 평균 14일 총비용이다. 평가 시나리오마다 6개 비용을 모두 더한 뒤 512개 시나리오의 평균을 낸다.",
-                   "비용 차이 = RL − 비교 정책(음수가 유리). 절감률(%) = 100 × (비교 정책 − RL) / 비교 정책."]),
+        ("평가 지표", ["주 지표는 시나리오 512개의 평균 14일 총비용이다. 비용 차이(RL − 비교 정책)가 음수이면 RL이 유리하다.",
+                   "v2의 fill rate = 판매량 / (판매량 + 미충족량). 판매량은 판촉 판매를 포함하고 미충족량은 기본 수요만 센다. 기본 수요의 서비스 수준은 미충족 수량과 품절비로 해석했다."]),
         ("공정한 비교", ["평가 시나리오 512개를 시드 43으로 한 번 추출해 모든 정책이 공유, 같은 시나리오에는 같은 수요 노이즈"
                     "(common random numbers) 사용",
                     "학습 시드 5개(42~46)의 평균과 Welch 95% 신뢰구간, 비교마다 개별 구간(다중 비교 보정 없음)"]),
@@ -738,62 +747,58 @@ def setup_slide(d):
 
 
 def main_result_slide(d):
-    s = d.slide("최종 평가 · 같은 78~91일에 매장군을 바꿔 비교",
-                "1~70일로 재학습한 정책의 평균 14일 총비용. 각 매장군에서 정책들이 같은 512개 시나리오를 공유했다.")
+    s = d.slide("최종 환경 v2 · 보류 매장의 14일 비용이 5.6% 낮았다",
+                "1~70일 자료로 학습한 RLOO-PPO와 GBDT Shelf-Aware를 같은 78~91일, 매장군별 512개 시나리오에서 비교했다.")
     rows = [
-        ["환경", "평가 매장군", "RL 정책", "RL 비용 (SD)", "GBDT Shelf-Aware (SD)", "절감률", "튜닝 휴리스틱"],
-        ["v0", "미래 기간(학습 매장)", "GRPO", "431.76 (3.15)", "437.98 (7.89)", "1.4%", "474.18"],
-        ["v0", "새 매장(eval)", "GRPO", "428.64 (5.31)", "428.85 (6.80)", "0.0%", "475.93"],
-        ["v0", "보류 매장(val)", "GRPO", "414.51 (3.74)", "418.01 (6.69)", "0.8%", "456.83"],
-        ["v1", "미래 기간(학습 매장)", "RLOO-PPO", "735.30 (5.93)", "757.53 (9.52)", "2.9%", "849.81"],
-        ["v1", "새 매장(eval)", "RLOO-PPO", "740.57 (3.55)", "766.77 (9.17)", "3.4%", "851.60"],
-        ["v1", "보류 매장(val)", "RLOO-PPO", "709.01 (2.41)", "733.20 (3.96)", "3.3%", "808.03"],
-        ["v2", "미래 기간(학습 매장)", "RLOO-PPO", "699.04 (3.72)", "732.77 (6.12)", "4.6%", "802.98"],
-        ["v2", "새 매장(eval)", "RLOO-PPO", "701.03 (4.40)", "744.74 (6.60)", "5.9%", "811.63"],
-        ["v2", "보류 매장(val)", "RLOO-PPO", "671.97 (5.46)", "712.12 (3.73)", "5.6%", "767.88"],
+        ["평가 매장군", "RLOO-PPO (SD)", "GBDT Shelf-Aware (SD)", "비용 절감률", "튜닝 휴리스틱"],
+        ["보류 매장(val)", "671.97 (5.46)", "712.12 (3.73)", "5.6%", "767.88"],
+        ["학습 매장의 미래 기간", "699.04 (3.72)", "732.77 (6.12)", "4.6%", "802.98"],
+        ["새 매장(eval)", "701.03 (4.40)", "744.74 (6.60)", "5.9%", "811.63"],
     ]
-    add_table(s, LEFT, TOP, [0.68, 2.35, 1.55, 1.92, 2.55, 1.1, 1.98], rows, size=12.5,
-              align=["l", "l", "l", "r", "r", "r", "r"], row_h=0.405)
-    add_text(s, LEFT, TOP + 4.29, CONTENT_W, 1.03, bullets([
-        "RL 정책은 프리셋별 검증 기간(57~70일) 평균으로 골랐다. 괄호는 학습 시드 5개의 표준편차(SD)다.",
-        "절감률은 GBDT Shelf-Aware 대비 값이다. 튜닝 휴리스틱은 학습 기간에서 각각 튜닝한 두 CBS 중 해당 평가 구간의 낮은 비용이다.",
-    ], size=13), space_before=4)
+    add_table(s, LEFT, TOP + 0.10, [2.90, 2.32, 3.00, 1.87, 2.04], rows, size=15,
+              align=["l", "r", "r", "r", "r"], row_h=0.64, highlight={(1, 0): GREEN})
+    box = add_box(s, LEFT, TOP + 3.04, CONTENT_W, 1.13)
+    box_text(box, [{"text": "보류 매장을 대표 결과로 삼은 이유", "size": 16, "color": GREEN},
+                   {"text": "개발 중 학습 매장의 미래 기간과 새 매장 성능을 보고 정책을 수정했다. 보류 매장 결과는 최종 설계와 튜닝에 쓰지 않았다.", "size": 14}], margin=0.17)
+    add_text(s, LEFT, TOP + 4.45, CONTENT_W, 0.85, [
+        "괄호는 학습 시드 5개의 표준편차다. 절감률은 (GBDT 비용 − RL 비용) / GBDT 비용이다.",
+        "튜닝 휴리스틱은 학습 구간에서 배수를 정한 두 CBS 중 해당 평가 구간의 낮은 비용이다. 개발 단계 v0·v1의 비교는 19쪽에 있다.",
+    ], size=13, color=MUTED, space_before=3)
 
 
 def v2_chart_slide(d):
     s = d.slide("v2 정책별 비용과 GBDT Shelf-Aware 대비 차이",
-                "막대는 검증 기간·미래 기간·새 매장의 정책별 평균 비용이다. 보류 매장(val) 결과는 오른쪽에 함께 표시했다.")
+                "왼쪽은 같은 78~91일 세 매장군의 평균 14일 비용이다. 오른쪽은 RLOO-PPO와 GBDT의 학습 시드 기준 95% 구간이다.")
     series = [
-        ("Hindsight Oracle", (326.45, 369.41, 371.05)),
-        ("RLOO-PPO", (627.24, 699.04, 701.03)),
-        ("GRPO", (631.32, 709.04, 708.60)),
-        ("GBDT Shelf-Aware", (669.88, 732.77, 744.74)),
-        ("튜닝 휴리스틱", (718.50, 802.98, 811.63)),
-        ("기본 CBS", (861.69, 1006.48, 991.12)),
+        ("Hindsight Oracle", (350.73, 369.41, 371.05)),
+        ("RLOO-PPO", (671.97, 699.04, 701.03)),
+        ("GRPO", (675.75, 709.04, 708.60)),
+        ("GBDT Shelf-Aware", (712.12, 732.77, 744.74)),
+        ("튜닝 휴리스틱", (767.88, 802.98, 811.63)),
+        ("기본 CBS", (936.61, 1006.48, 991.12)),
     ]
     colors = [RGBColor(0x5B, 0x66, 0x70), ORANGE, LIGHT_ORANGE, BLUE, RGBColor(0x8F, 0xB8, 0xDC), GRAY_BAR]
-    chart = bar_chart(s, LEFT, TOP - 0.1, 7.6, 5.3, ["검증 기간", "미래 기간", "새 매장"], series, colors,
+    bar_chart(s, LEFT, TOP - 0.1, 7.6, 5.3, ["보류 매장", "미래 기간", "새 매장"], series, colors,
                       number_format="0", gap=70, size=11, label_size=9, value_min=0)
     pairs = []
-    for period, pair, diff in (("검증 기간", "627.24 vs 669.88", "−42.6 [−51.1, −34.2]"),
+    for period, pair, diff in (("보류 매장(val)", "671.97 vs 712.12", "−40.1 [−47.1, −33.2]"),
                                ("미래 기간", "699.04 vs 732.77", "−33.7 [−41.4, −26.1]"),
-                               ("새 매장", "701.03 vs 744.74", "−43.7 [−52.1, −35.3]"),
-                               ("보류 매장(val)", "671.97 vs 712.12", "−40.1 [−47.1, −33.2]")):
+                               ("새 매장", "701.03 vs 744.74", "−43.7 [−52.1, −35.3]")):
         pairs += bullets([f"{period}: {pair}"], size=13) + bullets([f"차이 {diff}"], level=1, size=13, space_before=1)
     add_text(s, 8.4, TOP, 4.3, 5.3, [
         {"text": "RLOO-PPO vs GBDT Shelf-Aware", "size": 15, "color": GREEN},
         *pairs,
         {"text": "Hindsight Oracle과의 차이", "size": 15, "color": GREEN, "space_before": 14},
         *bullets(["미래 수요를 아는 MILP 계획의 재생 비용",
-                  "RLOO-PPO vs Hindsight Oracle: 검증 기간 627.24 vs 326.45, 차이 300.8. 미래 기간 699.04 vs 369.41, 차이 329.6",
-                  "검증 기간 차이 300.8 중 185.3(61.6%)이 품절비: RLOO-PPO vs Hindsight Oracle 384.77 vs 199.51"], size=13),
+                  "보류 매장에서 계획 재생 비용은 350.73이었다. RLOO-PPO의 비용 671.97과 321.24 차이가 난다.",
+                  "Oracle은 미래 수요를 사용하므로 실제로 운영할 수 있는 정책과 구분해 읽는다."], size=13),
     ], space_before=5)
 
 
 def ci_slide(d):
-    s = d.slide("RL과 GBDT Shelf-Aware의 비용 차이",
+    s = d.slide("v2에서 어떤 RL 정책이 GBDT보다 비용을 줄였나",
                 "학습 시드 5개, RL − GBDT Shelf-Aware 비용의 Welch 95% 구간(GBDT Shelf-Aware도 시드별 재학습). 음수는 RL 비용이 낮음")
-    add_picture(s, ROOT / "docs" / "report" / "fig_seed_ci.png", LEFT, TOP - 0.1, h=5.25)
+    add_picture(s, ROOT / "docs" / "report" / "fig_seed_ci.png", LEFT, TOP - 0.06, h=5.22)
     add_text(s, 6.15, TOP - 0.1, 6.55, 0.35, ["v2 알고리즘별 RL − GBDT Shelf-Aware"], size=14, color=GREEN)
     rows = [
         ["알고리즘", "검증 기간", "미래 기간", "새 매장", "보류 매장"],
@@ -808,9 +813,8 @@ def ci_slide(d):
     add_table(s, 6.15, TOP + 0.3, [1.15, 1.35, 1.35, 1.35, 1.35], rows, size=11, align=["l", "c", "c", "c", "c"],
               row_h=0.48, bold_cells=best, underline_cells=second)
     add_text(s, 6.15, TOP + 3.75, 6.55, 1.6, bullets([
-        "v1·v2의 최종 평가 6개 비교에서 RLOO-PPO 비용 차이의 95% 구간 상한은 모두 0 미만",
-        "GRPO의 v1 미래 기간은 −11.4 [−23.4, +0.6]으로 비용 우위가 불확실",
-        "v0: RLOO-PPO · GRPO의 모든 구간이 0 포함",
+        "보류 매장에서 RLOO-PPO와 GRPO는 GBDT보다 비용이 낮고, 두 구간 모두 0 아래에 있다.",
+        "PPO-GAE와 PPO-MC의 보류 매장 비용 차이는 0을 포함한다. A2C와 Double DQN은 비용이 높았다.",
         "표는 학습 시드 기준 개별 Welch 구간이다. 매장과 시드 재표집 결과는 24쪽 참조.",
     ], size=12), space_before=3)
 
@@ -857,7 +861,7 @@ def algo_compare_slide(d):
 
 
 def curves_slide(d):
-    s = d.slide("수집 750회까지의 학습 곡선",
+    s = d.slide("최종 환경 v2 · 수집 750회까지의 학습 곡선",
                 "PPO 계열 4종은 이 실행에서 관측한 시점 중 마지막인 750회에서 검증 비용이 가장 낮았다. 음영은 시드 간 표준편차다.")
     add_picture(s, ROOT / "docs" / "report" / "fig_learning_curves.png", LEFT, TOP, w=CONTENT_W)
     add_text(s, LEFT, TOP + 4.45, CONTENT_W, 0.8, bullets([
@@ -903,38 +907,42 @@ def hparam_compare_slide(d):
 
 
 def ablation_slide(d):
-    s = d.slide("환경 요인 비교 · 용량 제약을 더한 경우의 비용 차이",
-                "검증 기간 비용, 모든 단계 학습 시드 5개 · RL 6종. 단계마다 평균 비용이 가장 낮은 RL을 최고 RL로 선택")
-    # Explicit breaks keep each chart label split at a word boundary.
-    steps = ["v0", "+ 수요 노이즈", "+ 고정 발주비만", "+ 용량만", "+ 고정\n발주비·용량", "+ 유통기한·\nLIFO (v1)",
-             "+ promo_flag\n(v2)"]
-    rl = (368.29, 379.45, 490.95, 421.40, 534.38, 663.44, 627.24)
-    gbdt = (366.77, 383.26, 490.26, 444.18, 560.37, 694.78, 669.88)
-    bar_chart(s, LEFT, TOP - 0.15, 7.75, 2.75, steps, [("최고 RL", rl), ("GBDT Shelf-Aware", gbdt)], [ORANGE, BLUE],
-              number_format="0", gap=50, size=10, label_size=8.5, value_min=0)
-    rows = [
-        ["단계 (더한 요소)", "최고 RL (알고리즘)", "GBDT Shelf-Aware", "최고 RL − GBDT Shelf-Aware"],
-        ["v0 (결정론적 수요)", "368.29 (GRPO)", "366.77", "+1.5 [−4.2, +7.2]"],
-        ["+ 수요 노이즈", "379.45 (RLOO-PPO)", "383.26", "−3.8 [−8.4, +0.7]"],
-        ["+ 고정 발주비만", "490.95 (GRPO)", "490.26", "+0.7 [−8.4, +9.8]"],
-        ["+ 용량만", "421.40 (GRPO)", "444.18", "−22.8 [−26.2, −19.4]"],
-        ["+ 고정 발주비 · 용량", "534.38 (RLOO-PPO)", "560.37", "−26.0 [−30.2, −21.8]"],
-        ["+ 유통기한 · LIFO (v1)", "663.44 (RLOO-PPO)", "694.78", "−31.3 [−45.2, −17.5]"],
-        ["+ promo_flag (v2)", "627.24 (RLOO-PPO)", "669.88", "−42.6 [−51.1, −34.2]"],
+    s = d.slide("v0에서 v2까지 · 어떤 환경 조건에서 RL의 비용이 낮아졌나",
+                "v0는 기본 발주, v1은 유통기한·고정 발주비·용량 제약, 최종 v2는 여기에 판촉 결정을 더한 환경이다.")
+    add_text(s, LEFT, TOP, 5.63, 0.47, ["환경 요소를 하나씩 추가 · 검증 57~70일"], size=16, color=GREEN)
+    steps = [
+        ["조건", "대표 RL", "RL − GBDT [95% 구간]"],
+        ["v0 기본 발주", "GRPO", "+1.5 [−4.2, +7.2]"],
+        ["+ 수요 노이즈", "RLOO-PPO", "−3.8 [−8.4, +0.7]"],
+        ["+ 고정 발주비만", "GRPO", "+0.7 [−8.4, +9.8]"],
+        ["+ 용량만", "GRPO", "−22.8 [−26.2, −19.4]"],
+        ["+ 고정 발주비·용량", "RLOO-PPO", "−26.0 [−30.2, −21.8]"],
+        ["v1 유통기한·LIFO 추가", "RLOO-PPO", "−31.3 [−45.2, −17.5]"],
+        ["v2 판촉 추가", "RLOO-PPO", "−42.6 [−51.1, −34.2]"],
     ]
-    add_table(s, LEFT, TOP + 2.65, [1.9, 1.75, 1.5, 2.6], rows, size=11.5, row_h=0.31)
-    add_text(s, 8.65, TOP, 4.05, 5.3, [
-        {"text": "단계 구성", "size": 15, "color": GREEN},
-        *bullets([
-            "\"+ 고정 발주비만\"과 \"+ 용량만\"은 모두 \"+ 수요 노이즈\"에서 출발한 별도 단계(누적 아님)",
-            "차이는 Welch 95% 구간",
-        ], size=13),
-        {"text": "해석", "size": 15, "color": GREEN, "space_before": 14},
-        *bullets([
-            head_body("동일 정책 비교", "RLOO-PPO를 고정하면 GBDT Shelf-Aware와의 차이는 고정 발주비만 더했을 때 +6.5 [−1.6, +14.7], 용량 제약만 더했을 때 −22.5 [−25.6, −19.3]이다."),
-            head_body("해석", "고정 발주비가 있어도 GBDT는 최소 발주량 규칙으로 발주를 묶을 수 있다. RL의 비용 절감이 뚜렷했던 조건은 용량 제약을 더한 경우였다."),
-        ], size=13),
-    ], space_before=6)
+    add_table(s, LEFT, TOP + 0.51, [2.13, 1.18, 2.23], steps, size=12, align=["l", "l", "r"], row_h=0.4)
+    add_text(s, LEFT, TOP + 3.89, 5.48, 1.45, bullets([
+        "고정 발주비만, 용량만 더한 두 조건은 모두 수요 노이즈 단계에서 출발한다. 대표 RL은 각 단계의 검증 비용으로 골랐다.",
+        "RLOO-PPO로 정책을 고정해도 비용 차이는 고정 발주비만 추가하면 +6.5, 용량만 추가하면 −22.5였다.",
+    ], size=13), space_before=6)
+
+    x = 6.46
+    add_text(s, x, TOP, 6.25, 0.47, ["개발 단계 v0·v1 · 최종 평가 78~91일"], size=16, color=GREEN)
+    rows = [
+        ["환경·매장군", "RL (SD)", "GBDT (SD)", "튜닝 규칙", "절감률"],
+        ["v0 학습 매장", "431.76 (3.15)", "437.98 (7.89)", "474.18", "1.4%"],
+        ["v0 새 매장", "428.64 (5.31)", "428.85 (6.80)", "475.93", "0.0%"],
+        ["v0 보류 매장", "414.51 (3.74)", "418.01 (6.69)", "456.83", "0.8%"],
+        ["v1 학습 매장", "735.30 (5.93)", "757.53 (9.52)", "849.81", "2.9%"],
+        ["v1 새 매장", "740.57 (3.55)", "766.77 (9.17)", "851.60", "3.4%"],
+        ["v1 보류 매장", "709.01 (2.41)", "733.20 (3.96)", "808.03", "3.3%"],
+    ]
+    add_table(s, x, TOP + 0.51, [1.40, 1.59, 1.59, 0.92, 0.76], rows, size=11.9,
+              align=["l", "r", "r", "r", "r"], row_h=0.45)
+    add_text(s, x, TOP + 3.89, 6.22, 1.45, bullets([
+        "RL은 v0에서 GRPO, v1에서 RLOO-PPO다. GBDT는 Shelf-Aware, 절감률은 GBDT 대비 값이다.",
+        "v0의 세 비용 차이 구간은 모두 0을 포함했다. v1에서는 세 매장군의 평균 비용이 GBDT보다 2.9~3.4% 낮았다.",
+    ], size=13), space_before=6)
 
 
 def behavior_slide(d):
@@ -1067,7 +1075,6 @@ def discussion_slide(d):
         ("v2 보류 매장(val)에서 비용 5.6% 절감", [
             "최종 설계·튜닝에 쓰지 않은 보류 매장의 78~91일 평균 총비용은 RLOO-PPO 671.97, GBDT Shelf-Aware 712.12였다.",
             "같은 기간 학습 매장은 4.6%, 새 매장(eval)은 5.9% 낮았다. 두 집합은 개발 중에 이전 정책을 평가할 때도 사용했다.",
-            "v1의 세 매장군에서는 2.9~3.4% 절감했고, v0의 우위는 불확실했다.",
         ]),
         ("무엇이 평균 비용을 낮췄나", [
             "v2 미래 기간(학습 매장)의 총비용 차이는 −33.7이었다. 용량 초과비 16.8, 고정 발주비 10.1, 폐기비 8.9가 줄었다.",
@@ -1075,11 +1082,11 @@ def discussion_slide(d):
         ]),
         ("고수요에서는 비용이 역전", [
             "v2 미래 기간의 고수요 시나리오 41개(8.0%)에서는 비용 차이가 +106.5 [+40.1, +172.9]였다.",
-            "발주 가능일 중 상한 40개를 선택한 비율은 RLOO-PPO 44.6%, GBDT 65.7%였다. 두 정책 모두 거의 매일 발주했지만 수량이 달랐다.",
+            "상한 40개를 발주한 비율은 44.6% 대 65.7%였다. 후속 실험에서는 같은 고수요 사례에서 발주량을 늘려 품절비와 용량 초과비의 변화를 비교할 수 있다.",
         ]),
         ("기간과 불확실성의 범위", [
-            "별도 v1 추가 기간 평가(43~56일)에서는 −11.3 [−25.7, +3.1]이었다. 매장 변동까지 반영하면 우위는 불확실하다.",
-            "v2 보류 매장에서는 비용 차이 −40.1의 95% 구간이 매장 125곳과 학습 시드를 함께 재표집해도 [−52.9, −27.9]였다. 평가 날짜는 고정했다.",
+            "v2는 세 매장군 모두 78~91일 한 구간에서 평가했다. 보류 매장과 시드를 재표집한 95% 구간 [−52.9, −27.9]에도 기간 변동은 포함하지 않는다.",
+            "별도 43~56일 실험은 v1 결과다(−11.3 [−25.7, +3.1]). v2의 기간 일반화는 다른 시점에서 확인해야 한다.",
         ]),
     ]
     for i, (head, items) in enumerate(blocks):
@@ -1090,27 +1097,18 @@ def discussion_slide(d):
 
 
 def contribution_slide(d):
-    s = d.slide("팀원 기여와 공개 자료",
-                "README의 명령으로 데이터 준비부터 전체 실험까지 재실행 가능")
-    table = add_table(s, LEFT, TOP, [2.4, 9.7], [
-        ["팀원", "기여 내용"],
-        *([f"{name} ({student_number})", contribution] for student_number, name, contribution in TEAM_MEMBERS),
-    ], size=14, align=["l", "l"], row_h=0.68)
-    table.rows[0].height = Inches(0.5)
-    add_text(s, LEFT, 4.55, 6.0, 0.4, ["공개 자료"], size=16, color=GREEN)
-    items = [
-        ("GitHub 저장소", [(REPO_URL, {})]),
-        ("학습된 모델 90개", [("Release ", {}), (RELEASE_TAG, {"link": RELEASE_URL}),
-                         (" (6개 알고리즘 × 3개 프리셋 × 학습 시드 5개, 1~70일 학습)", {})]),
-        ("배포 모델 평가", [("README 평가 명령", {"link": f"{REPO_URL}#model-evaluation"}),
-                          (" · v2 미래 기간의 학습 시드 42 비용 698.92 · 시드 5개 평균 699.04", {})]),
-        ("상세 문서", [("docs/data.md · environment.md · training.md · experiments.md · results/main-20261208", {})]),
-    ]
-    for i, (head, runs) in enumerate(items):
-        b = add_box(s, LEFT, 5.0 + i * 0.47, CONTENT_W, 0.4)
-        box_text(b, [{"runs": [(head + "   ", {"color": GREEN}), *runs]}], size=14)
-        if i == 0:
-            b.click_action.hyperlink.address = REPO_URL
+    s = d.slide("팀원 기여와 공개 자료", "너굴맨 · 환경 구현, 알고리즘 비교, 재현과 보고서 작성")
+    for i, (student_number, name, tasks) in enumerate(TEAM_MEMBERS):
+        x = LEFT + i * 4.11
+        add_box(s, x, TOP, 3.90, 4.30)
+        add_text(s, x + 0.18, TOP + 0.19, 3.50, 0.45, [f"{name}  ·  {student_number}"], size=17, color=GREEN)
+        add_text(s, x + 0.18, TOP + 0.81, 3.54, 3.33, bullets(tasks, size=13.8), space_before=9)
+    add_text(s, LEFT, TOP + 4.65, CONTENT_W, 0.43, [{"runs": [
+        ("공개 자료     ", {"color": MUTED}), ("GitHub 저장소", {"link": REPO_URL}), ("     ·     ", {}),
+        ("학습된 모델 90개", {"link": RELEASE_URL}), ("     ·     ", {}),
+        ("배포 모델 평가 명령", {"link": f"{REPO_URL}#model-evaluation"}), ("     ·     ", {}),
+        ("실험 결과와 원자료", {"link": f"{REPO_URL}/tree/main/docs/results/main-20261208"}),
+    ]}], size=14)
 
 
 def references_slide(d):
@@ -1124,7 +1122,7 @@ def references_slide(d):
     ], size=14), space_before=14)
     add_text(s, 6.55, TOP, 6.15, 0.42, ["데이터·방법·결과 원문"], size=18, color=GREEN)
     sources = [
-        ("데이터", "Dingdong · FreshRetailNet-50K", "https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K"),
+        ("데이터", "Dingdong · FreshRetailNet-50K", DATASET_URL),
         ("PPO", "Schulman 외 (2017) · Proximal Policy Optimization", "https://arxiv.org/abs/1707.06347"),
         ("GAE", "Schulman 외 (2016) · Generalized Advantage Estimation", "https://arxiv.org/abs/1506.02438"),
         ("Double DQN", "van Hasselt 외 (2016) · Double Q-learning", "https://arxiv.org/abs/1509.06461"),
