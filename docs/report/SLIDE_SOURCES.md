@@ -646,3 +646,4 @@ PowerPoint 초안을 옮긴 뒤 문체(SLOP·부차적 표현·과방어 표현)
 | 27, 28 | RLOO-PPO 학습률 · 그룹 크기 sweep(부록 A)과 v1 묶음 수집 · 43~56일 평가(부록 B)를 부록으로 이동 | 논문은 hyperparameter sweep과 보조 실험을 부록에 둠(PPO 부록 A, RLOO 부록 C, Patterson 2024) |
 | 7, 9 | 수요 복원식과 일별 비용식을 LaTeX(`docs/report/equations/*.tex`)로 작성해 Tectonic으로 렌더링, 글자색 #111111 · 배경 #F0F0EC(패널 색)의 SVG로 삽입. `render.sh`로 재생성 | 일반 텍스트 수식(D̂ = Y + (1 − W)·λ)은 분수 · 첨자 · 지시함수가 논문 수식과 다르게 보임 |
 | 4, 11, 15 | 정책 묶음 이름을 같은 층위의 공식 용어로 통일: Rule-based Heuristic · Supervised Learning (GBDT) · Reinforcement Learning · Oracle | '규칙 기반', '수요 예측 후 발주'가 'Reinforcement Learning'과 층위가 맞지 않았음 |
+| 전체 | 줄바꿈 정리: 표 머리행 줄바꿈 금지(15쪽 v1 열), 알고리즘 · 정책 묶음 이름과 [하한, 상한] 구간은 줄 중간에서 끊지 않음, 짧은 마지막 줄을 줄이는 text-wrap: pretty, 4쪽 · 9쪽 · 14쪽 · 21쪽 · 24쪽 · 25쪽 · 26쪽 문구와 열 너비 조정 | 'v1 유통기한 · 발주비 · / 용량', 'Double / DQN', '[−40.8, / +147.0]'처럼 용어와 구간이 두 줄로 나뉨 |
